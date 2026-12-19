@@ -3,6 +3,7 @@
 **Status:** Research registry and controlled test designs completed, validated offline; no additional paid API calls. Local downloadable package `curlcode_context_evidence_pilot_v04.zip` includes v0.3 humidity pilot files plus new evidence registry and tests. No product performance or A/B/C superiority claim made.
 
 ## Core design
+
 - **Formulation first:** brand and marketing masked for B/C; claims only checked after mechanism ranking.
 - **Evidence registry** (`context_evidence_registry.json`): 12 source records annotated for experimental vs observational/review, texture population, supported inference, and explicit **do-not-infer** limitations.
 - **Six context modifiers:** relative humidity; hard water; exercise/sweating; wash frequency; heat styling; coily-hair manipulation and grooming.
@@ -11,6 +12,7 @@
 - Offline tests: `python3 test_context_registry.py` and `python3 test_climates.py` pass. No changes to canonical FR definitions or production Supabase records.
 
 ## Evidence exemplars
+
 - Hard-water uptake, with oxidative damage/pH interactions: https://pubmed.ncbi.nlm.nih.gov/21982353/
 - Hard-water mineral deposit vs uncertain microscopic damage: https://pubmed.ncbi.nlm.nih.gov/28799530/
 - Type-4 combing force and repeated-breakage method: https://pmc.ncbi.nlm.nih.gov/articles/PMC13727708/
@@ -22,6 +24,7 @@
 - Afro-ethnic and Caucasian comparative heat/chemical assay: https://onlinelibrary.wiley.com/doi/10.1111/jdv.15761
 
 ## Interpretation boundaries
+
 - Hard water supports mineral accumulation hypothesis, **not** uniform damage or mandatory chelation for every user.
 - Exercise/sweat affects style maintenance/comfort; no compelling brand-specific sweat-resistant gel rankings established.
 - Wash intervals and product layering affect scalp and routine goals; no universal wash prescription.
@@ -29,4 +32,5 @@
 - Differences in coily texture, manipulation and braiding matter; ancestry is **not** a reliable substitute for observed fiber traits.
 
 ## Next
+
 Keep H01/H02 as first controlled API comparison; add source-grounded, stage-matched candidate pools for new modifiers, record outcome reasoning and whether the model appropriately abstains. Do not reward a winner change by itself; evaluate hidden formulation distinctions and calibrated evidence.
