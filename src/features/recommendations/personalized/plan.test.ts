@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+
+import type { CatalogProduct } from '@/features/catalog/data';
+import { mockHairProfile } from '@/lib/mock-data/profile';
+import {
+  buildCandidateGroups,
+  describeSelections,
+  profileConditions,
+  selectByCatalog,
+  validateSelections,
+} from './plan';
+
+const shampoo: CatalogProduct = {
+  id: 'CW-99011',
+  brand: 'Color Wow',
+  name: 'Test shampoo',
+  type: 'shampoo',
+  subtype: 'shampoo',
+  sourceUrl: 'https://example.com/shampoo',
+  stages: ['cleanse'],
+  ingredients: ['Water'],
+  frCoverage: [],
+};
+
+const conditioner: CatalogProduct = {
+  ...shampoo,
+  id: 'CW-99012',
+  name: 'Test conditioner',
+  type: 'conditioner',
+  subtype: 'rinse_out_conditioner',
+  stages: ['condition'],
+  frCoverage: [{ frId: 'FR02', score: 100 }],
+};
+
+const slip = {
+  ...conditioner,
+  id: 'CW-99013',
+  frCoverage: [{ frId: 'FR09', score: 100 }],
+};
+
+describe('reviewed catalog routine', () => {
+  it('accepts a role-only shampoo and grounds explanations in supported FRs', () => {
+    const groups = buildCandidateGroups({ ...mockHairProfile, goalFocus: 'length_retention' }, [
+      shampoo,
+      conditioner,
+      slip,
+    ]);
+    const picks = selectByCatalog(groups);
+    expect(picks).toEqual([
+      { stage: 'cleanse', productId: shampoo.id, reason: 'role' },
+      { stage: 'condition', productId: slip.id, reason: 'FR09' },
+    ]);
+    const results = describeSelections(picks, groups);
+    expect(results[0].explanation).toBe(
+      'This shampoo fits the cleansing step in your wash routine.',
+    );
+    expect(results[1].explanation).toContain('slip for easier detangling');
+  });
+
+  it('keeps shedding as everyday care and sends no goal notes', () => {
+    const profile = { ...mockHairProfile, goalFocus: 'shedding' as const, goal: 'Private notes' };
+    const products = [{ ...conditioner, frCoverage: [{ frId: 'FR20', score: 100 }] }, slip];
+    expect(profileConditions(profile)).toEqual({
+      curlPattern: profile.curlPattern,
+      thickness: profile.thickness,
+      porosity: profile.porosity,
+      focus: 'general',
+    });
+    expect(selectByCatalog(buildCandidateGroups(profile, products))[0]).toMatchObject({
+      productId: slip.id,
+      reason: 'FR09',
+    });
+  });
+
+  it('filters fragrance, incompatible variants and leave-in treatments', () => {
+    const profile = { ...mockHairProfile, avoidAddedFragrance: true, thickness: 'fine' as const };
+    const groups = buildCandidateGroups(profile, [
+      { ...shampoo, ingredients: ['Water', 'Fragrance (Parfum)'] },
+      { ...conditioner, name: 'Test conditioner (for normal to thick hair)' },
+      { ...slip, name: 'Test conditioner (for fine to normal hair)' },
+      { ...slip, id: 'CW-99014', subtype: 'leave_in_treatment', stages: ['leave_in'] },
+    ]);
+    expect(selectByCatalog(groups)).toEqual([
+      { stage: 'condition', productId: slip.id, reason: 'profile' },
+    ]);
+  });
+
+  it('rejects invented IDs, cross-stage picks, unsupported reasons and omitted stages', () => {
+    const groups = buildCandidateGroups(mockHairProfile, [shampoo, conditioner, slip]);
+    const picks = selectByCatalog(groups);
+    expect(validateSelections(picks.slice().reverse(), groups)).toEqual(picks);
+    expect(
+      validateSelections([{ ...picks[0], productId: 'UNKNOWN' }, picks[1]], groups),
+    ).toBeNull();
+    expect(validateSelections([{ ...picks[0], productId: slip.id }, picks[1]], groups)).toBeNull();
+    expect(validateSelections([{ ...picks[0], reason: 'FR25' }, picks[1]], groups)).toBeNull();
+    expect(validateSelections([picks[0]], groups)).toBeNull();
+  });
+});

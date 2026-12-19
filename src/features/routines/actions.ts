@@ -1,76 +1,59 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
+import { getHairProfile } from '@/features/assessment/data';
+import { listCatalogProducts } from '@/features/catalog/data';
+import {
+  buildCandidateGroups,
+  describeSelections,
+  validateSelections,
+} from '@/features/recommendations/personalized/plan';
 import { createClient } from '@/lib/supabase/server';
-import { mockRoutine } from '@/lib/mock-data';
 
-export async function activateRoutineTemplate() {
+export async function saveCatalogRoutine(
+  _previousState: { error?: string },
+  formData: FormData,
+): Promise<{ error?: string }> {
+  let picks: unknown;
+  const submitted = formData.get('picks');
+  if (typeof submitted === 'string' && submitted.length <= 2048) {
+    try {
+      picks = JSON.parse(submitted);
+    } catch {
+      return { error: 'Build your routine again before saving.' };
+    }
+  }
+
+  const [profile, products] = await Promise.all([getHairProfile(), listCatalogProducts()]);
+  const groups = profile ? buildCandidateGroups(profile, products) : [];
+  const selections = validateSelections(picks, groups);
+  if (
+    !selections?.some(({ stage }) => stage === 'cleanse') ||
+    !selections.some(({ stage }) => stage === 'condition' || stage === 'deep_condition')
+  ) {
+    return { error: 'Build your routine again to refresh the profile and available products.' };
+  }
+
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    throw new Error('You must be logged in.');
-  }
-
-  const { data: existing, error: existingError } = await supabase
-    .from('routines')
-    .select('id')
-    .eq('status', 'active')
-    .maybeSingle();
-  if (existingError) throw existingError;
-  if (existing) {
-    // Already active — nothing to do (SDS §34.3: at most one active routine per user).
-    return;
-  }
-
-  const { data: routine, error: routineError } = await supabase
-    .from('routines')
-    .insert({
-      user_id: user.id,
-      name: mockRoutine.name,
-      target_style_id: mockRoutine.targetStyleId,
-      status: 'active',
-      wash_cycle_days: mockRoutine.washCycleDays,
-    })
-    .select('id')
-    .single();
-  if (routineError) throw routineError;
-
-  const orderedSteps = mockRoutine.steps.slice().sort((a, b) => a.sequence - b.sequence);
-
-  const { data: insertedSteps, error: stepsError } = await supabase
-    .from('routine_steps')
-    .insert(
-      orderedSteps.map((step) => ({
-        routine_id: routine.id,
-        sequence: step.sequence,
-        step_type: step.stepType,
-        requirement_level: step.requirementLevel,
-      })),
-    )
-    .select('id, sequence');
-  if (stepsError) throw stepsError;
-
-  const stepIdBySequence = new Map(insertedSteps.map((step) => [step.sequence, step.id]));
-
-  const productAssignments = orderedSteps.flatMap((step) => {
-    const routineStepId = stepIdBySequence.get(step.sequence);
-    if (!routineStepId) return [];
-    return step.assignedProductIds.map((productId) => ({
-      routine_step_id: routineStepId,
+  const { error } = await supabase.rpc('activate_catalog_routine', {
+    p_steps: describeSelections(selections, groups).map(({ stage, productId, explanation }) => ({
+      stage,
       product_id: productId,
-    }));
+      note: explanation,
+    })),
+    p_replace: formData.get('replace') === 'yes',
   });
-
-  if (productAssignments.length > 0) {
-    const { error: productsError } = await supabase
-      .from('routine_step_products')
-      .insert(productAssignments);
-    if (productsError) throw productsError;
+  if (error?.code === 'CC001') {
+    return {
+      error: 'An active routine already exists. Rebuild this page to review and replace it.',
+    };
+  }
+  if (error) {
+    return { error: 'The routine could not be activated. Rebuild it and try again.' };
   }
 
-  revalidatePath('/today');
-  revalidatePath('/routines');
+  for (const path of ['/routines', '/today', '/recommendations']) revalidatePath(path);
+  redirect('/routines');
 }

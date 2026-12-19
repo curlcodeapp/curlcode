@@ -3,30 +3,52 @@
 import { revalidatePath } from 'next/cache';
 
 import { createClient } from '@/lib/supabase/server';
-import type { CurlPattern, Density, Porosity, ScalpType, Thickness } from '@/types/domain';
+import {
+  curlPatterns,
+  goalFocuses,
+  hairLevels,
+  scalpTypes,
+  thicknesses,
+} from '@/features/assessment/fields';
 
 export interface SaveProfileState {
   error: string | null;
 }
 
-function readString(formData: FormData, field: string): string | null {
-  const value = formData.get(field);
-  return typeof value === 'string' && value.length > 0 ? value : null;
+function selection<T extends string>(
+  form: FormData,
+  key: string,
+  values: readonly T[],
+): T | undefined {
+  const submitted = form.get(key);
+  return values.find((choice) => choice === submitted);
 }
 
 export async function saveHairProfile(
   _prevState: SaveProfileState,
   formData: FormData,
 ): Promise<SaveProfileState> {
-  const curlPattern = readString(formData, 'curlPattern') as CurlPattern | null;
-  const density = readString(formData, 'density') as Density | null;
-  const porosity = readString(formData, 'porosity') as Porosity | null;
-  const thickness = readString(formData, 'thickness') as Thickness | null;
-  const scalpType = readString(formData, 'scalpType') as ScalpType | null;
-  const goal = readString(formData, 'goal');
+  const curlPattern = selection(formData, 'curlPattern', curlPatterns);
+  const density = selection(formData, 'density', hairLevels);
+  const porosity = selection(formData, 'porosity', hairLevels);
+  const thickness = selection(formData, 'thickness', thicknesses);
+  const scalpType = selection(formData, 'scalpType', scalpTypes);
+  const focus = selection(formData, 'goalFocus', goalFocuses);
+  const goal = formData.get('goal');
+  const fragrance = formData.get('avoidAddedFragrance');
 
-  if (!curlPattern || !density || !porosity || !thickness || !scalpType || !goal) {
-    return { error: 'All fields are required.' };
+  if (
+    !curlPattern ||
+    !density ||
+    !porosity ||
+    !thickness ||
+    !scalpType ||
+    !focus ||
+    typeof goal !== 'string' ||
+    goal.length > 240 ||
+    (fragrance !== null && fragrance !== 'on')
+  ) {
+    return { error: 'Choose a value for each selector and keep goal notes to 240 characters.' };
   }
 
   const supabase = await createClient();
@@ -45,7 +67,9 @@ export async function saveHairProfile(
       porosity,
       thickness,
       scalp_type: scalpType,
-      goal,
+      goal: goal.trim(),
+      goal_focus: focus,
+      avoid_added_fragrance: fragrance === 'on',
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'user_id' },
@@ -57,5 +81,6 @@ export async function saveHairProfile(
 
   revalidatePath('/today');
   revalidatePath('/profile');
+  revalidatePath('/recommendations');
   return { error: null };
 }

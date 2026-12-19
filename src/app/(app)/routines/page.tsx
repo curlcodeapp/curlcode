@@ -1,11 +1,11 @@
+import Link from 'next/link';
+
 import { Card } from '@/components/Card';
 import { frDefinitions } from '@/config/fr-definitions';
 import { getProductsForRoutine } from '@/features/catalog/data';
 import { evaluateRoutine } from '@/features/evaluation/scoring';
 import type { Rating } from '@/features/evaluation/types';
-import { activateRoutineTemplate } from '@/features/routines/actions';
 import { getActiveRoutine } from '@/features/routines/data';
-import { mockRoutine } from '@/lib/mock-data';
 
 const REQUIREMENT_LABEL: Record<string, string> = {
   required: 'Required',
@@ -45,18 +45,15 @@ export default async function RoutinesPage() {
 
       {!routine ? (
         <Card>
-          <p className="mb-1 font-semibold text-zinc-900">{mockRoutine.name}</p>
-          <p className="mb-4 text-sm text-zinc-500">
-            {mockRoutine.steps.length} steps · every {mockRoutine.washCycleDays} days
+          <p className="mb-3 text-sm text-zinc-600">
+            Build a routine from the reviewed catalog and save it here.
           </p>
-          <form action={activateRoutineTemplate}>
-            <button
-              type="submit"
-              className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white"
-            >
-              Activate this routine
-            </button>
-          </form>
+          <Link
+            href="/recommendations"
+            className="inline-block rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white"
+          >
+            Build a routine
+          </Link>
         </Card>
       ) : (
         <>
@@ -115,6 +112,7 @@ export default async function RoutinesPage() {
                             const productEvaluation = stepEvaluation?.productEvaluations.find(
                               (candidate) => candidate.productId === productId,
                             )?.evaluation;
+                            const note = product && step.productNotes?.[productId];
                             return (
                               <li key={productId}>
                                 <div className="flex items-center gap-2">
@@ -127,9 +125,9 @@ export default async function RoutinesPage() {
                                     </span>
                                   )}
                                 </div>
-                                {productEvaluation && (
+                                {(note || productEvaluation) && (
                                   <p className="mt-0.5 text-xs text-zinc-500">
-                                    {productEvaluation.explanation.userVisibleMessage}
+                                    {note ?? productEvaluation?.explanation.userVisibleMessage}
                                   </p>
                                 )}
                               </li>

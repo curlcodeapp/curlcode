@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getRoutineRecommendations = vi.fn();
 
+vi.mock('@/features/assessment/data', () => ({
+  getHairProfile: async () => null,
+}));
+
 vi.mock('@/features/recommendations/data', () => ({
   getRoutineRecommendations: () => getRoutineRecommendations(),
 }));
@@ -28,11 +32,11 @@ describe('RecommendationsPage', () => {
     getRoutineRecommendations.mockReset();
   });
 
-  it('prompts to activate a routine when none is active', async () => {
+  it('prompts users without a profile to complete it', async () => {
     getRoutineRecommendations.mockResolvedValue(null);
     render(await RecommendationsPage());
     expect(
-      screen.getByText('Activate a routine to get personalized recommendations.'),
+      screen.getByText('Complete your hair profile to build a personalized routine.'),
     ).toBeInTheDocument();
   });
 

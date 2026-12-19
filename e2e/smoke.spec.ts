@@ -1,21 +1,22 @@
 import { expect, test } from '@playwright/test';
 
-test('core flow: sign up, complete profile, activate routine', async ({ page }) => {
-  const email = `test-${Date.now()}@example.com`;
-  const password = 'password123';
+test('sign up, save profile, and activate catalog recommendations', async ({ page }) => {
+  const requireAi = process.env.CURLCODE_REQUIRE_AI_RANKING === '1';
+  const email = 'test-' + crypto.randomUUID() + '@example.com';
 
   await page.goto('/login');
   await page.getByRole('button', { name: "Don't have an account? Create one" }).click();
   await page.getByPlaceholder('Email').fill(email);
-  await page.getByPlaceholder('Password').fill(password);
+  await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Create Account' }).click();
-
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.getByRole('link', { name: 'Today' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Complete your profile' }).click();
   await expect(page).toHaveURL(/\/profile$/);
-  await page.getByLabel('Goal').fill('Reduce frizz and improve curl definition');
+  await page.getByLabel('Curl pattern').selectOption('3B');
+  await page.getByLabel('Primary focus').selectOption('length_retention');
+  await page.getByLabel('Avoid products that list fragrance or parfum').check();
+  await page.getByLabel('Goal notes').fill('Less breakage while detangling');
   await Promise.all([
     page.waitForResponse(
       (res) => res.url().includes('/profile') && res.request().method() === 'POST',
@@ -24,49 +25,64 @@ test('core flow: sign up, complete profile, activate routine', async ({ page }) 
   ]);
 
   await page.reload();
-  await expect(page.getByLabel('Goal')).toHaveValue('Reduce frizz and improve curl definition');
+  await expect(page.getByLabel('Primary focus')).toHaveValue('length_retention');
+  await expect(page.getByLabel('Goal notes')).toHaveValue('Less breakage while detangling');
 
   await page.getByRole('link', { name: 'Products' }).click();
   await expect(page).toHaveURL(/\/products$/);
-  await expect(page.getByRole('heading', { name: 'Products' })).toBeVisible();
-
-  await page.getByRole('link', { name: 'Routines' }).click();
-  await expect(page).toHaveURL(/\/routines$/);
-  await Promise.all([
-    page.waitForResponse(
-      (res) => res.url().includes('/routines') && res.request().method() === 'POST',
-    ),
-    page.getByRole('button', { name: 'Activate this routine' }).click(),
-  ]);
-  await expect(page.getByText('Weekly Wash & Go')).toBeVisible();
-  await expect(page.getByText('1. detangle')).toBeVisible();
-
-  await page.getByRole('link', { name: 'Today' }).click();
-  await expect(page).toHaveURL(/\/today$/);
-  await expect(page.getByText('Weekly Wash & Go')).toBeVisible();
+  await expect(page.getByText('Test everyday shampoo')).toBeVisible();
+  await expect(page.getByText('Hidden staged shampoo')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Recs' }).click();
   await expect(page).toHaveURL(/\/recommendations$/);
-  await expect(page.getByText('Consider replacing your define product')).toBeVisible();
-
-  // The real FR-grounded catalog also flags the leave-in step, so scope to the define card.
-  const defineCard = page
-    .locator('li')
-    .filter({ hasText: 'Consider replacing your define product' });
-  await Promise.all([
-    page.waitForResponse(
-      (res) => res.url().includes('/recommendations') && res.request().method() === 'POST',
+  await page.getByRole('button', { name: 'Build my routine' }).click();
+  await expect(
+    page.getByText(
+      requireAi
+        ? 'AI ranked picks from the reviewed catalog.'
+        : 'Catalog rules ranked these picks.',
     ),
-    defineCard.getByRole('button', { name: 'Keep it anyway' }).click(),
+  ).toBeVisible();
+  const picks = page.getByRole('link', {
+    name: /^Color Wow Test (?:everyday shampoo|alternate shampoo|slip conditioner|curl styler)$/,
+  });
+  await expect(picks).toHaveCount(3);
+  const picksToSave = await picks.evaluateAll((links) =>
+    links.map((link) => ({
+      name: link.textContent?.trim().replace(/^Color Wow /, '') ?? '',
+      note: link.nextElementSibling?.textContent?.trim() ?? '',
+    })),
+  );
+  expect(picksToSave.map(({ name }) => name)).toEqual([
+    requireAi
+      ? expect.stringMatching(/^Test (?:everyday|alternate) shampoo$/)
+      : 'Test everyday shampoo',
+    'Test slip conditioner',
+    'Test curl styler',
   ]);
-  await expect(page.getByText('Consider replacing your define product')).not.toBeVisible();
-  await expect(page.getByText(/Kept/)).toBeVisible();
+  if (!requireAi) {
+    await expect(page.getByText(/slip for easier detangling/)).toBeVisible();
+  }
+  await expect(page.getByText(/No eligible picks.*leave-in/i)).toBeVisible();
+  await expect(page.getByText('Hidden staged shampoo')).toHaveCount(0);
+  await expect(page.getByText('Test fragranced leave-in')).toHaveCount(0);
 
-  await Promise.all([
-    page.waitForResponse(
-      (res) => res.url().includes('/recommendations') && res.request().method() === 'POST',
-    ),
-    page.getByRole('button', { name: 'Undo' }).click(),
-  ]);
-  await expect(page.getByText('Consider replacing your define product')).toBeVisible();
+  await page.getByRole('button', { name: 'Activate routine' }).click();
+  await expect(page).toHaveURL(/\/routines$/);
+  await expect(page.getByText('Personalized wash routine')).toBeVisible();
+  for (const { name, note } of picksToSave) {
+    expect(note).toBeTruthy();
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByText(note, { exact: true })).toBeVisible();
+  }
+
+  await page.reload();
+  for (const { name, note } of picksToSave) {
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByText(note, { exact: true })).toBeVisible();
+  }
+
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  await expect(page.getByText('Personalized wash routine')).toBeVisible();
 });

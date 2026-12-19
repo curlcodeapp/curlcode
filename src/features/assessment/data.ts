@@ -9,6 +9,8 @@ interface HairProfileRow {
   thickness: string;
   scalp_type: string;
   goal: string;
+  goal_focus: HairProfile['goalFocus'];
+  avoid_added_fragrance: boolean;
 }
 
 function rowToHairProfile(row: HairProfileRow): HairProfile {
@@ -20,6 +22,8 @@ function rowToHairProfile(row: HairProfileRow): HairProfile {
     thickness: row.thickness as HairProfile['thickness'],
     scalpType: row.scalp_type as HairProfile['scalpType'],
     goal: row.goal,
+    goalFocus: row.goal_focus,
+    avoidAddedFragrance: row.avoid_added_fragrance,
   };
 }
 

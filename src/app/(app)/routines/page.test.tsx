@@ -7,10 +7,6 @@ vi.mock('@/features/routines/data', () => ({
   getActiveRoutine: () => getActiveRoutine(),
 }));
 
-vi.mock('@/features/routines/actions', () => ({
-  activateRoutineTemplate: vi.fn(),
-}));
-
 import RoutinesPage from '@/app/(app)/routines/page';
 import { mockRoutine } from '@/lib/mock-data';
 
@@ -19,10 +15,10 @@ describe('RoutinesPage', () => {
     getActiveRoutine.mockReset();
   });
 
-  it('prompts to activate the template routine when none is active', async () => {
+  it('links to the catalog builder when no routine is active', async () => {
     getActiveRoutine.mockResolvedValue(null);
     render(await RoutinesPage());
-    expect(screen.getByRole('button', { name: 'Activate this routine' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Build a routine' })).toBeInTheDocument();
   });
 
   it('renders the active routine name and every step type', async () => {

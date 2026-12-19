@@ -15,7 +15,7 @@ interface CatalogRow {
   fr_ids: string[];
 }
 
-interface CatalogProduct extends Product {
+export interface CatalogProduct extends Product {
   subtype: string;
   sourceUrl: string;
   stages: StepType[];

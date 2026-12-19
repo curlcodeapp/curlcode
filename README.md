@@ -1,6 +1,6 @@
 # curlcode
 
-A responsive web app that recommends hair care products and routines based on user-provided hair information (curl pattern, porosity, goals, current routine, etc.). Recommendations are explainable and deterministic — see the SDS for the full rationale.
+A responsive web app that recommends hair care products and routines based on user-provided hair information (curl pattern, porosity, goals, current routine, etc.). Recommendations use the reviewed catalog and show which product roles and functional requirements support each pick.
 
 ## Current status
 
@@ -49,16 +49,20 @@ Open http://localhost:3000 — it redirects to `/login`. Sign up with any email/
 
 The Products page reads approved catalog records from Supabase. To populate a local beta database, obtain the private curated seed, run the migration with `supabase migration up`, then import the seed with `psql "$CURLCODE_LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f /path/to/curlcode_beta_catalog_seed.sql`. Use the local DB URL from `supabase status`. Generate a fresh seed with `python3 scripts/prepare_catalog_import.py --help`.
 
+From **Recommendations**, build a routine from a saved hair profile, review the product picks, and activate them. The beta covers an air-dry wash routine. OpenAI ranking is optional in local development. With no key, or if the provider response fails validation, catalog rules rank the same eligible products.
+
 See [Catalog persistence](docs/decisions/0005-reviewed-beta-catalog-persistence.md) for the release gate and source versioning.
 
 ## Environment variables
 
 Copy `.env.example` to `.env.local`:
 
-| Variable                        | Description                                                                                    |
-| ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Your Supabase project URL (`npx supabase status` for local)                                    |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous/public key (safe for the client; access is enforced via Row Level Security) |
+| Variable                        | Description                                                                                                |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Your Supabase project URL (`npx supabase status` for local)                                                |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous/public key (safe for the client; access is enforced via Row Level Security)             |
+| `OPENAI_API_KEY`                | Optional OpenAI project key. Store it privately in the server environment.                                 |
+| `OPENAI_RECOMMENDATION_MODEL`   | Optional override for the default gpt-4o-mini ranking model. Use a model that supports Structured Outputs. |
 
 Never commit `.env.local` or put the Supabase **service role** key in any `NEXT_PUBLIC_*` variable — it must only be used server-side.
 
@@ -67,7 +71,7 @@ Never commit `.env.local` or put the Supabase **service role** key in any `NEXT_
 - **Real (Supabase-backed):** auth, the user's hair profile (`hair_profiles`), an activated routine with its steps (`routines`, `routine_steps`, `routine_step_products`), recommendation overrides (`overrides` — keep/dismiss/undo), and the reviewed product catalog (`catalog_products`).
 - **Real (computed, not mock):** the evaluation engine (`src/features/evaluation/`) and the recommendations it derives (`src/features/recommendations/`) — both are real, deterministic logic. What's "mock" is their _inputs_ (see below), not the logic itself.
 - **Real, versioned config, not mock (`src/config/`):** the FR01–FR29 table (`fr-definitions.ts`), sourced from the product owner's real workbook. `applicableStepTypes` per FR is our own derivation (see ADR-0001) — not in the source data.
-- **Still mock (`src/lib/mock-data/`):** the demo product IDs in existing routines and the one seeded hairstyle. The current routine activation copies the demo template into per-user rows. The catalog query supplies approved, stage-filtered candidates for the later personalized activation flow.
+- **Still mock (`src/lib/mock-data/`):** the demo product IDs in existing routines and the one seeded hairstyle. New routines save approved catalog picks. Earlier saved routines continue to resolve their original demo assignments.
 
 ## Project structure
 
@@ -111,7 +115,9 @@ npm run format:check        # Prettier --check
 
 ## Testing
 
-Run `npm run typecheck`, `npm run lint`, and `npm run test` before opening a PR — all run in CI, along with `supabase test db` and `npm run test:e2e` against a fresh local Supabase instance started in the CI job itself. Every screen has at least one render test (Vitest mocks the Supabase-backed data calls). The Playwright suite exercises the real signup → complete profile → activate routine flow against a real database — it's the source of truth for whether auth/persistence actually works end to end.
+Run `npm run typecheck`, `npm run lint`, and `npm run test` before opening a PR — all run in CI, along with `supabase test db` and `npm run test:e2e` against a fresh local Supabase instance started in the CI job itself. Every screen has at least one render test (Vitest mocks the Supabase-backed data calls). The Playwright suite exercises signup, profile, catalog recommendations and activation against Supabase. For a local test run, load the synthetic fixture into your test database with `psql "$CURLCODE_LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f e2e/catalog-fixture.sql`. Run the test with `OPENAI_API_KEY` unset to use catalog ranking.
+
+For a live integration check, set `OPENAI_API_KEY` in the test server's private environment and run `CURLCODE_REQUIRE_AI_RANKING=1 npm run test:e2e -- --retries=0` against the same synthetic fixture. The test requires an AI-ranked preview and verifies that the same picks and explanations survive saving and reloading.
 
 ## Contributing
 
