@@ -4,13 +4,13 @@ A responsive web app that recommends hair care products and routines based on us
 
 ## Current status
 
-The MVP is being built as a scoped-down slice of a much larger spec (see `docs/product/`). It targets one seeded hairstyle, a small mock product catalog, and a subset of the recommendation rule set — not the full ingestion/enrichment pipeline described in the SDS. Milestones (see `docs/plans/` and `.claude/plans/` for the full breakdown):
+The MVP is being built as a scoped-down slice of a much larger spec (see `docs/product/`). It targets one seeded hairstyle, a curated product catalog, and a subset of the recommendation rule set — not the full ingestion/enrichment pipeline described in the SDS. Milestones (see `docs/plans/` and `.claude/plans/` for the full breakdown):
 
 - **M0/M1 (done):** static walkthrough of all five primary screens (Today, Products, Routines, Recommendations, Profile) against mock data.
 - **M2 (done):** real Supabase Auth (email/password) and per-user persistence for the hair profile and an activated routine.
 - **M3 (done):** the deterministic evaluation engine (SDS §14/§15/§17) scores each assigned product against its step's required functional requirements and renders a fit rating + explanation (SDS §18) on the Routines screen.
 - **M4 (done):** recommendations are now derived live from the evaluation engine (missing required steps, poor/weak-fit products) instead of static mock cards, and users can keep a poorly-rated product, dismiss a recommendation, or undo either — all persisted (SDS §19 overrides). The "request alternatives" sub-flow from SDS §22 (browsing preference-based substitutes) isn't built yet — it needs preference tags on products this MVP doesn't model.
-- **M5 (current):** the FR01–FR29 table is now real, not a placeholder (see `docs/decisions/0001-ground-evaluation-engine-in-real-fr-data.md`) — sourced from a much richer workbook the product owner supplied (`docs/product/CurlCode_Recommendation_Engine_Tables.xlsx`) that also specifies a full style-weighted, personalized, conflict-resolved scoring model beyond what this MVP's simple engine implements; that full model is a deferred future milestone. The mock catalog's `frCoverage` was remapped to the real FR IDs. `docs/decisions/0002-routine-execution-extension-points.md` confirms today's schema is compatible with the still-deferred scheduling/execution-history module (SDS §47) without needing changes now. The product catalog and hairstyle remain mock data — see "Mock vs. real data" below.
+- **M5 (current):** the FR01–FR29 table is now real, not a placeholder (see `docs/decisions/0001-ground-evaluation-engine-in-real-fr-data.md`) — sourced from a much richer workbook the product owner supplied (`docs/product/CurlCode_Recommendation_Engine_Tables.xlsx`) that also specifies a full style-weighted, personalized, conflict-resolved scoring model beyond what this MVP's simple engine implements; that full model is a deferred future milestone. The mock catalog's `frCoverage` was remapped to the real FR IDs. `docs/decisions/0002-routine-execution-extension-points.md` confirms today's schema is compatible with the still-deferred scheduling/execution-history module (SDS §47) without needing changes now. The hairstyle and baseline routine template use demo data.
 
 The app now requires Supabase to run at all (every route goes through `src/proxy.ts`, which needs a Supabase session) — see Getting started.
 
@@ -45,6 +45,12 @@ npm run dev
 
 Open http://localhost:3000 — it redirects to `/login`. Sign up with any email/password (local dev auto-confirms, no real email is sent).
 
+## Catalog setup
+
+The Products page reads approved catalog records from Supabase. To populate a local beta database, obtain the private curated seed, run the migration with `supabase migration up`, then import the seed with `psql "$CURLCODE_LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f /path/to/curlcode_beta_catalog_seed.sql`. Use the local DB URL from `supabase status`. Generate a fresh seed with `python3 scripts/prepare_catalog_import.py --help`.
+
+See [Catalog persistence](docs/decisions/0005-reviewed-beta-catalog-persistence.md) for the release gate and source versioning.
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local`:
@@ -58,10 +64,10 @@ Never commit `.env.local` or put the Supabase **service role** key in any `NEXT_
 
 ## Mock vs. real data
 
-- **Real (Supabase-backed):** auth, the user's hair profile (`hair_profiles`), an activated routine with its steps (`routines`, `routine_steps`, `routine_step_products`), and recommendation overrides (`overrides` — keep/dismiss/undo).
+- **Real (Supabase-backed):** auth, the user's hair profile (`hair_profiles`), an activated routine with its steps (`routines`, `routine_steps`, `routine_step_products`), recommendation overrides (`overrides` — keep/dismiss/undo), and the reviewed product catalog (`catalog_products`).
 - **Real (computed, not mock):** the evaluation engine (`src/features/evaluation/`) and the recommendations it derives (`src/features/recommendations/`) — both are real, deterministic logic. What's "mock" is their _inputs_ (see below), not the logic itself.
 - **Real, versioned config, not mock (`src/config/`):** the FR01–FR29 table (`fr-definitions.ts`), sourced from the product owner's real workbook. `applicableStepTypes` per FR is our own derivation (see ADR-0001) — not in the source data.
-- **Still mock (`src/lib/mock-data/`):** the product catalog (including `frCoverage` scores, approximated from real product-category strengths — not real ingredient-derived enrichment) and the one seeded hairstyle. Activating a routine copies the mock routine _template_ into real per-user rows — the template itself stays mock.
+- **Still mock (`src/lib/mock-data/`):** the demo product IDs in existing routines and the one seeded hairstyle. The current routine activation copies the demo template into per-user rows. The catalog query supplies approved, stage-filtered candidates for the later personalized activation flow.
 
 ## Project structure
 
@@ -105,7 +111,7 @@ npm run format:check        # Prettier --check
 
 ## Testing
 
-Run `npm run typecheck`, `npm run lint`, and `npm run test` before opening a PR — all run in CI, along with `npm run test:e2e` against a fresh local Supabase instance started in the CI job itself. Every screen has at least one render test (Vitest mocks the Supabase-backed data calls). The Playwright suite exercises the real signup → complete profile → activate routine flow against a real database — it's the source of truth for whether auth/persistence actually works end to end.
+Run `npm run typecheck`, `npm run lint`, and `npm run test` before opening a PR — all run in CI, along with `supabase test db` and `npm run test:e2e` against a fresh local Supabase instance started in the CI job itself. Every screen has at least one render test (Vitest mocks the Supabase-backed data calls). The Playwright suite exercises the real signup → complete profile → activate routine flow against a real database — it's the source of truth for whether auth/persistence actually works end to end.
 
 ## Contributing
 

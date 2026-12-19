@@ -1,10 +1,11 @@
 import { Card } from '@/components/Card';
 import { frDefinitions } from '@/config/fr-definitions';
+import { getProductsForRoutine } from '@/features/catalog/data';
 import { evaluateRoutine } from '@/features/evaluation/scoring';
 import type { Rating } from '@/features/evaluation/types';
 import { activateRoutineTemplate } from '@/features/routines/actions';
 import { getActiveRoutine } from '@/features/routines/data';
-import { getProductById, mockProducts, mockRoutine } from '@/lib/mock-data';
+import { mockRoutine } from '@/lib/mock-data';
 
 const REQUIREMENT_LABEL: Record<string, string> = {
   required: 'Required',
@@ -34,7 +35,9 @@ const RATING_BADGE_CLASS: Record<Rating, string> = {
 
 export default async function RoutinesPage() {
   const routine = await getActiveRoutine();
-  const evaluation = routine ? evaluateRoutine(routine, mockProducts, frDefinitions) : null;
+  const products = routine ? await getProductsForRoutine(routine) : [];
+  const productsById = new Map(products.map((product) => [product.id, product]));
+  const evaluation = routine ? evaluateRoutine(routine, products, frDefinitions) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -108,7 +111,7 @@ export default async function RoutinesPage() {
                       {step.assignedProductIds.length > 0 ? (
                         <ul className="mt-1 flex flex-col gap-2 text-sm text-zinc-600">
                           {step.assignedProductIds.map((productId) => {
-                            const product = getProductById(productId);
+                            const product = productsById.get(productId);
                             const productEvaluation = stepEvaluation?.productEvaluations.find(
                               (candidate) => candidate.productId === productId,
                             )?.evaluation;
