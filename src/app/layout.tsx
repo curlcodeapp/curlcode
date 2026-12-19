@@ -1,14 +1,7 @@
 import type { Metadata } from 'next';
-import { Bodoni_Moda, Manrope } from 'next/font/google';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/bodoni-moda/wght-italic.css';
 import './globals.css';
-
-const manrope = Manrope({ variable: '--font-manrope', subsets: ['latin'], display: 'swap' });
-const bodoni = Bodoni_Moda({
-  variable: '--font-bodoni',
-  subsets: ['latin'],
-  style: 'italic',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Alerith',
@@ -17,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${manrope.variable} ${bodoni.variable} h-full antialiased`}>
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

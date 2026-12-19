@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
 :root {
+  --font-manrope: 'Manrope Variable';
+  --font-bodoni: 'Bodoni Moda Variable';
   --cacao: #100b09;
   --chocolate: #34231d;
   --petrol: #0a2833;
