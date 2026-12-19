@@ -5,6 +5,7 @@ import { RoutineBuilder } from '@/features/recommendations/personalized/RoutineB
 import { Card } from '@/components/Card';
 import { recordOverride, undoOverride } from '@/features/recommendations/actions';
 import { getRoutineRecommendations } from '@/features/recommendations/data';
+import { stylesForProfile } from '@/features/onboarding/context';
 import { getProductById } from '@/lib/mock-data';
 
 export default async function RecommendationsPage() {
@@ -14,15 +15,22 @@ export default async function RecommendationsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-zinc-900">Recommendations</h1>
-      {profile ? (
-        <RoutineBuilder shedding={profile.goalFocus === 'shedding'} hasActiveRoutine={!!data} />
+      <h1 className="text-2xl font-semibold text-zinc-900">Build your routine</h1>
+      {profile && profile.assessment?.complete !== false ? (
+        <RoutineBuilder
+          shedding={profile.goalFocus === 'shedding'}
+          hasActiveRoutine={!!data}
+          preferredStyles={stylesForProfile(profile)}
+        />
       ) : (
         <Card>
           <p className="text-sm text-zinc-600">
             Complete your hair profile to build a personalized routine.
           </p>
-          <Link href="/profile" className="mt-2 inline-block text-sm font-medium text-violet-600">
+          <Link
+            href="/onboarding"
+            className="mt-2 inline-block text-sm font-medium text-violet-600"
+          >
             Complete your profile →
           </Link>
         </Card>

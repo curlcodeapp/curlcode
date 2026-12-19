@@ -13,16 +13,18 @@ interface CatalogRow {
   ingredients: string[];
   stages: StepType[];
   fr_ids: string[];
+  formula_fingerprint?: string;
 }
 
 export interface CatalogProduct extends Product {
   subtype: string;
   sourceUrl: string;
   stages: StepType[];
+  formulaVersion?: string;
 }
 
 const PROJECTION =
-  'id, brand, name, product_type, subtype, source_url, ingredients, stages, fr_ids';
+  'id, brand, name, product_type, subtype, source_url, ingredients, stages, fr_ids, formula_fingerprint';
 const knownFrIds = new Set(frDefinitions.map(({ frId }) => frId));
 
 async function queryCatalog(filters: { stage?: StepType; ids?: string[] } = {}) {
@@ -43,6 +45,7 @@ async function queryCatalog(filters: { stage?: StepType; ids?: string[] } = {}) 
     type: row.product_type,
     subtype: row.subtype,
     sourceUrl: row.source_url,
+    ...(row.formula_fingerprint ? { formulaVersion: row.formula_fingerprint } : {}),
     ingredients: row.ingredients,
     stages: row.stages,
     // The existing engine uses 100 for full requirement coverage. This is coverage, not efficacy.
@@ -60,6 +63,6 @@ export async function getProductsForRoutine(routine: Routine): Promise<Product[]
   const ids = new Set(routine.steps.flatMap((step) => step.assignedProductIds));
   // Existing saved routines have demo IDs. Resolve only the demos already assigned to them.
   const legacy = mockProducts.filter((product) => ids.delete(product.id));
-  const catalog = await queryCatalog({ ids: [...ids] });
+  const catalog = await queryCatalog({ ids: [...ids].filter((id) => !id.startsWith('owned:')) });
   return [...catalog, ...legacy];
 }

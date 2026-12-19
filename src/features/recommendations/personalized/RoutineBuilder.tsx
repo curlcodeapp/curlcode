@@ -1,76 +1,172 @@
 'use client';
 
-import { useActionState } from 'react';
-
-import { Card } from '@/components/Card';
+import { useActionState, useState } from 'react';
+import { Currents } from '@/components/BrandArt';
+import { styles, type StyleId } from '@/features/onboarding/questions';
 import { saveCatalogRoutine } from '@/features/routines/actions';
 import { buildCatalogRoutine, type RoutinePreview } from './actions';
 import { stageLabels, type PreviewPick } from './plan';
 
-const primary =
-  'rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60';
-
-function ActivateForm({
-  picks,
-  hasActiveRoutine,
-}: {
-  picks: PreviewPick[];
-  hasActiveRoutine: boolean;
-}) {
-  const [state, activate, pending] = useActionState(saveCatalogRoutine, {});
-  const payload = JSON.stringify(
-    picks.map(({ stage, productId, reason }) => ({ stage, productId, reason })),
-  );
-
+function Draft({ preview, active }: { preview: RoutinePreview; active: boolean }) {
+  const [picks, setPicks] = useState<PreviewPick[]>(preview.picks ?? []);
+  const [state, save, pending] = useActionState(saveCatalogRoutine, {});
+  const style = preview.style;
   return (
-    <form action={activate} className="flex flex-col items-start gap-3">
-      <input type="hidden" name="picks" value={payload} />
-      {hasActiveRoutine && (
-        <label className="flex items-start gap-2 text-sm text-zinc-700">
-          <input type="checkbox" name="replace" value="yes" required className="mt-1" />
-          Replace my active routine
-        </label>
-      )}
-      <button type="submit" className={primary} disabled={pending}>
-        {pending ? 'Activating…' : 'Activate routine'}
-      </button>
-      {state.error && (
-        <p role="alert" className="text-sm text-red-700">
-          {state.error}
+    <div className="flex flex-col gap-4" aria-live="polite">
+      <p className="alerith-muted text-sm">
+        {preview.rankedBy === 'ai'
+          ? 'AI ranked picks from the reviewed catalog.'
+          : 'Catalog rules ranked these picks.'}
+      </p>
+      <ol className="grid gap-3">
+        {picks.map((pick, index) => {
+          const choices = preview.alternatives?.[pick.stage] ?? [];
+          return (
+            <li key={pick.stage} className="alerith-panel">
+              <p className="alerith-label">
+                {index + 1} · {stageLabels[pick.stage]}
+              </p>
+              <a
+                className="alerith-inline my-2 block font-semibold"
+                href={pick.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {pick.brand} {pick.name}
+              </a>
+              <p className="alerith-muted text-sm">{pick.explanation}</p>
+              {choices.length > 1 && (
+                <label className="mt-3 block text-sm">
+                  Swap this product
+                  <select
+                    className="alerith-input"
+                    value={pick.productId}
+                    onChange={(event) => {
+                      const replacement = choices.find(
+                        (choice) => choice.productId === event.target.value,
+                      );
+                      if (replacement)
+                        setPicks(
+                          picks.map((current) =>
+                            current.stage === pick.stage ? replacement : current,
+                          ),
+                        );
+                    }}
+                  >
+                    {choices
+                      .filter(
+                        (choice) =>
+                          choice.productId === pick.productId ||
+                          !picks.some(
+                            (other) =>
+                              pick.stage !== other.stage && choice.productId === other.productId,
+                          ),
+                      )
+                      .map((choice) => (
+                        <option key={choice.productId} value={choice.productId}>
+                          {choice.brand} · {choice.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {!!preview.unavailableStages?.length && (
+        <p className="alerith-muted text-sm">
+          No eligible picks for{' '}
+          {preview.unavailableStages.map((stage) => stageLabels[stage].toLowerCase()).join(', ')}.
         </p>
       )}
-    </form>
+      {preview.canActivate && style && (
+        <form action={save} className="grid gap-3">
+          <input
+            type="hidden"
+            name="picks"
+            value={JSON.stringify(
+              picks.map(({ stage, productId, reason }) => ({ stage, productId, reason })),
+            )}
+          />
+          <input type="hidden" name="style" value={style} />
+          <input type="hidden" name="requestId" value={preview.requestId} />
+          <label>
+            Routine nickname{' '}
+            <input
+              className="alerith-input"
+              name="name"
+              placeholder={styles[style].label}
+              maxLength={70}
+            />
+          </label>
+          {active ? (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="replace" value="yes" /> Make this my active routine
+            </label>
+          ) : (
+            <input type="hidden" name="replace" value="yes" />
+          )}
+          <button type="submit" className="alerith-primary" disabled={pending}>
+            {pending ? 'Saving…' : 'Save routine'}
+          </button>
+          {state.error && (
+            <p role="alert" className="alerith-error">
+              {state.error}
+            </p>
+          )}
+        </form>
+      )}
+    </div>
   );
 }
 
 export function RoutineBuilder({
   shedding,
   hasActiveRoutine,
+  preferredStyles = ['wash_and_go'],
 }: {
   shedding: boolean;
   hasActiveRoutine: boolean;
+  preferredStyles?: StyleId[];
 }) {
   const [preview, build, pending] = useActionState<RoutinePreview, FormData>(
     buildCatalogRoutine,
     {},
   );
-
+  const additional = (Object.keys(styles) as StyleId[]).filter(
+    (style) => !preferredStyles.includes(style),
+  );
   return (
-    <Card className="flex flex-col gap-3">
-      <div>
-        <h2 className="font-semibold text-zinc-900">Your wash routine</h2>
-        <p className="mt-1 text-sm text-zinc-600">
-          Get product picks for an air-dry wash routine based on your hair profile.
-        </p>
-      </div>
+    <section className="flex flex-col gap-4">
+      <Currents />
       {shedding && (
-        <p className="rounded-lg bg-violet-50 p-3 text-sm text-zinc-700">
+        <p className="alerith-panel text-sm">
           These picks cover everyday wash care. For concerns about shedding, thinning or hair loss,
           talk with a healthcare professional.
         </p>
       )}
-      <form action={build}>
-        <button type="submit" className={primary} disabled={pending}>
+      <form action={build} className="alerith-panel alerith-water flex flex-col gap-4">
+        <label>
+          Which style are you wearing?
+          <select className="alerith-input" name="style" defaultValue={preferredStyles[0]}>
+            <optgroup label="Your styles">
+              {preferredStyles.map((style) => (
+                <option key={style} value={style}>
+                  {styles[style].label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Other styles">
+              {additional.map((style) => (
+                <option key={style} value={style}>
+                  {styles[style].label}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        <button type="submit" className="alerith-primary" disabled={pending}>
           {pending
             ? 'Building your routine…'
             : preview.picks
@@ -78,57 +174,14 @@ export function RoutineBuilder({
               : 'Build my routine'}
         </button>
       </form>
-      {preview.error && (
-        <p role="alert" className="text-sm text-red-700">
+      {preview.error && !pending && (
+        <p role="status" className="alerith-error">
           {preview.error}
         </p>
       )}
       {preview.picks && !pending && (
-        <div className="flex flex-col gap-3" aria-live="polite">
-          {preview.picks.length > 0 && (
-            <>
-              <p className="text-sm text-zinc-500">
-                {preview.rankedBy === 'ai'
-                  ? 'AI ranked picks from the reviewed catalog.'
-                  : 'Catalog rules ranked these picks.'}
-              </p>
-              <ol className="flex flex-col gap-3">
-                {preview.picks.map((pick) => (
-                  <li key={pick.stage} className="border-t border-zinc-100 pt-3">
-                    <p className="text-xs font-semibold text-zinc-500">{stageLabels[pick.stage]}</p>
-                    <a
-                      href={pick.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-medium text-violet-700 underline-offset-2 hover:underline"
-                    >
-                      {pick.brand} {pick.name}
-                    </a>
-                    <p className="text-sm text-zinc-600">{pick.explanation}</p>
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-          {!!preview.unavailableStages?.length && (
-            <p className="text-sm text-zinc-600">
-              No eligible picks for these steps:{' '}
-              {preview.unavailableStages
-                .map((stage) => stageLabels[stage].toLowerCase())
-                .join(', ')}
-              .
-            </p>
-          )}
-          {preview.canActivate ? (
-            <ActivateForm picks={preview.picks} hasActiveRoutine={hasActiveRoutine} />
-          ) : (
-            <p className="text-sm text-zinc-600">
-              You need a cleanser and a rinse-out conditioner or mask before activating this
-              routine.
-            </p>
-          )}
-        </div>
+        <Draft key={preview.requestId} preview={preview} active={hasActiveRoutine} />
       )}
-    </Card>
+    </section>
   );
 }

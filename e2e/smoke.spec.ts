@@ -5,13 +5,15 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   const email = 'test-' + crypto.randomUUID() + '@example.com';
 
   await page.goto('/login');
-  await page.getByRole('button', { name: "Don't have an account? Create one" }).click();
+  await page.getByRole('button', { name: 'Get started' }).click();
   await page.getByPlaceholder('Email').fill(email);
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Create Account' }).click();
-  await expect(page).toHaveURL(/\/today$/);
-
-  await page.getByRole('link', { name: 'Complete your profile' }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByRole('button', { name: 'Start hair profile' }).click();
+  await page.getByRole('link', { name: 'Finish later' }).click();
+  await expect(page).toHaveURL(/\/today\?later=1$/);
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
   await page.getByLabel('Curl pattern').selectOption('3B');
   await page.getByLabel('Primary focus').selectOption('length_retention');
@@ -30,10 +32,16 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
 
   await page.getByRole('link', { name: 'Products' }).click();
   await expect(page).toHaveURL(/\/products$/);
-  await expect(page.getByText('Test everyday shampoo')).toBeVisible();
+  await page.getByText('Add a product you own', { exact: true }).click();
+  await expect(page.locator('select[name=catalog]')).toBeVisible();
+  expect(await page.locator('select[name=catalog]').textContent()).toContain(
+    'Test everyday shampoo',
+  );
   await expect(page.getByText('Hidden staged shampoo')).toHaveCount(0);
 
-  await page.getByRole('link', { name: 'Recs' }).click();
+  await page.getByRole('link', { name: 'Routines', exact: true }).click();
+  await expect(page).toHaveURL(/\/routines$/);
+  await page.getByRole('link', { name: 'Build a routine' }).click();
   await expect(page).toHaveURL(/\/recommendations$/);
   await page.getByRole('button', { name: 'Build my routine' }).click();
   await expect(
@@ -67,9 +75,10 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   await expect(page.getByText('Hidden staged shampoo')).toHaveCount(0);
   await expect(page.getByText('Test fragranced leave-in')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Activate routine' }).click();
-  await expect(page).toHaveURL(/\/routines$/);
-  await expect(page.getByText('Personalized wash routine')).toBeVisible();
+  await page.getByLabel('Routine nickname').fill('Review Wash Routine');
+  await page.getByRole('button', { name: 'Save routine' }).click();
+  await expect(page).toHaveURL(/\/routines\?saved=1$/);
+  await expect(page.getByRole('heading', { name: 'Review Wash Routine' })).toBeVisible();
   for (const { name, note } of picksToSave) {
     expect(note).toBeTruthy();
     await expect(page.getByText(name, { exact: true })).toBeVisible();
@@ -82,7 +91,7 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
     await expect(page.getByText(note, { exact: true })).toBeVisible();
   }
 
-  await page.getByRole('link', { name: 'Today' }).click();
+  await page.getByRole('link', { name: 'You', exact: true }).click();
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.getByText('Personalized wash routine')).toBeVisible();
+  await expect(page.getByText('Review Wash Routine')).toBeVisible();
 });

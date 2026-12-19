@@ -1,10 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/features/inventory/data', () => ({ listOwnedProducts: async () => [] }));
+
 const getActiveRoutine = vi.fn();
 
 vi.mock('@/features/routines/data', () => ({
   getActiveRoutine: () => getActiveRoutine(),
+  listSavedRoutines: async () => [],
+  listProgressPhotos: async () => [],
 }));
 
 import RoutinesPage from '@/app/(app)/routines/page';

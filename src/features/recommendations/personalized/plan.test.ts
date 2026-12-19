@@ -97,3 +97,63 @@ describe('reviewed catalog routine', () => {
     expect(validateSelections([picks[0]], groups)).toBeNull();
   });
 });
+
+describe('style and label compatibility', () => {
+  const straight = { ...mockHairProfile, curlPattern: '1A' as const };
+  const labeledShampoo = {
+    ...shampoo,
+    name: 'Clean Shampoo for Curly Hair',
+    ingredients: ['Water', 'Sodium Cocoyl Isethionate', 'Fragrance'],
+  };
+  const curlConditioner = { ...conditioner, name: 'Rinse-Out Conditioner for Curly Hair' };
+  const heatProtectant: CatalogProduct = {
+    ...conditioner,
+    id: 'TEST-HEAT',
+    subtype: 'heat_protectant',
+    type: 'heat_protectant',
+    stages: [],
+  };
+
+  it('prefers a general shampoo for straight hair and permits the reviewed rinse-off exception', () => {
+    expect(
+      selectByCatalog(buildCandidateGroups(straight, [labeledShampoo], 'air_dry'))[0]?.stage,
+    ).toBe('cleanse');
+    const generic = { ...shampoo, id: 'ZZ-GENERAL' };
+    const products = [labeledShampoo, generic, curlConditioner];
+    const picks = selectByCatalog(buildCandidateGroups(straight, products, 'wash_and_go'));
+    expect(picks.map(({ productId }) => productId)).toEqual([generic.id]);
+    expect(
+      selectByCatalog(
+        buildCandidateGroups(
+          { ...straight, avoidAddedFragrance: true },
+          [labeledShampoo],
+          'air_dry',
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it('adds heat protection for a selected blowout without adding a curl styler', () => {
+    const groups = buildCandidateGroups(
+      mockHairProfile,
+      [shampoo, conditioner, heatProtectant],
+      'blow_dry',
+    );
+    expect(selectByCatalog(groups).map(({ stage }) => stage)).toEqual([
+      'cleanse',
+      'condition',
+      'heat_protect',
+    ]);
+    expect(groups.some(({ stage }) => stage === 'define')).toBe(false);
+  });
+
+  it('blocks heat styling and leaves a deliberate empty plan for self-reported heat damage', () => {
+    const heatDamage = {
+      ...mockHairProfile,
+      assessment: { answers: { concerns: ['heat_damage'] }, complete: true },
+    };
+    expect(
+      buildCandidateGroups(heatDamage, [shampoo, conditioner, heatProtectant], 'natural_press'),
+    ).toEqual([]);
+  });
+});

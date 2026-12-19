@@ -1,85 +1,85 @@
+import { ProfilePhoto } from '@/components/ProfilePhoto';
+import { signedPhoto } from '@/lib/supabase/media';
 import Link from 'next/link';
-
-import { Card } from '@/components/Card';
 import { getHairProfile } from '@/features/assessment/data';
 import { getRoutineRecommendations } from '@/features/recommendations/data';
+import { Currents, GrowthRings } from '@/components/BrandArt';
+import { completion } from '@/features/onboarding/questions';
 
 export default async function TodayPage() {
   const [profile, routineData] = await Promise.all([getHairProfile(), getRoutineRecommendations()]);
-  const routine = routineData?.routine ?? null;
-  const recommendationCount = routineData?.recommendations.length ?? 0;
-
+  const name = profile?.assessment?.answers.name;
+  const percent = profile?.assessment ? completion(profile.assessment.answers) : profile ? 35 : 0;
+  const routine = routineData?.routine;
+  const photo = await signedPhoto(profile?.avatarPath);
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-zinc-900">Good morning 👋</h1>
-
-      <Card>
-        <h2 className="mb-3 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-          Hair summary
-        </h2>
-        {profile ? (
-          <dl className="grid grid-cols-2 gap-y-3 text-sm">
-            <div>
-              <dt className="text-zinc-500">Curl pattern</dt>
-              <dd className="font-medium text-zinc-900">{profile.curlPattern}</dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">Density</dt>
-              <dd className="font-medium text-zinc-900 capitalize">{profile.density}</dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">Porosity</dt>
-              <dd className="font-medium text-zinc-900 capitalize">{profile.porosity}</dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">Scalp</dt>
-              <dd className="font-medium text-zinc-900 capitalize">{profile.scalpType}</dd>
-            </div>
-          </dl>
-        ) : (
-          <p className="text-sm text-zinc-500">You haven&apos;t completed your hair profile yet.</p>
-        )}
-        <Link href="/profile" className="mt-3 inline-block text-sm font-medium text-violet-600">
-          {profile ? 'View full profile →' : 'Complete your profile →'}
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <p className="alerith-label">Rooted in you.</p>
+          <h1 className="alerith-title mt-2">
+            {typeof name === 'string' && name ? `Hello, ${name}.` : 'You'}
+          </h1>
+        </div>
+        <Link className="alerith-secondary shrink-0 gap-2" href="/profile">
+          {photo && <ProfilePhoto src={photo} alt="" />} Profile
         </Link>
-      </Card>
-
-      <Card>
-        <h2 className="mb-1 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-          Today&apos;s routine
-        </h2>
-        {routine ? (
-          <>
-            <p className="text-lg font-semibold text-zinc-900">{routine.name}</p>
-            <p className="mb-3 text-sm text-zinc-500">{routine.steps.length} steps</p>
-          </>
-        ) : (
-          <p className="mb-3 text-sm text-zinc-500">You haven&apos;t activated a routine yet.</p>
+      </header>
+      <section className="alerith-panel">
+        <div className="mb-3 flex justify-between gap-3">
+          <h2 className="font-semibold">Your hair profile</h2>
+          <span className="text-[var(--citron)]">{percent}%</span>
+        </div>
+        <progress
+          className="alerith-progress"
+          value={percent}
+          max={100}
+          aria-label="Profile completion"
+        />
+        <Link href="/onboarding" className="alerith-inline mt-3 inline-block text-sm">
+          {percent === 100
+            ? 'Edit your answers'
+            : percent
+              ? 'Continue your profile'
+              : 'Start your hair profile'}
+        </Link>
+      </section>
+      {profile && (
+        <section className="alerith-panel alerith-water flex flex-col gap-4">
+          <GrowthRings profile={profile} />
+          <h2 className="alerith-title">
+            Your hair. <em>Your nature.</em>
+          </h2>
+          <p className="alerith-muted">
+            See how your texture, care priorities and styling habits shape your routine.
+          </p>
+          <Link href="/you/insights" className="alerith-primary">
+            Discover your insights
+          </Link>
+        </section>
+      )}
+      <section className="alerith-panel">
+        <h2 className="font-semibold">Your current routine</h2>
+        {routine && (
+          <p className="mt-2">
+            {routine.name}{' '}
+            <span className="alerith-muted text-sm">· {routine.steps.length} steps</span>
+          </p>
         )}
         <Link
+          className="alerith-inline mt-3 inline-block"
           href={routine ? '/routines' : '/recommendations'}
-          className="inline-block rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white"
         >
-          {routine ? 'View Routine' : 'Set up a routine'}
+          {routine ? 'View Routine' : 'Build my routine'}
         </Link>
-      </Card>
-
-      <Card>
-        <h2 className="mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-          Recommendations
+      </section>
+      <Link href="/grove" className="alerith-panel alerith-olive block">
+        <Currents kind="canopy" />
+        <h2 className="alerith-title">
+          Find your <em>hair twin.</em>
         </h2>
-        <p className="text-sm text-zinc-700">
-          {routine
-            ? `${recommendationCount} recommendation${recommendationCount === 1 ? '' : 's'} for you to review`
-            : 'Build a routine from the reviewed catalog'}
-        </p>
-        <Link
-          href="/recommendations"
-          className="mt-2 inline-block text-sm font-medium text-violet-600"
-        >
-          Review now →
-        </Link>
-      </Card>
+        <p className="alerith-muted mt-2">Different roots. Kindred strands.</p>
+      </Link>
     </div>
   );
 }

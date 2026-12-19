@@ -2,35 +2,84 @@
 
 import { getHairProfile } from '@/features/assessment/data';
 import { listCatalogProducts } from '@/features/catalog/data';
-import { buildCandidateGroups, describeSelections, selectByCatalog } from './plan';
+import { stylesForProfile } from '@/features/onboarding/context';
+import { isStyleId, styles, type StyleId } from '@/features/onboarding/questions';
+import {
+  buildCandidateGroups,
+  describeSelections,
+  planningWarnings,
+  selectByCatalog,
+  stageLabels,
+} from './plan';
 import type { PreviewPick, WashStage } from './plan';
 import { rankWithOpenAI } from './ranker';
 
 export interface RoutinePreview {
   picks?: PreviewPick[];
+  alternatives?: Partial<Record<WashStage, PreviewPick[]>>;
   unavailableStages?: WashStage[];
   canActivate?: boolean;
   rankedBy?: 'ai' | 'catalog';
   error?: string;
+  style?: StyleId;
+  requestId?: string;
 }
 
-export async function buildCatalogRoutine(): Promise<RoutinePreview> {
+export async function buildCatalogRoutine(
+  _: RoutinePreview,
+  formData?: FormData,
+): Promise<RoutinePreview> {
   const profile = await getHairProfile();
-  if (!profile) return { error: 'Save your hair profile before building a routine.' };
+  if (!profile || profile.assessment?.complete === false)
+    return { error: 'Complete your hair profile before building a routine.' };
 
+  const style = formData?.get('style') ?? stylesForProfile(profile)[0];
+  if (!isStyleId(style)) return { error: 'Choose a hairstyle.' };
+  const warnings = planningWarnings(profile, style);
+  if (warnings.length) return { error: warnings.join(' ') };
   const products = await listCatalogProducts();
-  const groups = buildCandidateGroups(profile, products);
+  const groups = buildCandidateGroups(profile, products, style);
   const ai = await rankWithOpenAI(profile, groups);
   const selections = ai ?? selectByCatalog(groups);
+  const selectedStages = new Set(selections.map(({ stage }) => stage));
   const unavailableStages = groups
-    .filter(({ candidates }) => !candidates.length)
+    .filter(({ stage }) => !selectedStages.has(stage))
     .map(({ stage }) => stage);
+  const alternatives = Object.fromEntries(
+    groups.map(({ stage, candidates }) => [
+      stage,
+      describeSelections(
+        candidates.map(({ product, reasons }) => ({
+          stage,
+          productId: product.id,
+          reason: reasons[0],
+        })),
+        groups,
+      ),
+    ]),
+  );
+  const missingRequired = unavailableStages.find(
+    (stage) =>
+      stage === 'cleanse' ||
+      stage === 'condition' ||
+      stage === 'deep_condition' ||
+      stage === 'heat_protect',
+  );
   return {
+    style,
     picks: describeSelections(selections, groups),
+    alternatives,
     unavailableStages,
-    canActivate: !unavailableStages.some(
-      (stage) => stage === 'cleanse' || stage === 'condition' || stage === 'deep_condition',
-    ),
+    canActivate:
+      !missingRequired &&
+      selections.length > 1 &&
+      (styles[style].finish !== 'heat' || selectedStages.has('heat_protect')),
     rankedBy: ai ? 'ai' : 'catalog',
+    requestId: crypto.randomUUID(),
+    ...(missingRequired
+      ? {
+          error: `No eligible catalog product for ${stageLabels[missingRequired].toLowerCase()}. This routine can’t be saved yet.`,
+        }
+      : {}),
   };
 }

@@ -1,29 +1,23 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Bodoni_Moda, Manrope } from 'next/font/google';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const manrope = Manrope({ variable: '--font-manrope', subsets: ['latin'], display: 'swap' });
+const bodoni = Bodoni_Moda({
+  variable: '--font-bodoni',
   subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+  style: 'italic',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'curlcode',
-  description: 'Personalized hair care routines and product recommendations.',
+  title: 'Alerith',
+  description: 'Personalized hair care, rooted in you.',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${manrope.variable} ${bodoni.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -1,26 +1,307 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cacao: #100b09;
+  --chocolate: #34231d;
+  --petrol: #0a2833;
+  --sea: #061f23;
+  --olive: #858e51;
+  --oat: #f4e9d7;
+  --muted: #c9b8a8;
+  --citron: #d9f35b;
+  --butter: #f9df86;
+  --red: #963f2d;
+  --edge: #6a5044;
+  --background: var(--cacao);
+  --foreground: var(--oat);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-manrope);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cacao);
+  color: var(--oat);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  color-scheme: dark;
+}
+button:not(:disabled),
+select:not(:disabled) {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 4px;
+}
+.alerith-shell {
+  margin-inline: auto;
+  width: min(100%, 560px);
+}
+.alerith-main {
+  padding: clamp(18px, 5vw, 32px);
+  padding-bottom: 32px;
+}
+.alerith-panel {
+  padding: clamp(16px, 4vw, 25px);
+  border-radius: 22px;
+  background: #241813;
+  border: 1px solid #594036;
+}
+.alerith-water {
+  background: var(--petrol);
+  border-color: #31505b;
+}
+.alerith-olive {
+  background: #272d1c;
+  border-color: #535b37;
+}
+.alerith-muted {
+  color: var(--muted);
+}
+.alerith-label {
+  font-size: 0.73rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--butter);
+}
+.alerith-title {
+  font-size: clamp(1.7rem, 7vw, 2.65rem);
+  line-height: 1.13;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+}
+.alerith-title em,
+.editorial {
+  font-family: var(--font-bodoni), Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+}
+.alerith-title em {
+  color: var(--citron);
+}
+.alerith-primary,
+.alerith-secondary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 100px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+.alerith-primary {
+  background: var(--citron);
+  border: 1px solid var(--citron);
+  color: var(--cacao);
+}
+.alerith-secondary {
+  border: 1px solid var(--edge);
+  color: var(--oat);
+  background: #211713;
+}
+.alerith-primary:disabled,
+.alerith-secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.alerith-input {
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #211713;
+  color: var(--oat);
+  padding: 12px;
+  font-size: 1rem;
+}
+.alerith-inline {
+  color: var(--citron);
+  text-underline-offset: 0.25em;
+  text-decoration: underline;
+}
+.alerith-error {
+  color: #ffbaaa;
+}
+.brand-wordmark {
+  font-size: clamp(2.4rem, 13vw, 4.2rem);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 1;
+}
+.rings {
+  display: block;
+  width: min(100%, 250px);
+  margin-inline: auto;
+}
+.current-art {
+  width: 100%;
+  display: block;
+}
+.alerith-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid #52372c;
+  background: var(--cacao);
+  padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+}
+.alerith-nav a {
+  min-height: 51px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+.alerith-nav a[aria-current] {
+  color: var(--citron);
+}
+.alerith-nav svg {
+  width: 25px;
+  height: 25px;
+}
+.alerith-progress {
+  width: 100%;
+  height: 3px;
+  border: 0;
+  background: #4a362c;
+  appearance: none;
+}
+.alerith-progress::-webkit-progress-bar {
+  background: #4a362c;
+}
+.alerith-progress::-webkit-progress-value {
+  background: var(--citron);
+}
+.alerith-progress::-moz-progress-bar {
+  background: var(--citron);
+}
+.alerith-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-block: 4px;
+}
+.alerith-options > :nth-child(4n + 2) {
+  margin-inline-start: 4px;
+}
+.alerith-options > :nth-child(4n + 3) {
+  margin-inline-end: 8px;
+}
+.alerith-chip {
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 9px 13px;
+  background: #281c17;
+  text-align: left;
+}
+.alerith-chip[aria-pressed='true'],
+.alerith-sample[aria-pressed='true'] {
+  border-color: var(--citron);
+  color: var(--citron);
+  background: #303319;
+  box-shadow:
+    0 0 0 1px var(--citron),
+    0 0 15px #d9f35b4f;
+}
+.alerith-sample {
+  display: grid;
+  grid-template-columns: minmax(50px, 119px) 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 57px;
+  text-align: left;
+  padding: 5px 13px;
+  border: 1px solid #476571;
+  background: var(--petrol);
+  border-radius: 14px;
+}
+.alerith-legacy .bg-white,
+.alerith-legacy .bg-zinc-50 {
+  background: #211713;
+}
+.alerith-legacy .border-zinc-200,
+.alerith-legacy .border-zinc-300 {
+  border-color: #715448;
+}
+.alerith-legacy .text-zinc-900,
+.alerith-legacy .text-zinc-700,
+.alerith-legacy .text-zinc-800 {
+  color: var(--oat);
+}
+.alerith-legacy .text-zinc-500,
+.alerith-legacy .text-zinc-600 {
+  color: var(--muted);
+}
+.alerith-legacy .text-violet-600,
+.alerith-legacy .text-violet-400,
+.alerith-legacy .text-violet-700 {
+  color: var(--citron);
+}
+.alerith-legacy .bg-violet-600 {
+  background: var(--citron);
+  color: var(--cacao);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animate-rings path {
+    transform-origin: center;
+    animation: grow-rings 700ms both ease-out;
+  }
+  .intro-word {
+    animation: alerith-fade 620ms 650ms both;
+  }
+  .intro-phrase {
+    animation: alerith-fade 650ms both;
+  }
+  .current-art {
+    animation: alerith-current 2.4s both ease-out;
+  }
+  .alerith-chip,
+  .alerith-sample {
+    transition:
+      box-shadow 0.22s,
+      background 0.22s,
+      border-color 0.22s;
+  }
+  @keyframes grow-rings {
+    from {
+      opacity: 0;
+      transform: scale(0.78);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes alerith-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes alerith-current {
+    from {
+      opacity: 0.5;
+      transform: translateX(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
 }

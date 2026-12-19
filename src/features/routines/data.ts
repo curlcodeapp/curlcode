@@ -7,6 +7,8 @@ interface RoutineRow {
   target_style_id: string;
   status: Routine['status'];
   wash_cycle_days: number;
+  cover_path?: string | null;
+  rating?: number | null;
 }
 
 interface RoutineStepRow {
@@ -23,13 +25,41 @@ interface RoutineStepProductRow {
 }
 
 export async function getActiveRoutine(): Promise<Routine | null> {
+  return readRoutine();
+}
+
+export async function listSavedRoutines(): Promise<RoutineRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('routines')
+    .select('id,name,target_style_id,status,wash_cycle_days,cover_path,rating')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as RoutineRow[];
+}
+
+export async function listProgressPhotos(
+  routineId: string,
+): Promise<{ id: string; path: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('routine_progress_photos')
+    .select('id,path')
+    .eq('routine_id', routineId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function readRoutine(routineId?: string): Promise<Routine | null> {
   const supabase = await createClient();
 
-  const { data: routineRow, error: routineError } = await supabase
+  const query = supabase
     .from('routines')
-    .select('id, name, target_style_id, status, wash_cycle_days')
-    .eq('status', 'active')
-    .maybeSingle();
+    .select('id,name,target_style_id,status,wash_cycle_days,cover_path,rating');
+  const { data: routineRow, error: routineError } = await (
+    routineId ? query.eq('id', routineId) : query.eq('status', 'active')
+  ).maybeSingle();
   if (routineError) throw routineError;
   if (!routineRow) return null;
 
@@ -67,6 +97,8 @@ export async function getActiveRoutine(): Promise<Routine | null> {
     targetStyleId: routine.target_style_id,
     status: routine.status,
     washCycleDays: routine.wash_cycle_days,
+    coverPath: routine.cover_path,
+    rating: routine.rating,
     steps: steps.map((step) => {
       const assignments = productsByStepId.get(step.id) ?? [];
       const notes = assignments.flatMap(({ product_id, recommendation_note }) =>

@@ -1,0 +1,451 @@
+export const styles = {
+  air_dry: {
+    label: 'Air-dried natural hair',
+    description: 'Wear your natural texture with minimal styling.',
+    finish: 'natural',
+  },
+  wash_and_go: {
+    label: 'Wash & go',
+    description: 'Style your natural waves, curls or coils on wash day.',
+    finish: 'define',
+  },
+  twist_out: {
+    label: 'Twist-out',
+    description: 'Unravel set twists to bring out their shape.',
+    finish: 'define',
+  },
+  braid_out: {
+    label: 'Braid-out',
+    description: 'Unravel set braids for a textured finish.',
+    finish: 'define',
+  },
+  blow_dry: { label: 'Blowout', description: 'Shape your hair with a blow-dryer.', finish: 'heat' },
+  natural_press: {
+    label: 'Silk press',
+    description: 'A smooth finish created with direct heat.',
+    finish: 'heat',
+  },
+  natural_braids_twists: {
+    label: 'Braids & twists',
+    description: 'Prep your own hair before braiding or twisting.',
+    finish: 'prep',
+  },
+  braid_extensions: {
+    label: 'Braids with extensions',
+    description: 'Wash-day prep before installing extensions.',
+    finish: 'prep',
+  },
+  locs: {
+    label: 'Locs',
+    description: 'Care focused on cleansing and avoiding buildup.',
+    finish: 'locs',
+  },
+  wig: {
+    label: 'Wig',
+    description: 'Care for the hair underneath before wearing a wig.',
+    finish: 'prep',
+  },
+  sew_in: {
+    label: 'Sew-in',
+    description: 'Wash-day prep before a sew-in installation.',
+    finish: 'prep',
+  },
+  afro: {
+    label: 'Afro',
+    description: 'Wear your natural texture out with room for volume.',
+    finish: 'natural',
+  },
+  updo: { label: 'Buns & updos', description: 'Prep to wear your hair up.', finish: 'prep' },
+  roller_set: {
+    label: 'Roller set',
+    description: 'Set your hair with rollers or rods, then wear it down.',
+    finish: 'natural',
+  },
+} as const;
+
+export type StyleId = keyof typeof styles;
+
+export function isStyleId(value: unknown): value is StyleId {
+  return typeof value === 'string' && Object.hasOwn(styles, value);
+}
+
+export const textureGroups = {
+  Straight: [
+    ['1A', 'Straight from root to tip'],
+    ['1B', 'Mostly straight with a slight bend'],
+    ['1C', 'Straight with broader bends'],
+  ],
+  Wavy: [
+    ['2A', 'Loose, shallow waves'],
+    ['2B', 'Clear S-shaped waves'],
+    ['2C', 'Deeper, closer waves'],
+  ],
+  Curly: [
+    ['3A', 'Large, open spirals'],
+    ['3B', 'Springy ringlets'],
+    ['3C', 'Tight corkscrew curls'],
+  ],
+  Coily: [
+    ['4A', 'Small, springy coils'],
+    ['4B', 'Tight coils with sharp bends'],
+    ['4C', 'Very tight, compact coils'],
+  ],
+} as const;
+
+export const concerns = {
+  split_ends: 'Split ends',
+  heat_damage: 'Heat damage',
+  chemical_damage: 'Chemical damage',
+  dryness: 'Dryness',
+  traction_alopecia: 'Traction alopecia',
+  dandruff: 'Dandruff',
+  breakage: 'Breakage',
+  excessive_shedding: 'Excessive shedding',
+  frizz: 'Frizz',
+  none: 'None of these',
+};
+
+export const goals = {
+  length_retention: 'Longer hair',
+  shine: 'More shine',
+  definition: 'More definition',
+  moisture: 'More moisture',
+  volume: 'More volume',
+  frizz: 'Less frizz',
+  smoothing: 'A smoother finish',
+  softness: 'Softer hair',
+  longevity: 'Styles that last longer',
+  none: 'Still exploring',
+};
+
+export interface Question {
+  key: string;
+  section: string;
+  title: string;
+  accent?: string;
+  prompt?: string;
+  type: 'text' | 'date' | 'single' | 'multi' | 'texture' | 'styles';
+  options?: Record<string, string>;
+  optional?: boolean;
+  help?: string;
+  guide?: string[];
+}
+
+const unsure = { unknown: 'Not sure' };
+const levels = { low: 'Low', medium: 'Medium', high: 'High', ...unsure };
+const gender = {
+  woman: 'Woman',
+  man: 'Man',
+  nonbinary: 'Non-binary',
+  self_describe: 'Another identity',
+  skip: 'Prefer not to say',
+};
+
+export const questions: Question[] = [
+  {
+    key: 'name',
+    section: 'Your world',
+    title: 'What should we',
+    accent: 'call you?',
+    type: 'text',
+    optional: true,
+  },
+  {
+    key: 'birthday',
+    section: 'Your world',
+    title: 'When’s your',
+    accent: 'birthday?',
+    type: 'date',
+    optional: true,
+  },
+  {
+    key: 'gender',
+    section: 'Your world',
+    title: 'How do you',
+    accent: 'identify?',
+    type: 'single',
+    options: gender,
+    optional: true,
+  },
+  {
+    key: 'city',
+    section: 'Your world',
+    title: 'Where do you',
+    accent: 'live?',
+    prompt: 'A city or region is enough.',
+    type: 'text',
+    optional: true,
+    help: 'Your climate can help explain how a style wears. Choose your usual conditions next.',
+  },
+  {
+    key: 'climate',
+    section: 'Your world',
+    title: 'What’s it like',
+    accent: 'where you live?',
+    prompt: 'Choose the conditions your hair usually encounters.',
+    type: 'multi',
+    options: {
+      humid: 'Humid',
+      dry: 'Dry or arid',
+      cold: 'Cold or temperate',
+      sunny: 'Sunny or high UV',
+      variable: 'It changes',
+      ...unsure,
+    },
+  },
+  {
+    key: 'sport',
+    section: 'Your world',
+    title: 'How do you',
+    accent: 'spend your time?',
+    prompt: 'Pick the activities that are part of your week.',
+    type: 'multi',
+    options: {
+      indoor: 'Indoor exercise',
+      outdoor: 'Outdoor sport',
+      pool: 'Pool swimming',
+      ocean: 'Ocean swimming',
+      none: 'None of these',
+    },
+  },
+  {
+    key: 'stress',
+    section: 'Your world',
+    title: 'How has life',
+    accent: 'felt lately?',
+    type: 'single',
+    options: levels,
+    optional: true,
+  },
+  {
+    key: 'patterns',
+    section: 'Your nature',
+    title: 'What’s your',
+    accent: 'natural texture?',
+    prompt: 'Pick the patterns you see in your hair. You can choose more than one.',
+    type: 'texture',
+    help: 'You may see different patterns across your head.',
+    guide: [
+      'Start with freshly washed hair and let a small section dry without stretching or styling it.',
+      'Compare a few sections, such as the front and back, with the strand sketches.',
+      'Select every pattern you recognize. If you’re still unsure, you can leave it open and update it later.',
+    ],
+  },
+  {
+    key: 'thickness',
+    section: 'Your nature',
+    title: 'How thick is',
+    accent: 'one strand?',
+    type: 'single',
+    options: { fine: 'Fine', medium: 'Medium', coarse: 'Coarse', ...unsure },
+    guide: [
+      'Look at a single shed strand in good light against a contrasting surface.',
+      'Try rolling it gently between your fingers. A barely noticeable strand may be fine. A clearly felt strand may be coarse.',
+      'Look at a few strands because they can vary. Choose Not sure if you can’t tell.',
+    ],
+  },
+  {
+    key: 'density',
+    section: 'Your nature',
+    title: 'How dense is',
+    accent: 'your hair?',
+    type: 'single',
+    options: levels,
+    guide: [
+      'Look at your dry hair in good light and part it in a few places without pulling it tight.',
+      'More visible scalp between strands may indicate lower density. Less visible scalp may indicate higher density.',
+      'Check more than one area because density can vary.',
+    ],
+  },
+  {
+    key: 'porosity',
+    section: 'Your nature',
+    title: 'How does your hair',
+    accent: 'take in water?',
+    type: 'single',
+    options: { low: 'Low porosity', medium: 'Medium porosity', high: 'High porosity', ...unsure },
+    guide: [
+      'Observe a clean section during a normal wash and note how long it takes to become evenly wet.',
+      'Look for a repeated pattern across washes. Styling residue, heat and past treatments can change how wetting feels.',
+      'Use this as a clue. If it’s unclear, choose Not sure and update your profile later.',
+    ],
+  },
+  {
+    key: 'length',
+    section: 'Your nature',
+    title: 'Where does your',
+    accent: 'hair reach?',
+    type: 'single',
+    options: {
+      twa: 'Very short / TWA',
+      ear: 'Ear',
+      neck: 'Neck',
+      shoulder: 'Shoulder',
+      apl: 'Armpit',
+      bsl: 'Bra strap',
+      mid_back: 'Mid-back',
+      waist: 'Waist',
+      hip: 'Hip',
+      tailbone: 'Tailbone',
+      ...unsure,
+    },
+  },
+  {
+    key: 'color',
+    section: 'Your nature',
+    title: 'What color is',
+    accent: 'your hair?',
+    type: 'multi',
+    options: {
+      blonde: 'Blonde',
+      brunette: 'Brunette',
+      red: 'Red',
+      black: 'Black',
+      brown: 'Brown',
+      gray: 'Gray or silver',
+      dyed: 'Dyed or multicolored',
+      henna: 'Henna',
+      ...unsure,
+    },
+  },
+  {
+    key: 'elasticity',
+    section: 'Your nature',
+    title: 'How much does',
+    accent: 'your hair stretch?',
+    type: 'single',
+    options: { high: 'It stretches and rebounds', low: 'It has little give', ...unsure },
+    guide: [
+      'Think about what you observe when gently detangling. Does a strand spring back after light tension?',
+      'Skip a pull test. You can keep this as Not sure without holding up your profile.',
+    ],
+  },
+  {
+    key: 'luster',
+    section: 'Your nature',
+    title: 'How does your hair',
+    accent: 'catch the light?',
+    type: 'single',
+    options: { shiny: 'Shiny', matte: 'Matte', ...unsure },
+  },
+  {
+    key: 'scalp',
+    section: 'Your growth',
+    title: 'How does your',
+    accent: 'scalp feel?',
+    type: 'single',
+    options: { dry: 'Usually dry', balanced: 'Usually balanced', oily: 'Usually oily', ...unsure },
+  },
+  {
+    key: 'oiliness',
+    section: 'Your growth',
+    title: 'Does your scalp get oily',
+    accent: 'soon after washing?',
+    type: 'single',
+    options: { yes: 'Often', no: 'Rarely', ...unsure },
+  },
+  {
+    key: 'concerns',
+    section: 'Your growth',
+    title: 'What is hindering',
+    accent: 'your growth?',
+    prompt: 'Choose anything you’ve been dealing with lately.',
+    type: 'multi',
+    options: concerns,
+  },
+  {
+    key: 'goals',
+    section: 'Your growth',
+    title: 'Where do you',
+    accent: 'want to grow?',
+    prompt: 'Your hair, your goals. Make it personal.',
+    type: 'multi',
+    options: goals,
+  },
+  {
+    key: 'allergies',
+    section: 'Your growth',
+    title: 'Anything you need',
+    accent: 'to avoid?',
+    prompt: 'Choose ingredients or groups you already know you avoid.',
+    type: 'multi',
+    options: {
+      fragrance: 'Fragrance',
+      preservatives: 'Preservatives',
+      surfactants: 'Surfactants / cleansers',
+      dyes: 'Dyes / colorants',
+      proteins_botanicals: 'Proteins or botanical extracts',
+      silicones_waxes: 'Silicones or waxes',
+      none: 'None that I know of',
+    },
+  },
+  {
+    key: 'styles',
+    section: 'Your rhythm',
+    title: 'How do you',
+    accent: 'wear your hair?',
+    prompt: 'Every style tells a story. Pick yours.',
+    type: 'styles',
+    help: 'Choose every style you wear. You’ll build one routine for the style you want to focus on.',
+  },
+  {
+    key: 'wash',
+    section: 'Your rhythm',
+    title: 'How often do you',
+    accent: 'wash your hair?',
+    type: 'single',
+    options: {
+      '1': 'Daily',
+      '3': 'Every 2–3 days',
+      '7': 'Weekly',
+      '14': 'Every two weeks',
+      '21': 'Every three weeks',
+      '30': 'Monthly',
+      '45': 'Less than monthly',
+      ...unsure,
+    },
+  },
+];
+
+export type Answers = Record<string, string | string[]>;
+export const patternIds: string[] = Object.values(textureGroups).flatMap((options) =>
+  options.map(([key]) => key),
+);
+
+export function readOptions(question: Question) {
+  if (question.type === 'texture') return [...patternIds, 'unknown'];
+  if (question.type === 'styles') return Object.keys(styles);
+  return Object.keys(question.options ?? {});
+}
+
+export function acceptsAnswer(question: Question, value: unknown): boolean {
+  if (value === '' || (Array.isArray(value) && !value.length)) return Boolean(question.optional);
+  if (question.type === 'text')
+    return typeof value === 'string' && value.trim().length > 0 && value.length <= 100;
+  if (question.type === 'date')
+    return (
+      typeof value === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      value >= '1900-01-01' &&
+      value <= new Date().toISOString().slice(0, 10) &&
+      Number.isFinite(Date.parse(value)) &&
+      new Date(value).toISOString().slice(0, 10) === value
+    );
+  const options = readOptions(question);
+  if (question.type === 'single') return typeof value === 'string' && options.includes(value);
+  return (
+    Array.isArray(value) &&
+    value.length <= options.length &&
+    value.every((item) => typeof item === 'string' && options.includes(item)) &&
+    new Set(value).size === value.length &&
+    (value.length === 1 || (!value.includes('unknown') && !value.includes('none')))
+  );
+}
+
+export function completion(answers: Answers) {
+  const relevant = questions.filter((question) => !question.optional);
+  return Math.round(
+    (100 * relevant.filter((question) => acceptsAnswer(question, answers[question.key])).length) /
+      relevant.length,
+  );
+}
