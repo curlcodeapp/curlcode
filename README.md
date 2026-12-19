@@ -117,6 +117,8 @@ npm run format:check        # Prettier --check
 
 Run `npm run typecheck`, `npm run lint`, and `npm run test` before opening a PR — all run in CI, along with `supabase test db` and `npm run test:e2e` against a fresh local Supabase instance started in the CI job itself. Every screen has at least one render test (Vitest mocks the Supabase-backed data calls). The Playwright suite exercises signup, profile, catalog recommendations and activation against Supabase. For a local test run, load the synthetic fixture into your test database with `psql "$CURLCODE_LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f e2e/catalog-fixture.sql`. Run the test with `OPENAI_API_KEY` unset to use catalog ranking.
 
+For a live integration check, set `OPENAI_API_KEY` in the test server's private environment and run `CURLCODE_REQUIRE_AI_RANKING=1 npm run test:e2e -- --retries=0` against the same synthetic fixture. The test requires an AI-ranked preview and verifies that the same picks and explanations survive saving and reloading.
+
 ## Contributing
 
 - Branch from `main`, open a PR, keep PRs scoped to one change.
