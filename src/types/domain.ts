@@ -68,7 +68,8 @@ export type ProductType =
   | 'styler'
   | 'oil'
   | 'heat_protectant'
-  | 'protein_treatment';
+  | 'protein_treatment'
+  | 'treatment';
 
 export interface FRCoverage {
   frId: string;

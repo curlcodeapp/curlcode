@@ -29,7 +29,7 @@ Unbounded repeated calls add cost, latency, inconsistency and risk of fabricated
 
 ## Evidence and evaluation
 
-The experimental TGIN v0.4 engine assigned 110 FRs across 38 products; this number is not a quality score. In a *curated, reviewer-supported* benchmark of 16 products / 50 inclusion/exclusion checks assembled November 19, deterministic v0.4 passes **38/50**; this is not a representative accuracy estimate or independent gold standard. Key missed/incorrect checks: Dream Coat FR13, Shine Spray FR24, root cover-up FR10, and dry-detangler category. Compare a real LLM API run against this exact benchmark before selecting a model and replacing existing recommendation flows. Include negative controls, cross-brand split, repeatability and cost/latency records; don't cherry-pick only visible examples.
+The experimental TGIN v0.4 engine assigned 110 FRs across 38 products; this number is not a quality score. In a _curated, reviewer-supported_ benchmark of 16 products / 50 inclusion/exclusion checks assembled November 19, deterministic v0.4 passes **38/50**; this is not a representative accuracy estimate or independent gold standard. Key missed/incorrect checks: Dream Coat FR13, Shine Spray FR24, root cover-up FR10, and dry-detangler category. Compare a real LLM API run against this exact benchmark before selecting a model and replacing existing recommendation flows. Include negative controls, cross-brand split, repeatability and cost/latency records; don't cherry-pick only visible examples.
 
 **Current blocker:** An independent model API comparison has not been executed; ChatGPT conversation reasoning alone is not an external API call. The beta architecture decision does **not** imply that any model has passed the benchmark.
 

@@ -26,6 +26,10 @@ test('core flow: sign up, complete profile, activate routine', async ({ page }) 
   await page.reload();
   await expect(page.getByLabel('Goal')).toHaveValue('Reduce frizz and improve curl definition');
 
+  await page.getByRole('link', { name: 'Products' }).click();
+  await expect(page).toHaveURL(/\/products$/);
+  await expect(page.getByRole('heading', { name: 'Products' })).toBeVisible();
+
   await page.getByRole('link', { name: 'Routines' }).click();
   await expect(page).toHaveURL(/\/routines$/);
   await Promise.all([

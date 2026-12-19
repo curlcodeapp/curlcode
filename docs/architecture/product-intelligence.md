@@ -18,6 +18,7 @@ Do not rescrape high-quality existing raw records solely because older enrichmen
 ## Raw data contract
 
 Required extracted fields:
+
 - `name`
 - `url`
 - `description`
@@ -45,22 +46,22 @@ Present Gate 1 and Gate 2 anomalies in **one consolidated queue**. Review only e
 The existing `docs/product/CurlCode_Recommendation_Engine_Tables.xlsx` workbook already includes authoritative **HairMechanisms** definitions and a **ProductCategories** sheet associating categories, FR IDs, support strength and routine stage. Start with that mapping; the table below is **provisional** and must not override the workbook without validation.
 
 1. Extract candidate FRs from `name`, `description`, `directions` manufacturer claims (separate from ingredients).
-2. Apply product `type`/`subtype`, target area, and contact-time eligibility. Use the canonical FR *mechanism*, not superficial word overlap.
+2. Apply product `type`/`subtype`, target area, and contact-time eligibility. Use the canonical FR _mechanism_, not superficial word overlap.
 3. Evaluate ingredients: prioritize high-impact first-five INCI evidence, examine the complete list for relevant active, surfactant, polymer and safety flags. Ingredient order is approximate; concentrations and formula behavior remain unknown.
 4. Mark each candidate FR `supported`, `qualified`, `contradicted`, or `unresolved`; contradictions should flag review rather than automatically claim a scientifically proven negation.
 5. Retain assigned `fr` array for compatibility, plus separate per-FR evidence: claim-only, product-type-supported, ingredient-supported, ingredient-challenged, reasons, and rules version. Keep rejected candidates for audit.
 
 ### Provisional product-category constraints
 
-| Type/category | Typical candidate mechanisms (when supported) | Caution |
-|---|---|---|
-| Clarifying shampoo | FR25; sometimes FR17 | Do not infer FR12 or FR29 because of film-formers, or FR01 from glycerin alone. FR26 is often a later routine need. |
-| Gentle cleanser/co-wash | FR25 when buildup-removal evidence exists; conditioning-related FRs only when credible | Rinse-off limits persistence of styling effects. |
-| Rinse-out / deep conditioner | FR01, FR02, FR04, FR06, FR07, FR09, FR10 | Ingredient polymer presence doesn't automatically imply styling hold. |
-| Leave-in conditioner | FR01, FR02, FR04, FR09, FR10, FR14 | Hold requires styling evidence rather than a generic film-former. |
-| Styler / finisher | FR11–FR16, FR23, FR24, FR27–FR29 as supported | Curl hold (FR12), humidity resistance (FR13), and style longevity (FR29) are distinct. |
-| Scalp treatment | FR17–FR19, FR21, FR25 depending on intended purpose | FR20 growth claims require caution; rosemary presence is insufficient. |
-| Heat protectant | FR15 when supported | Silicones alone do not prove tested heat protection. |
+| Type/category                | Typical candidate mechanisms (when supported)                                          | Caution                                                                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Clarifying shampoo           | FR25; sometimes FR17                                                                   | Do not infer FR12 or FR29 because of film-formers, or FR01 from glycerin alone. FR26 is often a later routine need. |
+| Gentle cleanser/co-wash      | FR25 when buildup-removal evidence exists; conditioning-related FRs only when credible | Rinse-off limits persistence of styling effects.                                                                    |
+| Rinse-out / deep conditioner | FR01, FR02, FR04, FR06, FR07, FR09, FR10                                               | Ingredient polymer presence doesn't automatically imply styling hold.                                               |
+| Leave-in conditioner         | FR01, FR02, FR04, FR09, FR10, FR14                                                     | Hold requires styling evidence rather than a generic film-former.                                                   |
+| Styler / finisher            | FR11–FR16, FR23, FR24, FR27–FR29 as supported                                          | Curl hold (FR12), humidity resistance (FR13), and style longevity (FR29) are distinct.                              |
+| Scalp treatment              | FR17–FR19, FR21, FR25 depending on intended purpose                                    | FR20 growth claims require caution; rosemary presence is insufficient.                                              |
+| Heat protectant              | FR15 when supported                                                                    | Silicones alone do not prove tested heat protection.                                                                |
 
 This matrix is a **test hypothesis**, not a definitive hard-exclusion table. First reconcile the actual ProductCategories rows and use subtype/contact-time distinctions.
 
@@ -68,17 +69,17 @@ This matrix is a **test hypothesis**, not a definitive hard-exclusion table. Fir
 
 Retain the existing output keys `weight`, `protein_level`, `hold_level`, `slip_level`, `occlusiveness`, `film_forming`, `humectant_level`. Add per-metric `evidence`, `evidence_confidence` (low/medium/high), `rule_version` and `review_required` metadata without breaking consumers.
 
-**Evidence confidence** means strength of support for an *inference*, NOT measured efficacy. Allow `unknown` when evidence is absent instead of marking `none`. Ingredient position and product contact time are useful heuristics but insufficient to establish exact performance.
+**Evidence confidence** means strength of support for an _inference_, NOT measured efficacy. Allow `unknown` when evidence is absent instead of marking `none`. Ingredient position and product contact time are useful heuristics but insufficient to establish exact performance.
 
-| Metric | Useful inputs | Uncertainty |
-|---|---|---|
-| Protein | Protein/amino-acid identities and list positions | Concentration, molecular weight and effect |
-| Weight | Oils, waxes, butters, emollients, form, rinse-off/leave-on | Application amount and final texture |
-| Slip | Quaternary conditioners, fatty alcohols, silicones, polymers, conditioner type | Detangling force isn't measured |
-| Film-forming | Identified polymers and category | Persistence, buildup and removability unknown |
-| Hold | Styler subtype, hold claim, known fixative polymers | Hold strength/humidity performance untested |
-| Occlusiveness | Oils, petrolatum, waxes, butters, silicones | Whole-formula behavior uncertain |
-| Humectancy | Humectants and approximate positions | Concentration and environment dependent |
+| Metric        | Useful inputs                                                                  | Uncertainty                                   |
+| ------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
+| Protein       | Protein/amino-acid identities and list positions                               | Concentration, molecular weight and effect    |
+| Weight        | Oils, waxes, butters, emollients, form, rinse-off/leave-on                     | Application amount and final texture          |
+| Slip          | Quaternary conditioners, fatty alcohols, silicones, polymers, conditioner type | Detangling force isn't measured               |
+| Film-forming  | Identified polymers and category                                               | Persistence, buildup and removability unknown |
+| Hold          | Styler subtype, hold claim, known fixative polymers                            | Hold strength/humidity performance untested   |
+| Occlusiveness | Oils, petrolatum, waxes, butters, silicones                                    | Whole-formula behavior uncertain              |
+| Humectancy    | Humectants and approximate positions                                           | Concentration and environment dependent       |
 
 ## Manual review triggers
 
