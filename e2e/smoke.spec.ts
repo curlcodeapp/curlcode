@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('sign up, save profile, and activate catalog recommendations', async ({ page }) => {
+  const requireAi = process.env.CURLCODE_REQUIRE_AI_RANKING === '1';
   const email = 'test-' + crypto.randomUUID() + '@example.com';
 
   await page.goto('/login');
@@ -35,11 +36,33 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   await page.getByRole('link', { name: 'Recs' }).click();
   await expect(page).toHaveURL(/\/recommendations$/);
   await page.getByRole('button', { name: 'Build my routine' }).click();
-  await expect(page.getByText('Catalog rules ranked these picks.')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Test everyday shampoo/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Test slip conditioner/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Test curl styler/ })).toBeVisible();
-  await expect(page.getByText(/slip for easier detangling/)).toBeVisible();
+  await expect(
+    page.getByText(
+      requireAi
+        ? 'AI ranked picks from the reviewed catalog.'
+        : 'Catalog rules ranked these picks.',
+    ),
+  ).toBeVisible();
+  const picks = page.getByRole('link', {
+    name: /^Color Wow Test (?:everyday shampoo|alternate shampoo|slip conditioner|curl styler)$/,
+  });
+  await expect(picks).toHaveCount(3);
+  const picksToSave = await picks.evaluateAll((links) =>
+    links.map((link) => ({
+      name: link.textContent?.trim().replace(/^Color Wow /, '') ?? '',
+      note: link.nextElementSibling?.textContent?.trim() ?? '',
+    })),
+  );
+  expect(picksToSave.map(({ name }) => name)).toEqual([
+    requireAi
+      ? expect.stringMatching(/^Test (?:everyday|alternate) shampoo$/)
+      : 'Test everyday shampoo',
+    'Test slip conditioner',
+    'Test curl styler',
+  ]);
+  if (!requireAi) {
+    await expect(page.getByText(/slip for easier detangling/)).toBeVisible();
+  }
   await expect(page.getByText(/No eligible picks.*leave-in/i)).toBeVisible();
   await expect(page.getByText('Hidden staged shampoo')).toHaveCount(0);
   await expect(page.getByText('Test fragranced leave-in')).toHaveCount(0);
@@ -47,14 +70,17 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   await page.getByRole('button', { name: 'Activate routine' }).click();
   await expect(page).toHaveURL(/\/routines$/);
   await expect(page.getByText('Personalized wash routine')).toBeVisible();
-  await expect(page.getByText('Test everyday shampoo')).toBeVisible();
-  await expect(page.getByText('Test slip conditioner')).toBeVisible();
-  await expect(page.getByText('Test curl styler')).toBeVisible();
-  await expect(page.getByText(/slip for easier detangling/)).toBeVisible();
+  for (const { name, note } of picksToSave) {
+    expect(note).toBeTruthy();
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByText(note, { exact: true })).toBeVisible();
+  }
 
   await page.reload();
-  await expect(page.getByText('Test slip conditioner')).toBeVisible();
-  await expect(page.getByText(/slip for easier detangling/)).toBeVisible();
+  for (const { name, note } of picksToSave) {
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByText(note, { exact: true })).toBeVisible();
+  }
 
   await page.getByRole('link', { name: 'Today' }).click();
   await expect(page).toHaveURL(/\/today$/);

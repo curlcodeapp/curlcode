@@ -47,4 +47,19 @@ jobs:
 
       - run: npm run test:e2e
 
+      - name: Verify live OpenAI ranking for CUR-71
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.head_ref == 'codex/cur-71-personalized-routines'
+        env:
+          OPENAI_API_KEY: ${{ secrets.CURLCODE_OPENAI_SMOKE_KEY }}
+          CURLCODE_REQUIRE_AI_RANKING: '1'
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "Live verification skipped: add the CurlCode smoke-test secret to run it."
+            exit 0
+          fi
+          npm run test:e2e -- --retries=0 --reporter=line
+
       - run: npm run format:check

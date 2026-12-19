@@ -17,5 +17,8 @@ values
    array['cleanse'], array['FR25'], 'staged'),
   ('CW-99104', 'Color Wow', 'Test fragranced leave-in', 'leave_in', 'leave_in_conditioner',
    'https://example.com/leave-in', array['Water', 'Parfum'], repeat('5', 64),
-   array['leave_in'], array['FR01'], 'approved')
+   array['leave_in'], array['FR01'], 'approved'),
+  ('CW-99105', 'Color Wow', 'Test alternate shampoo', 'shampoo', 'shampoo',
+   'https://example.com/alternate-shampoo', array['Water', 'Decyl Glucoside'], repeat('6', 64),
+   array['cleanse'], '{}', 'approved')
 on conflict (id) do nothing;
