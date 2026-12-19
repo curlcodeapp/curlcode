@@ -131,15 +131,19 @@ export function evaluateRoutine(
   const stepEvaluations: RoutineStepEvaluation[] = routine.steps.map((step) => ({
     stepId: step.id,
     stepType: step.stepType,
-    productEvaluations: step.assignedProductIds.map((productId) => {
-      const product = productById.get(productId);
-      return {
-        productId,
-        evaluation: product
-          ? evaluateProductForStep(product, step, frDefinitions)
-          : unableToEvaluate('This product could not be found in the catalog.'),
-      };
-    }),
+    // Catalog picks already have a reason for their step and profile. Apply
+    // legacy FR coverage scoring to existing assignments that have no saved reason.
+    productEvaluations: step.assignedProductIds
+      .filter((productId) => !step.productNotes?.[productId] || !productById.has(productId))
+      .map((productId) => {
+        const product = productById.get(productId);
+        return {
+          productId,
+          evaluation: product
+            ? evaluateProductForStep(product, step, frDefinitions)
+            : unableToEvaluate('This product could not be found in the catalog.'),
+        };
+      }),
   }));
 
   const missingSteps: MissingStep[] = routine.steps

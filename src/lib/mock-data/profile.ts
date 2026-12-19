@@ -8,4 +8,6 @@ export const mockHairProfile: HairProfile = {
   thickness: 'medium',
   scalpType: 'dry',
   goal: 'Reduce frizz and improve curl definition',
+  goalFocus: 'frizz',
+  avoidAddedFragrance: false,
 };

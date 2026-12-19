@@ -3,13 +3,15 @@
 import { useActionState } from 'react';
 
 import { saveHairProfile, type SaveProfileState } from '@/features/assessment/actions';
+import {
+  curlPatterns,
+  goalFocuses,
+  goalFocusLabels,
+  hairLevels,
+  scalpTypes,
+  thicknesses,
+} from '@/features/assessment/fields';
 import type { HairProfile } from '@/types/domain';
-
-const CURL_PATTERNS = ['1', '2A', '2B', '2C', '3A', '3B', '3C', '4A', '4B', '4C'] as const;
-const DENSITIES = ['low', 'medium', 'high'] as const;
-const POROSITIES = ['low', 'medium', 'high'] as const;
-const THICKNESSES = ['fine', 'medium', 'coarse'] as const;
-const SCALP_TYPES = ['dry', 'balanced', 'oily'] as const;
 
 const INITIAL_STATE: SaveProfileState = { error: null };
 
@@ -25,10 +27,10 @@ export function ProfileForm({ profile }: { profile: HairProfile | null }) {
         Curl pattern
         <select
           name="curlPattern"
-          defaultValue={profile?.curlPattern ?? CURL_PATTERNS[0]}
+          defaultValue={profile?.curlPattern ?? curlPatterns[0]}
           className={selectClass}
         >
-          {CURL_PATTERNS.map((value) => (
+          {curlPatterns.map((value) => (
             <option key={value} value={value}>
               {value}
             </option>
@@ -40,10 +42,10 @@ export function ProfileForm({ profile }: { profile: HairProfile | null }) {
         Density
         <select
           name="density"
-          defaultValue={profile?.density ?? DENSITIES[1]}
+          defaultValue={profile?.density ?? hairLevels[1]}
           className={selectClass}
         >
-          {DENSITIES.map((value) => (
+          {hairLevels.map((value) => (
             <option key={value} value={value}>
               {value}
             </option>
@@ -55,10 +57,10 @@ export function ProfileForm({ profile }: { profile: HairProfile | null }) {
         Porosity
         <select
           name="porosity"
-          defaultValue={profile?.porosity ?? POROSITIES[1]}
+          defaultValue={profile?.porosity ?? hairLevels[1]}
           className={selectClass}
         >
-          {POROSITIES.map((value) => (
+          {hairLevels.map((value) => (
             <option key={value} value={value}>
               {value}
             </option>
@@ -70,10 +72,10 @@ export function ProfileForm({ profile }: { profile: HairProfile | null }) {
         Thickness
         <select
           name="thickness"
-          defaultValue={profile?.thickness ?? THICKNESSES[1]}
+          defaultValue={profile?.thickness ?? thicknesses[1]}
           className={selectClass}
         >
-          {THICKNESSES.map((value) => (
+          {thicknesses.map((value) => (
             <option key={value} value={value}>
               {value}
             </option>
@@ -85,10 +87,10 @@ export function ProfileForm({ profile }: { profile: HairProfile | null }) {
         Scalp type
         <select
           name="scalpType"
-          defaultValue={profile?.scalpType ?? SCALP_TYPES[1]}
+          defaultValue={profile?.scalpType ?? scalpTypes[1]}
           className={selectClass}
         >
-          {SCALP_TYPES.map((value) => (
+          {scalpTypes.map((value) => (
             <option key={value} value={value}>
               {value}
             </option>
@@ -97,11 +99,36 @@ export function ProfileForm({ profile }: { profile: HairProfile | null }) {
       </label>
 
       <label className="flex flex-col gap-1 text-sm text-zinc-600">
-        Goal
+        Primary focus
+        <select
+          name="goalFocus"
+          defaultValue={profile?.goalFocus ?? 'general'}
+          className={selectClass}
+        >
+          {goalFocuses.map((value) => (
+            <option key={value} value={value}>
+              {goalFocusLabels[value]}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex items-start gap-2 text-sm text-zinc-600">
+        <input
+          type="checkbox"
+          name="avoidAddedFragrance"
+          defaultChecked={profile?.avoidAddedFragrance ?? false}
+          className="mt-1"
+        />
+        Avoid products that list fragrance or parfum
+      </label>
+
+      <label className="flex flex-col gap-1 text-sm text-zinc-600">
+        Goal notes (optional)
         <input
           name="goal"
           type="text"
-          required
+          maxLength={240}
           defaultValue={profile?.goal ?? ''}
           placeholder="e.g. Reduce frizz and improve curl definition"
           className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"

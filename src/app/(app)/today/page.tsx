@@ -57,7 +57,7 @@ export default async function TodayPage() {
           <p className="mb-3 text-sm text-zinc-500">You haven&apos;t activated a routine yet.</p>
         )}
         <Link
-          href="/routines"
+          href={routine ? '/routines' : '/recommendations'}
           className="inline-block rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white"
         >
           {routine ? 'View Routine' : 'Set up a routine'}
@@ -71,7 +71,7 @@ export default async function TodayPage() {
         <p className="text-sm text-zinc-700">
           {routine
             ? `${recommendationCount} recommendation${recommendationCount === 1 ? '' : 's'} for you to review`
-            : 'Activate a routine to get recommendations'}
+            : 'Build a routine from the reviewed catalog'}
         </p>
         <Link
           href="/recommendations"

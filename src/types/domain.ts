@@ -1,3 +1,5 @@
+import type { GoalFocus } from '@/features/assessment/fields';
+
 // Domain types mirroring SDS §5 (Core Domain Model). Scoped to what the MVP UI renders;
 // fields absent here (versioning, evaluation snapshots, etc.) are added when M2/M3 need them.
 
@@ -15,6 +17,8 @@ export interface HairProfile {
   thickness: Thickness;
   scalpType: ScalpType;
   goal: string;
+  goalFocus: GoalFocus;
+  avoidAddedFragrance: boolean;
 }
 
 export interface Hairstyle {
@@ -47,6 +51,7 @@ export interface RoutineStep {
   stepType: StepType;
   requirementLevel: RequirementLevel;
   assignedProductIds: string[];
+  productNotes?: Record<string, string>;
 }
 
 export type RoutineStatus = 'draft' | 'active' | 'archived';

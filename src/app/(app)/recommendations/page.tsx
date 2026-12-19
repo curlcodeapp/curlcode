@@ -1,41 +1,41 @@
 import Link from 'next/link';
 
+import { getHairProfile } from '@/features/assessment/data';
+import { RoutineBuilder } from '@/features/recommendations/personalized/RoutineBuilder';
 import { Card } from '@/components/Card';
 import { recordOverride, undoOverride } from '@/features/recommendations/actions';
 import { getRoutineRecommendations } from '@/features/recommendations/data';
 import { getProductById } from '@/lib/mock-data';
 
 export default async function RecommendationsPage() {
-  const data = await getRoutineRecommendations();
-
-  if (!data) {
-    return (
-      <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold text-zinc-900">Recommendations</h1>
-        <Card>
-          <p className="text-sm text-zinc-500">
-            Activate a routine to get personalized recommendations.
-          </p>
-          <Link href="/routines" className="mt-2 inline-block text-sm font-medium text-violet-600">
-            Go to Routines →
-          </Link>
-        </Card>
-      </div>
-    );
-  }
-
-  const { recommendations, overrides } = data;
+  const [profile, data] = await Promise.all([getHairProfile(), getRoutineRecommendations()]);
+  const { recommendations = [], overrides = [] } = data ?? {};
+  const legacyRoutine = data && !data.routine.steps.some(({ productNotes }) => productNotes);
 
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold text-zinc-900">Recommendations</h1>
+      {profile ? (
+        <RoutineBuilder shedding={profile.goalFocus === 'shedding'} hasActiveRoutine={!!data} />
+      ) : (
+        <Card>
+          <p className="text-sm text-zinc-600">
+            Complete your hair profile to build a personalized routine.
+          </p>
+          <Link href="/profile" className="mt-2 inline-block text-sm font-medium text-violet-600">
+            Complete your profile →
+          </Link>
+        </Card>
+      )}
 
       {recommendations.length === 0 ? (
-        <Card>
-          <p className="text-sm text-zinc-500">
-            You&apos;re all set — no recommendations right now.
-          </p>
-        </Card>
+        legacyRoutine && (
+          <Card>
+            <p className="text-sm text-zinc-500">
+              You&apos;re all set — no recommendations right now.
+            </p>
+          </Card>
+        )
       ) : (
         <ul className="flex flex-col gap-3">
           {recommendations.map((recommendation) => {
