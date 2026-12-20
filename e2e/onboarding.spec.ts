@@ -11,8 +11,20 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByRole('button', { name: 'Start hair profile' }).click();
 
-  await page.getByRole('textbox').fill('Reese');
+  const name = page.getByRole('textbox', { name: 'What’s your name?' });
+  await name.fill('maricón');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Please enter a name without offensive language.',
+  );
+  await name.fill('Reese');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /birthday/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Finish later' }).click();
+  await expect(page).toHaveURL(/\/today\?later=1$/);
+  await expect(page.getByRole('heading', { name: 'Hello, Reese.' })).toBeVisible();
+  await page.getByRole('link', { name: 'Continue your profile' }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
   for (const title of [/birthday/, /identify/, /live/]) {
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.getByRole('button', { name: 'Skip for now' }).click();

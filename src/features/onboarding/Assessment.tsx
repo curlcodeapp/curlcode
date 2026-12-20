@@ -17,16 +17,14 @@ function toggle(answer: string[], option: string) {
 
 export function Assessment({ initial }: { initial: HairProfile | null }) {
   const prior = initial?.assessment?.answers ?? {};
-  const next = Object.keys(prior).length
-    ? questions.findIndex(
-        (question) => !question.optional && !acceptsAnswer(question, prior[question.key]),
-      )
-    : -1;
-  const [step, setStep] = useState(initial?.assessment?.complete ? 0 : next);
+  const firstQuestion = initial?.assessment?.complete
+    ? 0
+    : questions.findIndex((question) => !acceptsAnswer(question, prior[question.key]));
+  const [step, setStep] = useState(Object.keys(prior).length ? firstQuestion : -1);
   const [answers, setAnswers] = useState<Answers>(prior);
   const [profileId, setProfileId] = useState(initial?.id);
   const [value, setValue] = useState<string | string[]>(
-    prior[questions[Math.max(0, next)]?.key] ?? '',
+    prior[questions[Math.max(0, firstQuestion)]?.key] ?? '',
   );
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -62,13 +60,13 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
     setError('');
     try {
       const outcome = await saveAssessment(updated, finishing);
-      if (outcome.error) {
+      if (outcome.error !== null) {
         setError(outcome.error);
         return;
       }
-      setAnswers(updated);
+      setAnswers(outcome.answers);
       setProfileId(outcome.profileId);
-      move(step + 1, updated);
+      move(step + 1, outcome.answers);
     } catch {
       setError('Your answer couldn’t be saved. Try again.');
     } finally {
@@ -339,7 +337,12 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
           autoComplete={
             question.key === 'name' ? 'given-name' : question.key === 'birthday' ? 'bday' : 'off'
           }
-          onChange={(event) => setValue(event.target.value)}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'answer-error' : undefined}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setError('');
+          }}
         />
       )}
       {(question.type === 'single' || question.type === 'multi') && (
@@ -366,7 +369,7 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
         </p>
       )}
       {error && (
-        <p role="alert" className="alerith-error">
+        <p id="answer-error" role="alert" className="alerith-error">
           {error}
         </p>
       )}

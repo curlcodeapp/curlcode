@@ -145,8 +145,9 @@ export const questions: Question[] = [
   {
     key: 'name',
     section: 'Your world',
-    title: 'What should we',
-    accent: 'call you?',
+    title: 'What’s',
+    accent: 'your name?',
+    prompt: 'Just between us. You’ll choose a separate username if you join The Grove.',
     type: 'text',
     optional: true,
   },

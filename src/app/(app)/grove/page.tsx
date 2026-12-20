@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getHairProfile } from '@/features/assessment/data';
 import { actOnMember, setGroveVisibility } from '@/features/grove/actions';
 import { ShareSignature } from '@/features/grove/ShareSignature';
+import { JoinGrove } from '@/features/grove/JoinGrove';
 import Link from 'next/link';
 
 interface GroveMatch {
@@ -32,12 +33,20 @@ export default async function GrovePage({
   const settings = user
     ? await supabase
         .from('grove_members')
-        .select('display_name')
+        .select('username,is_visible')
         .eq('user_id', user.id)
         .maybeSingle()
     : null;
   const profile = await getHairProfile();
-  const directory = settings?.data ? await supabase.rpc('discover_grove_matches') : null;
+  const complete = Boolean(profile && profile.assessment?.complete !== false);
+  const membership = settings?.data;
+  const [directory, suggestions] = await Promise.all([
+    membership?.is_visible ? supabase.rpc('discover_grove_matches') : null,
+    complete && !membership?.username && !settings?.error
+      ? supabase.rpc('suggest_grove_usernames')
+      : null,
+  ]);
+  const usernames = (suggestions?.data ?? []) as string[];
   const matches = (directory?.data ?? []) as GroveMatch[];
   const result = await searchParams;
 
@@ -55,37 +64,32 @@ export default async function GrovePage({
       </div>
       {result.error && (
         <p role="alert" className="alerith-error">
-          {result.error === 'name'
-            ? 'Choose a public display name of 2–32 characters.'
-            : 'That change couldn’t be saved.'}
+          {result.error === 'taken'
+            ? 'Someone just took that username. Try another.'
+            : result.error === 'username'
+              ? 'Choose one of the suggested usernames.'
+              : 'That change couldn’t be saved.'}
         </p>
       )}
       {result.reported && <p role="status">Report saved.</p>}
       {settings?.error && <p role="alert">The Grove couldn’t load. Try again shortly.</p>}
-      {!profile || profile.assessment?.complete === false ? (
+      {!complete ? (
         <Link className="alerith-primary" href="/onboarding">
           Complete your hair profile
         </Link>
-      ) : !settings?.data ? (
-        <form className="alerith-panel grid gap-3" action={setGroveVisibility}>
-          <p>
-            Join to share a public display name and your compatibility score with other members.
-            Your assessment answers stay private.
-          </p>
-          <input type="hidden" name="visible" value="yes" />
-          <label>
-            Public display name{' '}
-            <input className="alerith-input" name="name" required minLength={2} maxLength={32} />
-          </label>
-          <button type="submit" className="alerith-primary">
-            Join The Grove
-          </button>
-        </form>
+      ) : !membership?.is_visible ? (
+        !settings?.error && (
+          <JoinGrove
+            key={usernames[0]}
+            username={membership?.username ?? null}
+            suggestions={usernames}
+          />
+        )
       ) : (
         <>
           <form action={setGroveVisibility} className="flex justify-between gap-3">
             <span>
-              Visible as <strong>{settings.data.display_name}</strong>
+              Visible as <strong>{membership.username}</strong>
             </span>
             <button className="alerith-secondary" type="submit">
               Leave The Grove
@@ -111,7 +115,9 @@ export default async function GrovePage({
                 {!!match.shared.length && (
                   <p className="alerith-muted text-sm">In common · {match.shared.join(', ')}</p>
                 )}
-                {match.score !== null && <ShareSignature score={match.score} profile={profile} />}
+                {match.score !== null && profile && (
+                  <ShareSignature score={match.score} profile={profile} />
+                )}
                 <div className="flex gap-2">
                   <form action={actOnMember.bind(null, 'report', match.member_id)}>
                     <button type="submit" className="alerith-secondary">

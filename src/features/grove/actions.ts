@@ -12,15 +12,16 @@ export async function setGroveVisibility(form: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return;
-  const name = form.get('name');
+  const username = form.get('username');
   const visible = form.get('visible') === 'yes';
-  if (visible && (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 32))
-    redirect('/grove?error=name');
-  const { error } = visible
-    ? await supabase
-        .from('grove_members')
-        .upsert({ user_id: user.id, display_name: (name as string).trim() })
-    : await supabase.from('grove_members').delete().eq('user_id', user.id);
+  if (visible && (typeof username !== 'string' || username.length > 32))
+    redirect('/grove?error=username');
+  const { error } = await supabase.rpc('set_grove_membership', {
+    p_visible: visible,
+    p_username: typeof username === 'string' ? username : null,
+  });
+  if (error?.code === '23505') redirect('/grove?error=taken');
+  if (error?.code === '22023') redirect('/grove?error=username');
   if (error) redirect('/grove?error=visibility');
   revalidatePath('/grove');
   redirect('/grove');

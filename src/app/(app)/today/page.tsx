@@ -39,7 +39,7 @@ export default async function TodayPage() {
         <Link href="/onboarding" className="alerith-inline mt-3 inline-block text-sm">
           {percent === 100
             ? 'Edit your answers'
-            : percent
+            : profile?.assessment || percent
               ? 'Continue your profile'
               : 'Start your hair profile'}
         </Link>

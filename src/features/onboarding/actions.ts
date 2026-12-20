@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { acceptsAnswer, completion, questions, type Answers } from './questions';
 import type { GoalFocus } from '@/features/assessment/fields';
+import { checkPrivateName } from './name';
 
 const activeGoal = new Set(['moisture', 'definition', 'frizz', 'length_retention']);
 
@@ -34,6 +35,14 @@ export async function saveAssessment(answers: Answers, complete: boolean) {
     .eq('user_id', user.id)
     .maybeSingle();
   if (preserve.error) return { error: 'Your profile could not be loaded. Try again.' };
+  if (
+    typeof answers.name === 'string' &&
+    answers.name !== preserve.data?.assessment?.answers?.name
+  ) {
+    const checked = checkPrivateName(answers.name);
+    if (checked.error) return { error: checked.error };
+    answers = { ...answers, name: checked.name };
+  }
   const goals = Array.isArray(answers.goals) ? answers.goals : [];
   const concerns = Array.isArray(answers.concerns) ? answers.concerns : [];
   const pattern = Array.isArray(answers.patterns) ? answers.patterns[0] : 'unknown';
@@ -69,5 +78,5 @@ export async function saveAssessment(answers: Answers, complete: boolean) {
   if (error) return { error: 'Your answer couldn’t be saved. Try again.' };
 
   if (complete) revalidatePath('/today');
-  return { error: null, profileId: saved.id };
+  return { error: null, profileId: saved.id, answers };
 }
