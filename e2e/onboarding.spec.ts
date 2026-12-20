@@ -14,7 +14,7 @@ test('guides a new profile and retains distinct texture choices after reload', a
   const name = page.getByRole('textbox', { name: 'What’s your name?' });
   await name.fill('maricón');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveText(
+  await expect(page.locator('#answer-error')).toHaveText(
     'Please enter a name without offensive language.',
   );
   await name.fill('Reese');
