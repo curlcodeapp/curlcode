@@ -12,7 +12,7 @@ function Draft({ preview, active }: { preview: RoutinePreview; active: boolean }
   const [state, save, pending] = useActionState(saveCatalogRoutine, {});
   const style = preview.style;
   return (
-    <div className="flex flex-col gap-4" aria-live="polite">
+    <div className="flex flex-col gap-4" aria-live="polite" data-ranking={preview.rankedBy}>
       {style && (
         <h2 className="text-xl font-semibold">Your {styles[style].label.toLowerCase()} routine</h2>
       )}

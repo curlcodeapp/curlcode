@@ -33,25 +33,24 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   await page.getByRole('link', { name: 'Products' }).click();
   await expect(page).toHaveURL(/\/products$/);
   await page.getByText('Add a product you own', { exact: true }).click();
-  await expect(page.locator('select[name=catalog]')).toBeVisible();
-  expect(await page.locator('select[name=catalog]').textContent()).toContain(
-    'Test everyday shampoo',
-  );
-  await expect(page.getByText('Hidden staged shampoo')).toHaveCount(0);
+  const search = page.getByRole('searchbox', { name: 'Search the catalog' });
+  await search.fill('Test everyday');
+  await expect(page.getByRole('button', { name: /Test everyday shampoo/ })).toBeVisible();
+  await search.fill('Hidden staged');
+  await expect(page.getByText('No match. Enter the product below to add it.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Hidden staged shampoo/ })).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Routines', exact: true }).click();
   await expect(page).toHaveURL(/\/routines$/);
   await page.getByRole('link', { name: 'Build a routine' }).click();
   await expect(page).toHaveURL(/\/recommendations$/);
   await page.getByRole('button', { name: 'Build my routine' }).click();
-  await expect(
-    page.getByText(
-      requireAi
-        ? 'AI ranked picks from the reviewed catalog.'
-        : 'Catalog rules ranked these picks.',
-    ),
-  ).toBeVisible();
-  const picks = page.getByRole('link', {
+  await expect(page.getByRole('heading', { name: /Your wash & go routine/i })).toBeVisible();
+  await expect(page.locator('[data-ranking]')).toHaveAttribute(
+    'data-ranking',
+    requireAi ? 'ai' : 'catalog',
+  );
+  const picks = page.getByRole('heading', {
     name: /^Color Wow Test (?:everyday shampoo|alternate shampoo|slip conditioner|curl styler)$/,
   });
   await expect(picks).toHaveCount(3);
