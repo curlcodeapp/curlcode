@@ -22,7 +22,7 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await expect(page.getByRole('heading', { name: /birthday/ })).toBeVisible();
   await page.getByRole('link', { name: 'Finish later' }).click();
   await expect(page).toHaveURL(/\/today\?later=1$/);
-  await expect(page.getByRole('heading', { name: 'Hello, Reese.' })).toBeVisible();
+  await expect(page.getByText('Hey, Reese.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Continue your profile' }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
   for (const title of [/birthday/, /identify/, /live/]) {
@@ -31,10 +31,16 @@ test('guides a new profile and retains distinct texture choices after reload', a
   }
   await page.getByRole('button', { name: 'Humid', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /tap water/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
   await page.getByRole('button', { name: 'Indoor exercise' }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('heading', { name: /felt lately/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.getByRole('button', { name: 'Not sure' }).click();
+  await expect(page.getByRole('heading', { name: /felt lately/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByText('Your world complete')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue to your nature' }).click();
 
   await page.getByRole('button', { name: 'Not sure' }).click();
   await expect(page.getByRole('complementary', { name: 'How to check' })).toContainText(
@@ -52,4 +58,14 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await page.getByRole('button', { name: 'Coily', exact: true }).click();
   await expect(page.getByRole('button', { name: /^4A/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: /^4C/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Finish later' }).click();
+  await expect(page).toHaveURL(/\/today\?later=1$/);
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
+  await page.getByRole('link', { name: 'Edit Name', exact: true }).click();
+  await expect(page).toHaveURL(/\/onboarding\?edit=name$/);
+  await page.getByRole('textbox', { name: 'What’s your name?' }).fill('Renée');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Save answer' }).click();
+  await expect(page).toHaveURL(/\/profile#hair-answers$/);
+  await expect(page.getByText('Renée', { exact: true })).toBeVisible();
 });

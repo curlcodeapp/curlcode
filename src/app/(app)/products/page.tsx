@@ -1,21 +1,42 @@
+import { CatalogLookup } from '@/features/inventory/CatalogLookup';
 import { BrandIcon } from '@/components/BrandArt';
 import { ProfilePhoto } from '@/components/ProfilePhoto';
 import { listCatalogProducts } from '@/features/catalog/data';
 import { listOwnedProducts, routineProductSources } from '@/features/inventory/data';
-import { addOwnedProduct, rateOwnedProduct } from '@/features/inventory/actions';
+import {
+  addOwnedProduct,
+  rateOwnedProduct,
+  refreshOwnedAnalysis,
+  updateUnlistedProduct,
+} from '@/features/inventory/actions';
 import { stageLabels, washStages } from '@/features/recommendations/personalized/plan';
 import { signedPhoto } from '@/lib/supabase/media';
 import { getHairProfile } from '@/features/assessment/data';
 
 export default async function ProductsPage({
   searchParams,
-}: { searchParams?: Promise<{ error?: string; added?: string; duplicate?: string }> } = {}) {
-  const [owned, catalog, sources, result, profile] = await Promise.all([
+}: {
+  searchParams?: Promise<{
+    error?: string;
+    added?: string;
+    edited?: string;
+    rechecked?: string;
+    duplicate?: string;
+  }>;
+} = {}) {
+  const [owned, sources, result, profile] = await Promise.all([
     listOwnedProducts(),
-    listCatalogProducts(),
     routineProductSources(),
     searchParams,
     getHairProfile(),
+  ]);
+  const catalog = await listCatalogProducts(undefined, [
+    ...new Set([
+      ...[...sources.keys()].filter((id) => !id.startsWith('owned:')),
+      ...owned.flatMap((product) =>
+        product.catalog_product_id ? [product.catalog_product_id] : [],
+      ),
+    ]),
   ]);
   const catalogById = new Map(catalog.map((item) => [item.id, item]));
   const recommended = catalog.filter(
@@ -30,6 +51,8 @@ export default async function ProductsPage({
       <h1 className="alerith-title">
         My <em>products.</em>
       </h1>
+      {result?.rechecked && <p role="status">Checked against your current hair profile.</p>}
+      {result?.edited && <p role="status">Product details updated.</p>}
       {result?.added && <p role="status">Product added. Your fit check is ready below.</p>}
       {result?.duplicate && <p role="status">That product is already in your collection.</p>}
       {result?.error && (
@@ -42,17 +65,7 @@ export default async function ProductsPage({
       <details className="alerith-panel alerith-water">
         <summary className="cursor-pointer font-semibold">Add a product you own</summary>
         <form action={addOwnedProduct} className="grid gap-3 pt-4">
-          <label>
-            Find it in the reviewed catalog
-            <select className="alerith-input" name="catalog">
-              <option value="">Add an unlisted product</option>
-              {catalog.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.brand} · {product.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CatalogLookup />
           <div className="grid gap-3 sm:grid-cols-2">
             <label>
               Unlisted product name <input className="alerith-input" name="name" maxLength={120} />
@@ -115,7 +128,13 @@ export default async function ProductsPage({
                 <p className="alerith-label">Added by you</p>
                 <h2 className="my-1 font-semibold">{product.name}</h2>
                 <p className="alerith-muted text-sm">
-                  {[product.brand, stageLabels[product.use_for]].filter(Boolean).join(' · ')}
+                  {[
+                    product.brand,
+                    match?.subtype.replaceAll('_', ' '),
+                    stageLabels[product.use_for],
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               </div>
             </div>
@@ -131,9 +150,17 @@ export default async function ProductsPage({
               <summary className="cursor-pointer">Product analysis and rating</summary>
               <p className="alerith-muted mt-2 text-sm">{product.analysis}</p>
               {stale && (
-                <p className="alerith-muted mt-2 text-sm">
-                  This check was saved against an earlier profile or catalog version.
-                </p>
+                <form
+                  action={refreshOwnedAnalysis.bind(null, product.id)}
+                  className="mt-2 grid gap-2"
+                >
+                  <p className="alerith-muted text-sm">
+                    Your profile or this formula changed since the last check.
+                  </p>
+                  <button type="submit" className="alerith-secondary justify-self-start">
+                    Check again
+                  </button>
+                </form>
               )}
               {match && (
                 <a
@@ -144,6 +171,35 @@ export default async function ProductsPage({
                 >
                   View product details
                 </a>
+              )}
+              {!match && !product.catalog_product_id && (
+                <form
+                  action={updateUnlistedProduct.bind(null, product.id)}
+                  className="mt-3 grid gap-2"
+                >
+                  <label>
+                    Product name
+                    <input
+                      className="alerith-input"
+                      name="name"
+                      defaultValue={product.name}
+                      required
+                      maxLength={120}
+                    />
+                  </label>
+                  <label>
+                    Brand
+                    <input
+                      className="alerith-input"
+                      name="brand"
+                      defaultValue={product.brand}
+                      maxLength={100}
+                    />
+                  </label>
+                  <button type="submit" className="alerith-secondary">
+                    Save product details
+                  </button>
+                </form>
               )}
               <form action={rateOwnedProduct.bind(null, product.id)} className="mt-3 grid gap-2">
                 <label>

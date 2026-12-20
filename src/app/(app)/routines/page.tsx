@@ -1,3 +1,9 @@
+import { getHairProfile } from '@/features/assessment/data';
+import {
+  isEligible,
+  washStages,
+  type WashStage,
+} from '@/features/recommendations/personalized/plan';
 import { evaluateRoutine } from '@/features/evaluation/scoring';
 import { frDefinitions } from '@/config/fr-definitions';
 import Link from 'next/link';
@@ -25,10 +31,11 @@ export default async function RoutinesPage({
   searchParams,
 }: { searchParams?: Promise<{ selected?: string; saved?: string; error?: string }> } = {}) {
   const params = await searchParams;
-  const [active, library, owned] = await Promise.all([
+  const [active, library, owned, profile] = await Promise.all([
     getActiveRoutine(),
     listSavedRoutines(),
     listOwnedProducts(),
+    getHairProfile(),
   ]);
   const selected = library.find((routine) => routine.id === params?.selected);
   const routine =
@@ -156,6 +163,18 @@ export default async function RoutinesPage({
                               ? 'Poor fit'
                               : undefined;
                     const note = step.productNotes?.[id] ?? fit?.explanation.userVisibleMessage;
+                    const catalog = byId.get(own?.catalog_product_id ?? id);
+                    const stage = washStages.find((value: WashStage) => value === step.stepType);
+                    const needsReview =
+                      profile &&
+                      stage &&
+                      catalog &&
+                      'subtype' in catalog &&
+                      !isEligible(
+                        profile,
+                        catalog as import('@/features/catalog/data').CatalogProduct,
+                        stage,
+                      );
                     return (
                       <div key={id} className="mt-2 text-sm">
                         <p>{product?.name ?? 'Unknown product'}</p>
@@ -163,6 +182,19 @@ export default async function RoutinesPage({
                           <span className="alerith-label">{label}</span>
                         )}
                         {note && <p className="alerith-muted mt-1 text-sm">{note}</p>}
+                        {needsReview && (
+                          <div className="mt-2 grid gap-2">
+                            <p className="text-[var(--butter)]">
+                              Review this pick against your current hair profile.
+                            </p>
+                            <Link
+                              className="alerith-secondary justify-self-start"
+                              href={style ? `/recommendations?style=${style}` : '/recommendations'}
+                            >
+                              Review new recommendations
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     );
                   })}

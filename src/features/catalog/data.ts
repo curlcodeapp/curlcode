@@ -55,8 +55,11 @@ async function queryCatalog(filters: { stage?: StepType; ids?: string[] } = {}) 
   }));
 }
 
-export async function listCatalogProducts(stage?: StepType): Promise<CatalogProduct[]> {
-  return queryCatalog({ stage });
+export async function listCatalogProducts(
+  stage?: StepType,
+  ids?: string[],
+): Promise<CatalogProduct[]> {
+  return queryCatalog({ stage, ids });
 }
 
 export async function getProductsForRoutine(routine: Routine): Promise<Product[]> {

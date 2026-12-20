@@ -37,19 +37,21 @@ const stageReasons: Record<WashStage, string> = {
     'The label identifies this product as a heat protectant. Follow its application and temperature instructions.',
 };
 
-const evidenceReasons: Record<string, string> = {
-  FR01: 'The reviewed catalog lists hydration as a benefit.',
-  FR02: 'The reviewed catalog lists moisture retention as a benefit.',
-  FR04: 'The reviewed catalog lists smoothing as a benefit.',
-  FR08: 'The reviewed catalog lists reduced breakage as a benefit.',
-  FR09: 'The reviewed catalog lists slip for easier detangling.',
-  FR10: 'The reviewed catalog lists softness as a benefit.',
-  FR11: 'The reviewed catalog lists curl definition as a benefit.',
-  FR12: 'The reviewed catalog lists curl hold as a benefit.',
-  FR14: 'The reviewed catalog lists frizz reduction as a benefit.',
-  FR15: 'The reviewed catalog lists heat protection as a benefit.',
-  FR24: 'The reviewed catalog lists shine as a benefit.',
-  FR27: 'The reviewed catalog lists volume as a benefit.',
+export const careBenefits: Record<string, string> = {
+  FR01: 'Adds moisture when strands feel dry.',
+  FR02: 'Helps strands hold on to moisture between washes.',
+  FR04: 'Helps smooth the surface of the hair for a sleeker feel.',
+  FR08: 'Supports fragile strands that are prone to breakage.',
+  FR09: 'Adds slip for easier detangling.',
+  FR10: 'Helps soften strands that feel rough or stiff.',
+  FR11: 'Helps natural waves, curls or coils keep their shape.',
+  FR12: 'Gives the finished style more hold.',
+  FR14: 'Helps manage frizz.',
+  FR15: 'Helps protect hair during heat styling.',
+  FR17: 'Helps lift excess scalp oil during cleansing.',
+  FR24: 'Adds shine for a more reflective finish.',
+  FR25: 'Helps remove accumulated styling residue.',
+  FR27: 'Helps add volume.',
 };
 
 const defaultPriorities: Record<WashStage, string[]> = {
@@ -73,6 +75,8 @@ const goalPriorities: Record<GoalFocus, string[]> = {
 interface Candidate {
   product: CatalogProduct;
   reasons: string[];
+  rank?: number;
+  audience?: number;
 }
 
 export interface CandidateGroup {
@@ -126,10 +130,18 @@ function rinseOffShampooFits(product: CatalogProduct) {
 const labeledFragrance = /\b(fragrance|parfum|perfume)\b/i;
 const siliconeOrWax = /(?:cone|conol|siloxane)(?:\b|$)|\b(wax|beeswax|cera alba|petrolatum)\b/i;
 
-function priorGoals(profile: HairProfile) {
+export function priorGoals(profile: HairProfile) {
   const concerns = answerList(profile, 'concerns');
   const growth = answerList(profile, 'goals');
   return [
+    ...(concerns.includes('scalp_buildup') ||
+    profile.assessment?.answers.scalpBuildup === 'yes' ||
+    profile.assessment?.answers.scalpBuildup === 'sometimes'
+      ? ['FR25']
+      : []),
+    ...(profile.assessment?.answers.oiliness === 'yes' || profile.scalpType === 'oily'
+      ? ['FR17']
+      : []),
     ...(concerns.includes('breakage') || concerns.includes('split_ends')
       ? ['FR08', 'FR09', 'FR10']
       : []),
@@ -244,12 +256,16 @@ export function buildCandidateGroups(
   if (finish === 'heat') stages.push('heat_protect');
   if (finish === 'define' && !hasStraightOrUnknownPattern(profile)) stages.push('define');
 
+  const textures = answerList(profile, 'patterns');
+  const patterns = textures.length ? textures : [profile.curlPattern];
   return stages.map((stage) => {
     const priority = [
       ...new Set([
         ...(stage === 'heat_protect' ? defaultPriorities[stage] : []),
-        ...priorGoals(profile),
-        ...(stage === 'condition' && ['4A', '4B', '4C'].includes(profile.curlPattern)
+        ...priorGoals(profile).filter(
+          (fr) => stage === 'cleanse' || !['FR17', 'FR25'].includes(fr),
+        ),
+        ...(stage === 'condition' && patterns.some((pattern) => /^4/.test(pattern))
           ? ['FR09', 'FR10']
           : []),
         ...defaultPriorities[stage],
@@ -266,7 +282,8 @@ export function buildCandidateGroups(
           reasons: [...(specific ? ['profile'] : []), ...matched, 'role'],
           rank: specific ? -2 : matched.length ? priority.indexOf(matched[0]) : priority.length,
           audience: isCurlSpecific(product)
-            ? /^[34]/.test(profile.curlPattern) && !hasStraightOrUnknownPattern(profile)
+            ? patterns.some((pattern) => /^[34]/.test(pattern)) &&
+              !hasStraightOrUnknownPattern(profile)
               ? -1
               : 1
             : 0,
@@ -283,9 +300,21 @@ export function buildCandidateGroups(
 
 export function selectByCatalog(groups: CandidateGroup[]): Selection[] {
   const used = new Set<string>();
+  const brandUse = new Map<string, number>();
   return groups.flatMap(({ stage, candidates }) => {
-    const first = candidates.find(({ product }) => !used.has(product.id));
-    if (first) used.add(first.product.id);
+    const available = candidates.filter(({ product }) => !used.has(product.id));
+    const top = available[0];
+    const first = available.reduce<typeof top | undefined>((best, candidate) => {
+      if (!best) return candidate;
+      if (candidate.rank !== top?.rank || candidate.audience !== top?.audience) return best;
+      return (brandUse.get(candidate.product.brand) ?? 0) < (brandUse.get(best.product.brand) ?? 0)
+        ? candidate
+        : best;
+    }, undefined);
+    if (first) {
+      used.add(first.product.id);
+      brandUse.set(first.product.brand, (brandUse.get(first.product.brand) ?? 0) + 1);
+    }
     return first ? [{ stage, productId: first.product.id, reason: first.reasons[0] }] : [];
   });
 }
@@ -326,7 +355,7 @@ export function describeSelections(
     const evidence =
       selection.reason === 'profile'
         ? 'The manufacturer’s label matches the strand thickness in your profile.'
-        : evidenceReasons[selection.reason];
+        : careBenefits[selection.reason];
     return {
       ...selection,
       name: product.name,

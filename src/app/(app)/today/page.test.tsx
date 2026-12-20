@@ -42,7 +42,7 @@ import TodayPage from '@/app/(app)/today/page';
 describe('TodayPage', () => {
   it('renders the hair summary and today’s routine', async () => {
     render(await TodayPage());
-    expect(screen.getByText('Your hair profile')).toBeInTheDocument();
+    expect(screen.getByText('Complete your hair profile')).toBeInTheDocument();
     expect(screen.getByText('Weekly Wash & Go')).toBeInTheDocument();
   });
 });

@@ -20,8 +20,11 @@ function Metal({ id }: { id: string }) {
 
 export function signaturePaths(profile?: HairProfile | null) {
   const pattern = profile?.curlPattern;
-  const type = Number(pattern?.[0]) || 3;
-  const subtype = pattern?.[1] === 'A' ? 0 : pattern?.[1] === 'B' ? 1 : 2;
+  const selected = profile?.assessment?.answers.patterns;
+  const patterns = Array.isArray(selected)
+    ? selected.filter((item) => /^[1-4][ABC]$/.test(item)).sort()
+    : [];
+  const effectivePatterns = patterns.length ? patterns : [pattern || '3A'];
   const unknownDensity = profile?.assessment?.answers.density === 'unknown';
   const unknownThickness = profile?.assessment?.answers.thickness === 'unknown';
   const count = unknownDensity
@@ -44,6 +47,9 @@ export function signaturePaths(profile?: HairProfile | null) {
       100
     : 0;
   return Array.from({ length: count }, (_, ring) => {
+    const texture = effectivePatterns[ring % effectivePatterns.length];
+    const type = Number(texture[0]) || 3;
+    const subtype = texture[1] === 'A' ? 0 : texture[1] === 'B' ? 1 : 2;
     const points = Array.from({ length: 121 }, (_, point) => {
       const angle = (point / 120) * Math.PI * 2;
       const radius =
@@ -163,20 +169,22 @@ export function HairSwatch({ pattern }: { pattern: string }) {
       <defs>
         <Metal id={metal} />
       </defs>
-      <g fill="none" stroke={`url(#${metal})`} strokeLinecap="round" strokeLinejoin="round">
-        <path
-          d={coilyShapes[pattern] ?? waves}
-          strokeWidth="1.25"
-          transform="translate(-1 -8)"
-          opacity=".55"
-        />
-        <path
-          d={coilyShapes[pattern] ?? waves}
-          strokeWidth="1.5"
-          transform="translate(2 8)"
-          opacity=".64"
-        />
-        <path d={coilyShapes[pattern] ?? waves} strokeWidth="2.4" />
+      <rect x="1" y="13" width="124" height="57" rx="8" fill="#121619" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {Array.from({ length: 11 }, (_, i) => {
+          const offset = (i - 5) * 2.4;
+          const bend = Math.sin(i * 2.4) * 1.8;
+          return (
+            <path
+              key={i}
+              d={coilyShapes[pattern] ?? waves}
+              stroke={i % 3 === 0 ? `url(#${metal})` : i % 2 === 0 ? '#b97958' : '#59332a'}
+              strokeWidth={i % 3 === 0 ? 1.05 : 0.72}
+              opacity={0.55 + (i % 4) * 0.1}
+              transform={`translate(${bend} ${offset}) rotate(${bend} 63 42)`}
+            />
+          );
+        })}
       </g>
     </svg>
   );
@@ -207,6 +215,35 @@ export function BrandIcon({ type }: { type: 'you' | 'grove' | 'product' | 'routi
         strokeLinejoin="round"
         d={paths[type]}
       />
+    </svg>
+  );
+}
+
+export function RoutineSprout({ step }: { step: number }) {
+  const metal = useId();
+  return (
+    <svg viewBox="0 0 64 64" className="float-right ml-3 h-14 w-14" aria-hidden="true">
+      <defs>
+        <Metal id={metal} />
+      </defs>
+      <g
+        fill="none"
+        stroke={`url(#${metal})`}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M12 47 Q25 44 31 48 T52 47 M32 48 Q22 55 18 55 M32 48 Q37 57 45 58" />
+        {step === 0 ? (
+          <path d="M32 46 C21 43 23 33 32 30 C40 36 42 43 32 46 Z" />
+        ) : (
+          <path d="M32 48 Q36 35 33 19 M34 35 Q18 37 15 23 Q29 23 34 35 M35 29 Q36 16 49 17 Q48 26 35 29" />
+        )}
+        {step >= 2 && <path d="M33 20 Q24 17 25 10 Q31 11 33 15 Q36 8 42 9 Q42 16 33 20" />}
+        {step >= 3 && (
+          <path d="M34 41 Q42 34 52 38 Q45 44 34 41 M31 44 Q22 46 12 38 Q22 35 31 44" />
+        )}
+      </g>
     </svg>
   );
 }

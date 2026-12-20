@@ -3,6 +3,8 @@ import { GrowthRings } from '@/components/BrandArt';
 import { getHairProfile } from '@/features/assessment/data';
 import { answerList } from '@/features/onboarding/context';
 import { concerns, goals } from '@/features/onboarding/questions';
+import { signatureStory } from '@/features/onboarding/signature';
+import { careBenefits, priorGoals } from '@/features/recommendations/personalized/plan';
 import { ShareSignature } from '@/features/grove/ShareSignature';
 
 export default async function InsightPage() {
@@ -13,6 +15,9 @@ export default async function InsightPage() {
         Start your hair profile
       </Link>
     );
+  const benefits = [...new Set(priorGoals(profile))]
+    .flatMap((key) => (careBenefits[key] ? [careBenefits[key]] : []))
+    .slice(0, 4);
   const patterns = answerList(profile, 'patterns').filter((x) => x !== 'unknown');
   const decisions = answerList(profile, 'goals').filter((key) => key in goals && key !== 'none');
   const challenges = answerList(profile, 'concerns').filter(
@@ -28,8 +33,9 @@ export default async function InsightPage() {
       <section className="alerith-panel alerith-water flex flex-col gap-4">
         <GrowthRings profile={profile} animate />
         <h1 className="alerith-title">
-          Your <em>Signature.</em>
+          Your hair growth <em>signature.</em>
         </h1>
+        <p>{signatureStory(profile)}</p>
         {shownPattern && (
           <p>
             Your profile starts with your {shownPattern} pattern{patterns.length > 1 ? 's' : ''}.
@@ -51,11 +57,24 @@ export default async function InsightPage() {
             {decisions.map((key) => goals[key as keyof typeof goals].toLowerCase()).join(', ')}.
           </p>
         )}
+        {!!benefits.length && (
+          <section aria-label="Care priorities">
+            <h2 className="font-semibold">What your routine can support</h2>
+            <ul className="alerith-muted mt-2 list-disc pl-5 text-sm">
+              {benefits.map((benefit) => (
+                <li key={benefit}>{benefit}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <Link href="/profile#signature" className="alerith-secondary">
+          Edit signature
+        </Link>
         <p className="alerith-muted text-sm">
-          Choose a style you actually wear to review a routine built around your answers.
+          Turn these priorities into wash-day steps for a style you actually wear.
         </p>
         <Link href="/recommendations" className="alerith-primary">
-          Build my routine
+          Build my hair routine
         </Link>
         <ShareSignature profile={profile} />
       </section>

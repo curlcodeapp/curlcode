@@ -57,6 +57,18 @@ describe('reviewed catalog routine', () => {
     expect(results[1].explanation).toContain('slip for easier detangling');
   });
 
+  it('breaks equally eligible brand ties without lowering product fit', () => {
+    const equalFit = { ...slip, id: 'TGIN-1', brand: 'TGIN' };
+    const weakerFit = { ...conditioner, id: 'TGIN-2', brand: 'TGIN' };
+    const profile = { ...mockHairProfile, goalFocus: 'length_retention' as const };
+    expect(
+      selectByCatalog(buildCandidateGroups(profile, [shampoo, slip, equalFit]))[1]?.productId,
+    ).toBe(equalFit.id);
+    expect(
+      selectByCatalog(buildCandidateGroups(profile, [shampoo, slip, weakerFit]))[1]?.productId,
+    ).toBe(slip.id);
+  });
+
   it('keeps shedding as everyday care and sends no goal notes', () => {
     const profile = { ...mockHairProfile, goalFocus: 'shedding' as const, goal: 'Private notes' };
     const products = [{ ...conditioner, frCoverage: [{ frId: 'FR20', score: 100 }] }, slip];

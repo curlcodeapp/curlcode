@@ -1,11 +1,20 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { Currents, GrowthRings, HairSwatch } from '@/components/BrandArt';
 import type { HairProfile } from '@/types/domain';
-import { acceptsAnswer, questions, styles, textureGroups, type Answers } from './questions';
-import { saveAssessment } from './actions';
+import {
+  acceptsAnswer,
+  editableAnswers,
+  questionTopic,
+  questions,
+  styles,
+  textureGroups,
+  type Answers,
+} from './questions';
+import { editAssessmentAnswer, saveAssessment } from './actions';
 
 type Family = keyof typeof textureGroups;
 
@@ -15,12 +24,40 @@ function toggle(answer: string[], option: string) {
   return [...answer.filter((item) => item !== 'none' && item !== 'unknown'), option];
 }
 
-export function Assessment({ initial }: { initial: HairProfile | null }) {
-  const prior = initial?.assessment?.answers ?? {};
-  const firstQuestion = initial?.assessment?.complete
-    ? 0
-    : questions.findIndex((question) => !acceptsAnswer(question, prior[question.key]));
-  const [step, setStep] = useState(Object.keys(prior).length ? firstQuestion : -1);
+const phases: Record<string, string> = {
+  'Your world': 'Your environment and habits',
+  'Your nature': 'Your hair and texture',
+  'Your growth': 'Your scalp and goals',
+  'Your rhythm': 'Your styles and wash days',
+};
+
+function selectedFamily(answer: string | string[]) {
+  return (
+    (Object.keys(textureGroups) as Family[]).find(
+      (key) =>
+        Array.isArray(answer) && textureGroups[key].some(([pattern]) => answer.includes(pattern)),
+    ) ?? null
+  );
+}
+
+export function Assessment({
+  initial,
+  edit,
+  fromProfile = false,
+}: {
+  initial: HairProfile | null;
+  edit?: string;
+  fromProfile?: boolean;
+}) {
+  const router = useRouter();
+  const prior = editableAnswers(initial?.assessment?.answers ?? {});
+  const editIndex = questions.findIndex((question) => question.key === edit);
+  const editing = editIndex >= 0;
+  const unanswered = questions.findIndex(
+    (question) => !acceptsAnswer(question, prior[question.key]),
+  );
+  const firstQuestion = editing ? editIndex : initial?.assessment?.complete ? 0 : unanswered;
+  const [step, setStep] = useState(editing || Object.keys(prior).length ? firstQuestion : -1);
   const [answers, setAnswers] = useState<Answers>(prior);
   const [profileId, setProfileId] = useState(initial?.id);
   const [value, setValue] = useState<string | string[]>(
@@ -29,24 +66,19 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [help, setHelp] = useState(false);
-  const [family, setFamily] = useState<Family | null>(null);
+  const [family, setFamily] = useState<Family | null>(() => selectedFamily(value));
+  const [phase, setPhase] = useState<string | null>(null);
   const [styleGuide, setStyleGuide] = useState<keyof typeof styles | null>(null);
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressOrigin = useRef<{ x: number; y: number } | null>(null);
   const longPressed = useRef(false);
-  const transition = useRef<ReturnType<typeof setTimeout> | null>(null);
   const question = questions[step];
 
   function move(index: number, stored: Answers = answers) {
     setStep(index);
     const answer = stored[questions[index]?.key] ?? '';
     setValue(answer);
-    if (questions[index]?.type === 'texture' && Array.isArray(answer)) {
-      const match = Object.keys(textureGroups).find((key) =>
-        textureGroups[key as Family].some(([pattern]) => answer.includes(pattern)),
-      );
-      if (match) setFamily(match as Family);
-    }
+    if (questions[index]?.type === 'texture') setFamily(selectedFamily(answer));
     setHelp(false);
     setStyleGuide(null);
     setError('');
@@ -54,18 +86,37 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
 
   async function advance(chosen: string | string[] = value) {
     if (!question || pending || !acceptsAnswer(question, chosen)) return;
+    if (editing && JSON.stringify(chosen) === JSON.stringify(prior[question.key])) {
+      router.push('/profile#hair-answers');
+      return;
+    }
+    if (
+      editing &&
+      !window.confirm(
+        'Update your hair profile? This may change product recommendation scores. Your saved routines stay as they are.',
+      )
+    )
+      return;
     const updated = { ...answers, [question.key]: chosen };
     const finishing = step === questions.length - 1;
     setPending(true);
     setError('');
     try {
-      const outcome = await saveAssessment(updated, finishing);
+      const outcome = editing
+        ? await editAssessmentAnswer(question.key, chosen, initial?.updatedAt)
+        : await saveAssessment(updated, finishing);
       if (outcome.error !== null) {
         setError(outcome.error);
         return;
       }
       setAnswers(outcome.answers);
       setProfileId(outcome.profileId);
+      if (editing) {
+        router.push('/profile#hair-answers');
+        return;
+      }
+      const next = questions[step + 1];
+      if (next && next.section !== question.section) setPhase(question.section);
       move(step + 1, outcome.answers);
     } catch {
       setError('Your answer couldn’t be saved. Try again.');
@@ -80,20 +131,9 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
   }
 
   function chooseOne(option: string) {
-    if (pending) return;
-    if (transition.current) clearTimeout(transition.current);
     setValue(option);
-    if (option === 'unknown' && question.guide) {
-      setHelp(true);
-      return;
-    }
-    transition.current = setTimeout(
-      () => {
-        transition.current = null;
-        void advance(option);
-      },
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 210,
-    );
+    setError('');
+    if (option === 'unknown' && question.guide) setHelp(true);
   }
 
   function clearPress() {
@@ -120,6 +160,11 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
   if (step < 0)
     return (
       <section className="alerith-water rounded-3xl px-6 py-10 sm:px-8">
+        {fromProfile && (
+          <Link href="/profile" className="alerith-secondary">
+            Back to Profile
+          </Link>
+        )}
         <Currents kind="roots" />
         <h1 className="alerith-title mt-5">
           Let’s get to <em>your roots.</em>
@@ -132,6 +177,21 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
         </button>
       </section>
     );
+  if (phase && question) {
+    return (
+      <section className="alerith-panel alerith-water alerith-step grid gap-4 text-center">
+        <GrowthRings />
+        <p className="alerith-label">{phase} complete</p>
+        <h1 className="alerith-title">{phases[question.section]}</h1>
+        <button type="button" className="alerith-primary" onClick={() => setPhase(null)}>
+          Continue to {question.section.toLowerCase()}
+        </button>
+        <Link href="/today?later=1" className="alerith-muted">
+          Finish later
+        </Link>
+      </section>
+    );
+  }
   if (!question) {
     const profile = {
       ...initial,
@@ -148,14 +208,18 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
       >
         <GrowthRings profile={profile} animate />
         <h1 className="alerith-title">
-          Meet your <em>Signature.</em>
+          Your hair growth <em>signature.</em>
         </h1>
         <p className="alerith-muted">
           Your texture shapes the curves. Your density sets the number of rings. Your strand
-          thickness sets the weight of the lines.
+          thickness sets the weight of the lines. Your hair profile helps find compatible matches if
+          you join The Grove.
         </p>
         <Link href="/today" className="alerith-primary">
-          Go to You
+          Keep my signature
+        </Link>
+        <Link href="/profile#signature" className="alerith-secondary">
+          Edit signature
         </Link>
       </section>
     );
@@ -166,29 +230,35 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
   return (
     <form
       onSubmit={submit}
-      className="flex flex-col gap-5"
+      className={`alerith-step flex flex-col gap-5 ${question.section === 'Your nature' ? 'alerith-panel alerith-water' : ''}`}
+      aria-busy={pending}
       aria-labelledby="question-title"
       key={question.key}
     >
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          aria-label="Previous question"
-          className="alerith-secondary !min-w-11 !px-0"
-          disabled={pending}
-          onClick={() => {
-            if (transition.current) clearTimeout(transition.current);
-            move(step - 1);
-          }}
-        >
-          ←
-        </button>
-        <progress
-          className="alerith-progress"
-          max={questions.length}
-          value={step + 1}
-          aria-label="Profile questions"
-        />
+        {editing || (fromProfile && step === 0) ? (
+          <Link href="/profile#hair-answers" className="alerith-secondary shrink-0">
+            Back to Profile
+          </Link>
+        ) : (
+          <button
+            type="button"
+            aria-label="Previous question"
+            className="alerith-secondary !min-w-11 !px-0"
+            disabled={pending}
+            onClick={() => move(step - 1)}
+          >
+            ←
+          </button>
+        )}
+        {!editing && (
+          <progress
+            className="alerith-progress"
+            max={questions.length}
+            value={step + 1}
+            aria-label="Profile questions"
+          />
+        )}
         {(question.help || question.guide) && (
           <button
             type="button"
@@ -202,7 +272,7 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
         )}
       </div>
       <div>
-        <p className="alerith-label mb-3">{question.section}</p>
+        <p className="alerith-label mb-3">{questionTopic(question)}</p>
         <h1 className="alerith-title" id="question-title">
           {question.title} {question.accent && <em>{question.accent}</em>}
         </h1>
@@ -220,7 +290,16 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
           )}
         </aside>
       )}
-      {['multi', 'styles'].includes(question.type) && <Currents kind="flow" />}
+      {['multi', 'styles', 'texture'].includes(question.type) && (
+        <p className="alerith-muted text-sm">Choose all that apply.</p>
+      )}
+      {['climate', 'goals', 'styles', 'treatments'].includes(question.key) && (
+        <Currents
+          kind={
+            question.key === 'styles' ? 'canopy' : question.key === 'treatments' ? 'roots' : 'flow'
+          }
+        />
+      )}
       {question.type === 'texture' && (
         <>
           <div className="alerith-options" aria-label="Texture family">
@@ -335,7 +414,13 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
           maxLength={100}
           max={question.type === 'date' ? new Date().toISOString().slice(0, 10) : undefined}
           autoComplete={
-            question.key === 'name' ? 'given-name' : question.key === 'birthday' ? 'bday' : 'off'
+            question.key === 'name'
+              ? 'given-name'
+              : question.key === 'birthday'
+                ? 'bday'
+                : question.key === 'city'
+                  ? 'address-level2'
+                  : 'off'
           }
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'answer-error' : undefined}
@@ -373,19 +458,23 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
           {error}
         </p>
       )}
-      {(question.type !== 'single' || (value === 'unknown' && question.guide) || error) && (
-        <button
-          type="submit"
-          className="alerith-primary"
-          disabled={pending || !acceptsAnswer(question, value)}
+      {pending && (
+        <div
+          className="alerith-loading"
+          role="status"
+          aria-label={editing ? 'Updating your answer' : 'Preparing the next screen'}
         >
-          {pending
-            ? step === questions.length - 1
-              ? 'Building your profile…'
-              : 'Saving…'
-            : 'Continue'}
-        </button>
+          <GrowthRings />
+          <span className="alerith-loading-line" />
+        </div>
       )}
+      <button
+        type="submit"
+        className="alerith-primary"
+        disabled={pending || !acceptsAnswer(question, value)}
+      >
+        {editing ? 'Save answer' : 'Continue'}
+      </button>
       {question.optional && (
         <button
           type="button"
@@ -396,9 +485,14 @@ export function Assessment({ initial }: { initial: HairProfile | null }) {
           Skip for now
         </button>
       )}
-      <Link href="/today?later=1" className="alerith-muted self-center py-2 text-sm">
-        Finish later
-      </Link>
+      {!editing && !pending && (
+        <Link
+          href={fromProfile ? '/profile#hair-answers' : '/today?later=1'}
+          className="alerith-muted self-center py-2 text-sm"
+        >
+          {fromProfile ? 'Back to Profile' : 'Finish later'}
+        </Link>
+      )}
     </form>
   );
 }

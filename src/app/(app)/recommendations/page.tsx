@@ -5,11 +5,18 @@ import { RoutineBuilder } from '@/features/recommendations/personalized/RoutineB
 import { Card } from '@/components/Card';
 import { recordOverride, undoOverride } from '@/features/recommendations/actions';
 import { getRoutineRecommendations } from '@/features/recommendations/data';
+import { isStyleId } from '@/features/onboarding/questions';
 import { stylesForProfile } from '@/features/onboarding/context';
 import { getProductById } from '@/lib/mock-data';
 
-export default async function RecommendationsPage() {
-  const [profile, data] = await Promise.all([getHairProfile(), getRoutineRecommendations()]);
+export default async function RecommendationsPage({
+  searchParams,
+}: { searchParams?: Promise<{ style?: string }> } = {}) {
+  const [profile, data, params] = await Promise.all([
+    getHairProfile(),
+    getRoutineRecommendations(),
+    searchParams,
+  ]);
   const { recommendations = [], overrides = [] } = data ?? {};
   const legacyRoutine = data && !data.routine.steps.some(({ productNotes }) => productNotes);
 
@@ -18,6 +25,7 @@ export default async function RecommendationsPage() {
       <h1 className="text-2xl font-semibold text-zinc-900">Build your routine</h1>
       {profile && profile.assessment?.complete !== false ? (
         <RoutineBuilder
+          initialStyle={isStyleId(params?.style) ? params.style : undefined}
           shedding={profile.goalFocus === 'shedding'}
           hasActiveRoutine={!!data}
           preferredStyles={stylesForProfile(profile)}

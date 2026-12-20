@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { Currents } from '@/components/BrandArt';
+import { Currents, GrowthRings, RoutineSprout } from '@/components/BrandArt';
 import { styles, type StyleId } from '@/features/onboarding/questions';
 import { saveCatalogRoutine } from '@/features/routines/actions';
 import { buildCatalogRoutine, type RoutinePreview } from './actions';
@@ -13,63 +13,56 @@ function Draft({ preview, active }: { preview: RoutinePreview; active: boolean }
   const style = preview.style;
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <p className="alerith-muted text-sm">
-        {preview.rankedBy === 'ai'
-          ? 'AI ranked picks from the reviewed catalog.'
-          : 'Catalog rules ranked these picks.'}
-      </p>
+      {style && (
+        <h2 className="text-xl font-semibold">Your {styles[style].label.toLowerCase()} routine</h2>
+      )}
       <ol className="grid gap-3">
         {picks.map((pick, index) => {
-          const choices = preview.alternatives?.[pick.stage] ?? [];
+          const choices = (preview.alternatives?.[pick.stage] ?? []).filter(
+            (choice) =>
+              !picks.some(
+                (other) => pick.stage !== other.stage && choice.productId === other.productId,
+              ),
+          );
+          const currentIndex = choices.findIndex((choice) => choice.productId === pick.productId);
+          const next = choices[(1 + currentIndex) % choices.length];
           return (
             <li key={pick.stage} className="alerith-panel">
+              <RoutineSprout step={index} />
               <p className="alerith-label">
                 {index + 1} · {stageLabels[pick.stage]}
               </p>
-              <a
-                className="alerith-inline my-2 block font-semibold"
-                href={pick.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <h3 className="my-2 font-semibold">
                 {pick.brand} {pick.name}
-              </a>
+              </h3>
               <p className="alerith-muted text-sm">{pick.explanation}</p>
-              {choices.length > 1 && (
-                <label className="mt-3 block text-sm">
-                  Swap this product
-                  <select
-                    className="alerith-input"
-                    value={pick.productId}
-                    onChange={(event) => {
-                      const replacement = choices.find(
-                        (choice) => choice.productId === event.target.value,
-                      );
-                      if (replacement)
-                        setPicks(
-                          picks.map((current) =>
-                            current.stage === pick.stage ? replacement : current,
-                          ),
-                        );
-                    }}
-                  >
-                    {choices
-                      .filter(
-                        (choice) =>
-                          choice.productId === pick.productId ||
-                          !picks.some(
-                            (other) =>
-                              pick.stage !== other.stage && choice.productId === other.productId,
-                          ),
+              <div className="mt-3 flex flex-wrap gap-2">
+                {next && next.productId !== pick.productId && (
+                  <button
+                    type="button"
+                    className="alerith-secondary"
+                    onClick={() =>
+                      setPicks((current) =>
+                        current.map((item) => (item.stage === pick.stage ? next : item)),
                       )
-                      .map((choice) => (
-                        <option key={choice.productId} value={choice.productId}>
-                          {choice.brand} · {choice.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              )}
+                    }
+                  >
+                    Try another recommendation
+                  </button>
+                )}
+                <a
+                  className="alerith-secondary"
+                  href={pick.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(event) => {
+                    if (!window.confirm('Open this product’s website in a new tab?'))
+                      event.preventDefault();
+                  }}
+                >
+                  Product website
+                </a>
+              </div>
             </li>
           );
         })}
@@ -125,14 +118,19 @@ export function RoutineBuilder({
   shedding,
   hasActiveRoutine,
   preferredStyles = ['wash_and_go'],
+  initialStyle,
 }: {
   shedding: boolean;
   hasActiveRoutine: boolean;
   preferredStyles?: StyleId[];
+  initialStyle?: StyleId;
 }) {
   const [preview, build, pending] = useActionState<RoutinePreview, FormData>(
     buildCatalogRoutine,
     {},
+  );
+  const [selectedStyle, setSelectedStyle] = useState<StyleId>(
+    initialStyle ?? preferredStyles[0] ?? 'wash_and_go',
   );
   const additional = (Object.keys(styles) as StyleId[]).filter(
     (style) => !preferredStyles.includes(style),
@@ -149,7 +147,12 @@ export function RoutineBuilder({
       <form action={build} className="alerith-panel alerith-water flex flex-col gap-4">
         <label>
           Which style are you wearing?
-          <select className="alerith-input" name="style" defaultValue={preferredStyles[0]}>
+          <select
+            className="alerith-input"
+            name="style"
+            value={selectedStyle}
+            onChange={(event) => setSelectedStyle(event.target.value as StyleId)}
+          >
             <optgroup label="Your styles">
               {preferredStyles.map((style) => (
                 <option key={style} value={style}>
@@ -174,12 +177,19 @@ export function RoutineBuilder({
               : 'Build my routine'}
         </button>
       </form>
+      {pending && (
+        <div className="alerith-panel alerith-water alerith-loading" role="status">
+          <GrowthRings />
+          <span>Building your routine</span>
+          <span className="alerith-loading-line" />
+        </div>
+      )}
       {preview.error && !pending && (
         <p role="status" className="alerith-error">
           {preview.error}
         </p>
       )}
-      {preview.picks && !pending && (
+      {preview.picks && preview.style === selectedStyle && !pending && (
         <Draft key={preview.requestId} preview={preview} active={hasActiveRoutine} />
       )}
     </section>

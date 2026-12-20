@@ -1,3 +1,4 @@
+vi.mock('@/features/assessment/data', () => ({ getHairProfile: async () => null }));
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

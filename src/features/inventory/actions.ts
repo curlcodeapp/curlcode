@@ -44,7 +44,10 @@ export async function addOwnedProduct(form: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return;
-  const [profile, catalog] = await Promise.all([getHairProfile(), listCatalogProducts()]);
+  const [profile, catalog] = await Promise.all([
+    getHairProfile(),
+    listCatalogProducts(undefined, selected ? [selected] : undefined),
+  ]);
   const submittedName = name.trim();
   const submittedBrand = brand.trim();
   const product = selected
@@ -120,4 +123,71 @@ export async function swapOwnedProduct(step: string, form: FormData) {
   if (error) redirect('/routines?error=swap');
   revalidatePath('/products');
   redirect('/routines');
+}
+
+export async function searchCatalog(input: string) {
+  if (typeof input !== 'string' || input.length > 100) return [];
+  const query = input.trim().replace(/[^\p{L}\p{M}\p{N} '-]/gu, '');
+  if (query.length < 2) return [];
+  const supabase = await createClient();
+  const tokens = query.split(/ +/).filter(Boolean).slice(0, 5);
+  let request = supabase.from('catalog_products').select('id,brand,name');
+  for (const token of tokens) request = request.or(`name.ilike.*${token}*,brand.ilike.*${token}*`);
+  const { data, error } = await request.order('brand').order('name').limit(12);
+  if (error) throw new Error('Catalog search is unavailable.');
+  return (data ?? []) as Array<{ id: string; brand: string; name: string }>;
+}
+
+export async function updateUnlistedProduct(id: string, form: FormData) {
+  const name = form.get('name');
+  const brand = form.get('brand');
+  if (
+    typeof name !== 'string' ||
+    !name.trim() ||
+    name.length > 120 ||
+    typeof brand !== 'string' ||
+    brand.length > 100
+  )
+    redirect('/products?error=edit');
+  const supabase = await createClient();
+  const { error, data } = await supabase
+    .from('user_products')
+    .update({ name: name.trim(), brand: brand.trim() })
+    .eq('id', id)
+    .is('catalog_product_id', null)
+    .select('id')
+    .maybeSingle();
+  if (error || !data) redirect('/products?error=edit');
+  revalidatePath('/products');
+  revalidatePath('/routines');
+  redirect('/products?edited=1');
+}
+
+export async function refreshOwnedAnalysis(id: string) {
+  const supabase = await createClient();
+  const { data: owned, error: readError } = await supabase
+    .from('user_products')
+    .select('catalog_product_id,use_for')
+    .eq('id', id)
+    .maybeSingle();
+  if (readError || !owned) redirect('/products?error=analysis');
+  const stage = washStages.find((value) => value === owned.use_for);
+  if (!stage || !owned.catalog_product_id) redirect('/products?error=analysis');
+  const [profile, catalog] = await Promise.all([
+    getHairProfile(),
+    listCatalogProducts(undefined, [owned.catalog_product_id]),
+  ]);
+  const product = catalog[0];
+  const { error } = await supabase
+    .from('user_products')
+    .update({
+      analysis: analyze(profile, product, stage),
+      analysis_date: new Date().toISOString(),
+      profile_version: profile?.updatedAt ?? '',
+      formula_version: product?.formulaVersion ?? '',
+    })
+    .eq('id', id);
+  if (error) redirect('/products?error=analysis');
+  revalidatePath('/products');
+  redirect('/products?rechecked=1');
 }

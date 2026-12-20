@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { acceptsAnswer, completion, questions, type Answers } from './questions';
+import { acceptsAnswer, completion, editableAnswers, questions, type Answers } from './questions';
 import type { GoalFocus } from '@/features/assessment/fields';
 import { checkPrivateName } from './name';
 
@@ -23,6 +23,22 @@ export async function saveAssessment(answers: Answers, complete: boolean) {
     return { error: 'Review your answers and try again.' };
   }
 
+  return persistAssessment(answers, complete);
+}
+
+export async function editAssessmentAnswer(
+  key: string,
+  value: Answers[string],
+  expectedVersion: string | undefined,
+) {
+  const question = questions.find((item) => item.key === key);
+  if (!question || !expectedVersion || !acceptsAnswer(question, value)) {
+    return { error: 'Review your answer and try again.' };
+  }
+  return persistAssessment({ [key]: value }, false, expectedVersion);
+}
+
+async function persistAssessment(answers: Answers, complete: boolean, expectedVersion?: string) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -31,10 +47,15 @@ export async function saveAssessment(answers: Answers, complete: boolean) {
 
   const preserve = await supabase
     .from('hair_profiles')
-    .select('goal,assessment')
+    .select('goal,assessment,updated_at')
     .eq('user_id', user.id)
     .maybeSingle();
   if (preserve.error) return { error: 'Your profile could not be loaded. Try again.' };
+  if (expectedVersion) {
+    if (!preserve.data?.assessment || preserve.data.updated_at !== expectedVersion)
+      return { error: 'Your profile changed. Reopen this answer and try again.' };
+    answers = { ...editableAnswers(preserve.data.assessment.answers ?? {}), ...answers };
+  }
   if (
     typeof answers.name === 'string' &&
     answers.name !== preserve.data?.assessment?.answers?.name
@@ -49,34 +70,41 @@ export async function saveAssessment(answers: Answers, complete: boolean) {
   const fallback = (answer: string | string[] | undefined, defaultValue: string) =>
     typeof answer === 'string' && answer !== 'unknown' ? answer : defaultValue;
   const goal = goals.find((item) => activeGoal.has(item));
-  const { error, data: saved } = await supabase
-    .from('hair_profiles')
-    .upsert(
-      {
-        user_id: user.id,
-        curl_pattern: pattern ?? 'unknown',
-        density: fallback(answers.density, 'medium'),
-        thickness: fallback(answers.thickness, 'medium'),
-        porosity: fallback(answers.porosity, 'medium'),
-        scalp_type: fallback(answers.scalp, 'balanced'),
-        goal_focus: (goal ??
-          (concerns.includes('excessive_shedding') ? 'shedding' : 'general')) as GoalFocus,
-        goal: preserve.data?.goal ?? '',
-        avoid_added_fragrance:
-          Array.isArray(answers.allergies) && answers.allergies.includes('fragrance'),
-        assessment: {
-          version: 1,
-          answers,
-          complete: complete || preserve.data?.assessment?.complete === true,
-        },
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'user_id' },
-    )
-    .select('id')
-    .single();
-  if (error) return { error: 'Your answer couldn’t be saved. Try again.' };
+  const row = {
+    user_id: user.id,
+    curl_pattern: pattern ?? 'unknown',
+    density: fallback(answers.density, 'medium'),
+    thickness: fallback(answers.thickness, 'medium'),
+    porosity: fallback(answers.porosity, 'medium'),
+    scalp_type: fallback(answers.scalp, 'balanced'),
+    goal_focus: (goal ??
+      (concerns.includes('excessive_shedding') ? 'shedding' : 'general')) as GoalFocus,
+    goal: preserve.data?.goal ?? '',
+    avoid_added_fragrance:
+      Array.isArray(answers.allergies) && answers.allergies.includes('fragrance'),
+    assessment: {
+      version: 1,
+      answers: Object.hasOwn(preserve.data?.assessment?.answers ?? {}, 'color')
+        ? { color: preserve.data?.assessment?.answers?.color, ...answers }
+        : answers,
+      complete: complete || preserve.data?.assessment?.complete === true,
+    },
+    updated_at: new Date().toISOString(),
+  };
+  const write = expectedVersion
+    ? supabase
+        .from('hair_profiles')
+        .update(row)
+        .eq('user_id', user.id)
+        .eq('updated_at', expectedVersion)
+    : supabase.from('hair_profiles').upsert(row, { onConflict: 'user_id' });
+  const { error, data: saved } = await write.select('id').maybeSingle();
+  if (error || !saved) return { error: 'Your answer couldn’t be saved. Try again.' };
 
-  if (complete) revalidatePath('/today');
+  if (complete || expectedVersion) {
+    revalidatePath('/today');
+    revalidatePath('/profile');
+    revalidatePath('/you/insights');
+  }
   return { error: null, profileId: saved.id, answers };
 }

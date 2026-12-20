@@ -102,6 +102,7 @@ export const concerns = {
   breakage: 'Breakage',
   excessive_shedding: 'Excessive shedding',
   frizz: 'Frizz',
+  scalp_buildup: 'Scalp buildup or residue',
   none: 'None of these',
 };
 
@@ -121,6 +122,7 @@ export const goals = {
 export interface Question {
   key: string;
   section: string;
+  topic?: string;
   title: string;
   accent?: string;
   prompt?: string;
@@ -171,12 +173,13 @@ export const questions: Question[] = [
   {
     key: 'city',
     section: 'Your world',
-    title: 'Where do you',
-    accent: 'live?',
-    prompt: 'A city or region is enough.',
+    topic: 'City',
+    title: 'What city do you',
+    accent: 'live in?',
+    prompt: 'Enter your city. Add your country if the name could refer to more than one place.',
     type: 'text',
     optional: true,
-    help: 'Your climate can help explain how a style wears. Choose your usual conditions next.',
+    help: 'Your city is private. Choose the climate and water conditions you actually notice at home.',
   },
   {
     key: 'climate',
@@ -193,6 +196,18 @@ export const questions: Question[] = [
       variable: 'It changes',
       ...unsure,
     },
+  },
+  {
+    key: 'water',
+    section: 'Your world',
+    topic: 'Water hardness',
+    title: 'How hard is',
+    accent: 'your tap water?',
+    prompt:
+      'Your water supplier’s quality report may list hardness. If you haven’t checked, choose Not sure.',
+    type: 'single',
+    options: { soft: 'Soft', moderate: 'Moderately hard', hard: 'Hard or very hard', ...unsure },
+    optional: true,
   },
   {
     key: 'sport',
@@ -212,10 +227,11 @@ export const questions: Question[] = [
   {
     key: 'stress',
     section: 'Your world',
+    topic: 'Stress',
     title: 'How has life',
     accent: 'felt lately?',
     type: 'single',
-    options: levels,
+    options: { low: 'Low stress', medium: 'Medium stress', high: 'High stress', ...unsure },
     optional: true,
   },
   {
@@ -223,7 +239,8 @@ export const questions: Question[] = [
     section: 'Your nature',
     title: 'What’s your',
     accent: 'natural texture?',
-    prompt: 'Pick the patterns you see in your hair. You can choose more than one.',
+    topic: 'Texture',
+    prompt: 'Look at different areas of your head. A mix of textures is common.',
     type: 'texture',
     help: 'You may see different patterns across your head.',
     guide: [
@@ -261,14 +278,20 @@ export const questions: Question[] = [
   {
     key: 'porosity',
     section: 'Your nature',
+    topic: 'Porosity',
     title: 'How does your hair',
     accent: 'take in water?',
     type: 'single',
-    options: { low: 'Low porosity', medium: 'Medium porosity', high: 'High porosity', ...unsure },
+    options: {
+      low: 'Water beads up before it sinks in',
+      medium: 'It wets gradually and evenly',
+      high: 'It wets quickly',
+      ...unsure,
+    },
     guide: [
-      'Observe a clean section during a normal wash and note how long it takes to become evenly wet.',
-      'Look for a repeated pattern across washes. Styling residue, heat and past treatments can change how wetting feels.',
-      'Use this as a clue. If it’s unclear, choose Not sure and update your profile later.',
+      'On wash day, wet a small section with little or no styling product on it. Watch how it wets before adding shampoo.',
+      'Check two or three sections. If they behave differently, or if you can’t spot a consistent pattern, choose Not sure.',
+      'This is a wash-day observation. Residue and past treatments can affect how hair wets.',
     ],
   },
   {
@@ -292,38 +315,47 @@ export const questions: Question[] = [
     },
   },
   {
-    key: 'color',
+    key: 'treatments',
     section: 'Your nature',
-    title: 'What color is',
-    accent: 'your hair?',
+    topic: 'Treatments',
+    title: 'Has your hair had',
+    accent: 'any of these treatments?',
+    prompt: 'Include treatments on any hair that’s still on your head.',
     type: 'multi',
     options: {
-      blonde: 'Blonde',
-      brunette: 'Brunette',
-      red: 'Red',
-      black: 'Black',
-      brown: 'Brown',
-      gray: 'Gray or silver',
-      dyed: 'Dyed or multicolored',
+      dyed: 'Hair dye',
+      bleached: 'Bleach or highlights',
+      relaxed: 'Relaxer',
+      permed: 'Perm',
+      smoothing: 'Keratin or smoothing treatment',
       henna: 'Henna',
+      none: 'None',
       ...unsure,
     },
+    optional: true,
   },
   {
     key: 'elasticity',
     section: 'Your nature',
-    title: 'How much does',
-    accent: 'your hair stretch?',
+    topic: 'Elasticity',
+    title: 'Does your hair spring back',
+    accent: 'when gently stretched?',
     type: 'single',
-    options: { high: 'It stretches and rebounds', low: 'It has little give', ...unsure },
+    options: {
+      high: 'It stretches a little and springs back',
+      low: 'It has little give or snaps easily',
+      stays_stretched: 'It stretches and stays stretched',
+      ...unsure,
+    },
     guide: [
-      'Think about what you observe when gently detangling. Does a strand spring back after light tension?',
-      'Skip a pull test. You can keep this as Not sure without holding up your profile.',
+      'Think back to gently detangling damp hair. You can also observe a shed strand if you have one.',
+      'Does it return to its original length after a gentle stretch? If you can’t tell, choose Not sure.',
     ],
   },
   {
     key: 'luster',
     section: 'Your nature',
+    topic: 'Luster',
     title: 'How does your hair',
     accent: 'catch the light?',
     type: 'single',
@@ -340,10 +372,22 @@ export const questions: Question[] = [
   {
     key: 'oiliness',
     section: 'Your growth',
-    title: 'Does your scalp get oily',
+    topic: 'Scalp oil',
+    title: 'Does your scalp feel oily',
     accent: 'soon after washing?',
     type: 'single',
-    options: { yes: 'Often', no: 'Rarely', ...unsure },
+    options: { yes: 'Often', no: 'Not really', ...unsure },
+  },
+  {
+    key: 'scalpBuildup',
+    section: 'Your growth',
+    topic: 'Scalp buildup',
+    title: 'Do you notice residue',
+    accent: 'on your scalp after washing?',
+    prompt: 'Think of a waxy or filmy layer, including residue that’s easier to feel than to see.',
+    type: 'single',
+    options: { yes: 'Often', sometimes: 'Sometimes', no: 'Not really', ...unsure },
+    optional: true,
   },
   {
     key: 'concerns',
@@ -398,11 +442,10 @@ export const questions: Question[] = [
     options: {
       '1': 'Daily',
       '3': 'Every 2–3 days',
-      '7': 'Weekly',
-      '14': 'Every two weeks',
-      '21': 'Every three weeks',
-      '30': 'Monthly',
-      '45': 'Less than monthly',
+      '7': 'Once a week',
+      '14': 'Every 2 weeks',
+      '21': 'Every 3 weeks',
+      '30': 'Once a month',
       ...unsure,
     },
   },
@@ -433,7 +476,11 @@ export function acceptsAnswer(question: Question, value: unknown): boolean {
       new Date(value).toISOString().slice(0, 10) === value
     );
   const options = readOptions(question);
-  if (question.type === 'single') return typeof value === 'string' && options.includes(value);
+  if (question.type === 'single')
+    return (
+      typeof value === 'string' &&
+      (options.includes(value) || (question.key === 'wash' && value === '45'))
+    );
   return (
     Array.isArray(value) &&
     value.length <= options.length &&
@@ -449,4 +496,47 @@ export function completion(answers: Answers) {
     (100 * relevant.filter((question) => acceptsAnswer(question, answers[question.key])).length) /
       relevant.length,
   );
+}
+
+export function editableAnswers(stored: Answers): Answers {
+  const { color, ...answers } = stored;
+  if (!Object.hasOwn(answers, 'treatments') && Array.isArray(color)) {
+    const known = ['dyed', 'henna'].filter((value) => color.includes(value));
+    if (known.length) answers.treatments = known;
+  }
+  return answers;
+}
+
+export function questionTopic(question: Question) {
+  return (
+    question.topic ??
+    {
+      name: 'Name',
+      birthday: 'Birthday',
+      gender: 'Gender',
+      climate: 'Climate',
+      sport: 'Activities',
+      thickness: 'Strand thickness',
+      density: 'Density',
+      length: 'Length',
+      scalp: 'Scalp feel',
+      concerns: 'Concerns',
+      goals: 'Goals',
+      allergies: 'Ingredients to avoid',
+      styles: 'Hairstyles',
+      wash: 'Wash frequency',
+    }[question.key] ??
+    question.section
+  );
+}
+
+export function answerLabel(question: Question, answer: Answers[string] | undefined) {
+  if (!answer?.length) return 'Not answered';
+  const label = (value: string) =>
+    question.key === 'wash' && value === '45'
+      ? 'Every 45 days (previous answer)'
+      : question.type === 'styles' && isStyleId(value)
+        ? styles[value].label
+        : (question.options?.[value] ?? (value === 'unknown' ? 'Not sure' : value));
+  return Array.isArray(answer) ? answer.map(label).join(', ') : label(answer);
 }

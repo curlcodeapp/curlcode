@@ -307,3 +307,50 @@ select:not(:disabled) {
     }
   }
 }
+
+.alerith-loading {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+.alerith-loading .rings {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+}
+.alerith-loading-line {
+  flex: 1;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--butter);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .alerith-step {
+    animation: alerith-step-in 280ms ease-out both;
+  }
+  .alerith-loading-line {
+    transform-origin: left center;
+    animation: alerith-loading-in 950ms ease-out both;
+  }
+  @keyframes alerith-step-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes alerith-loading-in {
+    from {
+      transform: scaleX(0.08);
+      opacity: 0.35;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+}
