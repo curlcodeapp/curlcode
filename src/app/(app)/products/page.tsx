@@ -1,3 +1,6 @@
+import Link from 'next/link';
+import { RemoveFromRoutines } from '@/features/inventory/RemoveFromRoutines';
+import { ProductRoleFields } from '@/features/inventory/ProductRoleFields';
 import { CatalogLookup } from '@/features/inventory/CatalogLookup';
 import { BrandIcon } from '@/components/BrandArt';
 import { ProfilePhoto } from '@/components/ProfilePhoto';
@@ -9,7 +12,7 @@ import {
   refreshOwnedAnalysis,
   updateUnlistedProduct,
 } from '@/features/inventory/actions';
-import { stageLabels, washStages } from '@/features/recommendations/personalized/plan';
+import { stageLabels } from '@/features/recommendations/personalized/plan';
 import { signedPhoto } from '@/lib/supabase/media';
 import { getHairProfile } from '@/features/assessment/data';
 
@@ -22,6 +25,7 @@ export default async function ProductsPage({
     edited?: string;
     rechecked?: string;
     duplicate?: string;
+    removed?: string;
   }>;
 } = {}) {
   const [owned, sources, result, profile] = await Promise.all([
@@ -51,6 +55,14 @@ export default async function ProductsPage({
       <h1 className="alerith-title">
         My <em>products.</em>
       </h1>
+      {result?.removed && (
+        <div className="alerith-panel grid gap-2" role="status">
+          <p>Product removed. The affected steps are ready for a replacement.</p>
+          <Link className="alerith-secondary justify-self-start" href="/routines">
+            Review routines
+          </Link>
+        </div>
+      )}
       {result?.rechecked && <p role="status">Checked against your current hair profile.</p>}
       {result?.edited && <p role="status">Product details updated.</p>}
       {result?.added && <p role="status">Product added. Your fit check is ready below.</p>}
@@ -59,7 +71,11 @@ export default async function ProductsPage({
         <p role="alert" className="alerith-error">
           {result.error === 'photo'
             ? 'Choose a JPG, PNG or WebP under 3 MB.'
-            : 'Your change couldn’t be saved.'}
+            : result.error === 'in-use'
+              ? 'Remove this product from its routine steps before changing its role.'
+              : result.error.startsWith('Enter a product')
+                ? result.error
+                : 'Your change couldn’t be saved.'}
         </p>
       )}
       <details className="alerith-panel alerith-water">
@@ -74,16 +90,7 @@ export default async function ProductsPage({
               Brand <input className="alerith-input" name="brand" maxLength={100} />
             </label>
           </div>
-          <label>
-            What you use it for{' '}
-            <select className="alerith-input" name="useFor">
-              {washStages.map((stage) => (
-                <option key={stage} value={stage}>
-                  {stageLabels[stage]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ProductRoleFields />
           <label>
             Product photo (optional){' '}
             <input
@@ -130,7 +137,7 @@ export default async function ProductsPage({
                 <p className="alerith-muted text-sm">
                   {[
                     product.brand,
-                    match?.subtype.replaceAll('_', ' '),
+                    (match?.subtype ?? product.product_subtype)?.replaceAll('_', ' '),
                     stageLabels[product.use_for],
                   ]
                     .filter(Boolean)
@@ -196,6 +203,10 @@ export default async function ProductsPage({
                       maxLength={100}
                     />
                   </label>
+                  <ProductRoleFields
+                    initialSubtype={product.product_subtype ?? ''}
+                    initialStage={product.use_for}
+                  />
                   <button type="submit" className="alerith-secondary">
                     Save product details
                   </button>
@@ -231,6 +242,12 @@ export default async function ProductsPage({
                 </button>
               </form>
             </details>
+            {(ownedIn.length > 0 || recommendedIn.length > 0) && (
+              <RemoveFromRoutines
+                id={`owned:${product.id}`}
+                linkedId={product.catalog_product_id}
+              />
+            )}
           </article>
         );
       })}
@@ -250,6 +267,7 @@ export default async function ProductsPage({
           >
             View product details
           </a>
+          <RemoveFromRoutines id={product.id} />
         </article>
       ))}
     </div>

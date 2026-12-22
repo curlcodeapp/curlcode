@@ -89,7 +89,13 @@ export default async function GrovePage({
         <>
           <form action={setGroveVisibility} className="flex justify-between gap-3">
             <span>
-              Visible as <strong>{membership.username}</strong>
+              Visible as{' '}
+              <Link
+                className="alerith-inline"
+                href={`/grove/${encodeURIComponent(membership.username)}`}
+              >
+                {membership.username}
+              </Link>
             </span>
             <button className="alerith-secondary" type="submit">
               Leave The Grove
@@ -102,7 +108,11 @@ export default async function GrovePage({
           ) : (
             matches.map((match) => (
               <article key={match.member_id} className="alerith-panel alerith-water grid gap-3">
-                <h2 className="text-xl font-semibold">{match.display_name}</h2>
+                <h2 className="text-xl font-semibold">
+                  <Link href={`/grove/${encodeURIComponent(match.display_name)}`}>
+                    {match.display_name}
+                  </Link>
+                </h2>
                 <p>
                   {match.score === null ? (
                     'More profile details needed for a score'

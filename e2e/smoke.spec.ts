@@ -46,6 +46,7 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   await expect(page).toHaveURL(/\/recommendations$/);
   await page.getByRole('button', { name: 'Build my routine' }).click();
   await expect(page.getByRole('heading', { name: /Your wash & go routine/i })).toBeVisible();
+  await page.getByRole('button', { name: 'Show me suggestions' }).click();
   await expect(page.locator('[data-ranking]')).toHaveAttribute(
     'data-ranking',
     requireAi ? 'ai' : 'catalog',
@@ -76,7 +77,7 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
 
   await page.getByLabel('Routine nickname').fill('Review Wash Routine');
   await page.getByRole('button', { name: 'Save routine' }).click();
-  await expect(page).toHaveURL(/\/routines\?saved=1$/);
+  await expect(page).toHaveURL(/\/routines\?saved=1&selected=/);
   await expect(page.getByRole('heading', { name: 'Review Wash Routine' })).toBeVisible();
   for (const { name, note } of picksToSave) {
     expect(note).toBeTruthy();
@@ -89,6 +90,27 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
     await expect(page.getByText(name, { exact: true })).toBeVisible();
     await expect(page.getByText(note, { exact: true })).toBeVisible();
   }
+
+  await page.getByRole('link', { name: 'Edit routine', exact: true }).click();
+  const cleanse = page.getByRole('heading', { name: /Cleanse/i }).locator('..');
+  await cleanse.getByRole('button', { name: 'Get a recommendation' }).click();
+  await expect(cleanse.getByRole('button', { name: 'Use this instead' })).toBeVisible();
+  if (!requireAi) {
+    await cleanse.getByRole('button', { name: 'Try another', exact: true }).click();
+    await expect(
+      cleanse.getByText('Color Wow Test alternate shampoo', { exact: true }),
+    ).toBeVisible();
+    await cleanse.getByRole('button', { name: 'Use this instead' }).click();
+    await expect(cleanse.getByText('Routine updated.', { exact: true })).toBeVisible();
+  }
+
+  await page.goto('/profile');
+  await page.getByLabel('Curl pattern').selectOption('1A');
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await page.getByRole('link', { name: 'Routines', exact: true }).click();
+  await expect(
+    page.getByText('Your hair profile changed. Give this routine another look.'),
+  ).toBeVisible();
 
   await page.getByRole('link', { name: 'You', exact: true }).click();
   await expect(page).toHaveURL(/\/today$/);

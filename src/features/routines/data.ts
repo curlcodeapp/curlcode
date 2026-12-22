@@ -10,6 +10,7 @@ interface RoutineRow {
   cover_path?: string | null;
   rating?: number | null;
   created_at?: string;
+  profile_reviewed_at?: string | null;
 }
 
 interface RoutineStepRow {
@@ -33,7 +34,9 @@ export async function listSavedRoutines(): Promise<RoutineRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('routines')
-    .select('id,name,target_style_id,status,wash_cycle_days,cover_path,rating,created_at')
+    .select(
+      'id,name,target_style_id,status,wash_cycle_days,cover_path,rating,created_at,profile_reviewed_at',
+    )
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as RoutineRow[];
@@ -41,11 +44,11 @@ export async function listSavedRoutines(): Promise<RoutineRow[]> {
 
 export async function listProgressPhotos(
   routineId: string,
-): Promise<{ id: string; path: string }[]> {
+): Promise<{ id: string; path: string; is_shared?: boolean }[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('routine_progress_photos')
-    .select('id,path')
+    .select('id,path,is_shared')
     .eq('routine_id', routineId)
     .order('created_at', { ascending: false });
   if (error) throw error;
@@ -57,7 +60,9 @@ export async function readRoutine(routineId?: string): Promise<Routine | null> {
 
   const query = supabase
     .from('routines')
-    .select('id,name,target_style_id,status,wash_cycle_days,cover_path,rating,created_at');
+    .select(
+      'id,name,target_style_id,status,wash_cycle_days,cover_path,rating,created_at,profile_reviewed_at',
+    );
   const { data: routineRow, error: routineError } = await (
     routineId ? query.eq('id', routineId) : query.eq('status', 'active')
   ).maybeSingle();
@@ -100,6 +105,7 @@ export async function readRoutine(routineId?: string): Promise<Routine | null> {
     washCycleDays: routine.wash_cycle_days,
     coverPath: routine.cover_path,
     createdAt: routine.created_at,
+    profileReviewedAt: routine.profile_reviewed_at,
     rating: routine.rating,
     steps: steps.map((step) => {
       const assignments = productsByStepId.get(step.id) ?? [];

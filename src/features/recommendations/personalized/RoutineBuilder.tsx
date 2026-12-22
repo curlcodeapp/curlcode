@@ -1,133 +1,378 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useState, type FormEvent } from 'react';
 import { Currents, GrowthRings, RoutineSprout } from '@/components/BrandArt';
 import { styles, type StyleId } from '@/features/onboarding/questions';
-import { saveCatalogRoutine } from '@/features/routines/actions';
+import { loadRoutinePicks, saveCatalogRoutine } from '@/features/routines/actions';
+import { CatalogLookup } from '@/features/inventory/CatalogLookup';
+import { ProductRoleFields } from '@/features/inventory/ProductRoleFields';
+import { saveOwnedProduct } from '@/features/inventory/actions';
+import type { OwnedProduct } from '@/features/inventory/data';
 import { buildCatalogRoutine, type RoutinePreview } from './actions';
-import { stageLabels, type PreviewPick } from './plan';
+import { stageLabels, washStages, type PreviewPick, type WashStage } from './plan';
 
-// Until the routine persistence migration is installed, only the styles accepted by
-// the current save function are offered here. The profile keeps every style answer.
-const saveableStyles = new Set<StyleId>([
-  'air_dry',
-  'wash_and_go',
-  'twist_out',
-  'braid_out',
-  'blow_dry',
-  'natural_press',
-  'natural_braids_twists',
-  'braid_extensions',
-  'locs',
-  'wig',
-  'sew_in',
-  'afro',
-  'updo',
-  'roller_set',
-]);
+type OwnedChoice = Pick<OwnedProduct, 'id' | 'name' | 'brand' | 'use_for' | 'catalog_product_id'>;
+type StepDraft = {
+  stage: WashStage;
+  pick?: PreviewPick;
+  owned?: OwnedChoice;
+  options: PreviewPick[];
+};
 
-function Draft({ preview, active }: { preview: RoutinePreview; active: boolean }) {
-  const [picks, setPicks] = useState<PreviewPick[]>(preview.picks ?? []);
-  const [state, save, pending] = useActionState(saveCatalogRoutine, {});
-  const style = preview.style;
+function OwnedEntry({
+  stage,
+  onAdded,
+}: {
+  stage: WashStage;
+  onAdded: (product: OwnedChoice) => void;
+}) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+
+  async function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setError('');
+    setPending(true);
+    try {
+      const result = await saveOwnedProduct(new FormData(event.currentTarget));
+      if ('error' in result && result.error) {
+        setError(result.error);
+        return;
+      }
+      if (!('product' in result) || result.product.use_for !== stage) {
+        setError('This product is already in your collection under another step.');
+        return;
+      }
+      onAdded(result.product);
+    } catch {
+      setError('That didn’t save. Try again.');
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col gap-4" aria-live="polite" data-ranking={preview.rankedBy}>
-      {style && (
-        <h2 className="text-xl font-semibold">Your {styles[style].label.toLowerCase()} routine</h2>
-      )}
-      <ol className="grid gap-3">
-        {picks.map((pick, index) => {
-          const choices = (preview.alternatives?.[pick.stage] ?? []).filter(
-            (choice) =>
-              !picks.some(
-                (other) => pick.stage !== other.stage && choice.productId === other.productId,
-              ),
-          );
-          const currentIndex = choices.findIndex((choice) => choice.productId === pick.productId);
-          const next = choices[(1 + currentIndex) % choices.length];
-          return (
-            <li key={pick.stage} className="alerith-panel">
-              <RoutineSprout step={index} />
-              <p className="alerith-label">
-                {index + 1} · {stageLabels[pick.stage]}
-              </p>
-              <h3 className="my-2 font-semibold">
-                {pick.brand} {pick.name}
-              </h3>
-              <p className="alerith-muted text-sm">{pick.explanation}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {next && next.productId !== pick.productId && (
-                  <button
-                    type="button"
-                    className="alerith-secondary"
-                    onClick={() =>
-                      setPicks((current) =>
-                        current.map((item) => (item.stage === pick.stage ? next : item)),
-                      )
-                    }
-                  >
-                    Try another recommendation
-                  </button>
-                )}
-                <a
-                  className="alerith-secondary"
-                  href={pick.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(event) => {
-                    if (!window.confirm('Open this product’s website in a new tab?'))
-                      event.preventDefault();
-                  }}
-                >
-                  Product website
-                </a>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      {!!preview.unavailableStages?.length && (
-        <p className="alerith-muted text-sm">
-          No eligible picks for{' '}
-          {preview.unavailableStages.map((stage) => stageLabels[stage].toLowerCase()).join(', ')}.
+    <form onSubmit={add} className="mt-3 grid gap-2">
+      <CatalogLookup />
+      <label>
+        Product name <input className="alerith-input" name="name" maxLength={120} />
+      </label>
+      <label>
+        Brand <input className="alerith-input" name="brand" maxLength={100} />
+      </label>
+      <ProductRoleFields fixedStage={stage} />
+      <button type="submit" className="alerith-primary" disabled={pending}>
+        {pending ? 'Adding…' : 'Add to this routine'}
+      </button>
+      {error && (
+        <p role="alert" className="alerith-error">
+          {error}
         </p>
       )}
-      {preview.canActivate && style && (
-        <form action={save} className="grid gap-3">
-          <input
-            type="hidden"
-            name="picks"
-            value={JSON.stringify(
-              picks.map(({ stage, productId, reason }) => ({ stage, productId, reason })),
-            )}
-          />
-          <input type="hidden" name="style" value={style} />
-          <input type="hidden" name="requestId" value={preview.requestId} />
-          <label>
-            Routine nickname{' '}
-            <input
+    </form>
+  );
+}
+
+function Draft({
+  preview,
+  active,
+  owned,
+}: {
+  preview: RoutinePreview;
+  active: boolean;
+  owned: OwnedChoice[];
+}) {
+  const [steps, setSteps] = useState<StepDraft[]>(() =>
+    (preview.plannedStages ?? []).map((stage) => ({
+      stage,
+      pick: preview.picks?.find((pick) => pick.stage === stage),
+      options: preview.alternatives?.[stage] ?? [],
+    })),
+  );
+  const [collection, setCollection] = useState(owned);
+  const [view, setView] = useState<'intro' | 'own' | 'picks'>('intro');
+  const [adding, setAdding] = useState<WashStage | null>(null);
+  const [entry, setEntry] = useState<WashStage | null>(null);
+  const [error, setError] = useState('');
+  const [state, save, pending] = useActionState(saveCatalogRoutine, {});
+  const style = preview.style;
+  if (!style) return null;
+  const heat = styles[style].finish === 'heat';
+  const collected = steps.flatMap(({ stage, pick, owned }) => {
+    const productId = owned ? 'owned:' + owned.id : pick?.productId;
+    return productId ? [{ stage, productId }] : [];
+  });
+  const ready =
+    collected.some(({ stage }) => stage === 'cleanse') &&
+    collected.some(({ stage }) => stage === 'condition' || stage === 'deep_condition') &&
+    (!heat || collected.some(({ stage }) => stage === 'heat_protect'));
+
+  function setStep(stage: WashStage, assignment: Partial<StepDraft>) {
+    setSteps((current) =>
+      current.map((step) => (step.stage === stage ? { ...step, ...assignment } : step)),
+    );
+  }
+
+  async function addStep(stage: WashStage) {
+    if (adding || steps.some((item) => item.stage === stage) || !style) return;
+    setAdding(stage);
+    setError('');
+    try {
+      const options = await loadRoutinePicks(style, stage);
+      setSteps((current) => [
+        ...current,
+        {
+          stage,
+          options,
+          pick: options.find(
+            (pick) => !collected.some(({ productId }) => productId === pick.productId),
+          ),
+        },
+      ]);
+    } catch {
+      setError('Couldn’t load that step. Try again.');
+    } finally {
+      setAdding(null);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4" aria-live="polite" data-ranking={preview.rankedBy}>
+      <h2 className="text-xl font-semibold">Your {styles[style].label.toLowerCase()} routine</h2>
+      {view === 'intro' ? (
+        <section className="alerith-panel alerith-water grid gap-3">
+          <p>
+            These are the wash-day steps for this look. Want to bring along products you already
+            use?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="alerith-primary" onClick={() => setView('own')}>
+              Use my products
+            </button>
+            <button type="button" className="alerith-secondary" onClick={() => setView('picks')}>
+              Show me suggestions
+            </button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <ol className="grid gap-3">
+            {steps.map(({ stage, pick, owned, options }, index) => {
+              const eligibleOptions = options.filter(
+                (option) =>
+                  !steps.some(
+                    (other) =>
+                      other.stage !== stage &&
+                      (other.pick?.productId === option.productId ||
+                        other.owned?.catalog_product_id === option.productId),
+                  ),
+              );
+              const next =
+                eligibleOptions[
+                  (1 +
+                    eligibleOptions.findIndex((option) => option.productId === pick?.productId)) %
+                    eligibleOptions.length
+                ];
+              const otherBrand =
+                pick && eligibleOptions.find((option) => option.brand !== pick.brand);
+              const ownedOptions = collection.filter(
+                (item) =>
+                  item.use_for === stage &&
+                  !steps.some(
+                    (other) =>
+                      other.stage !== stage &&
+                      (other.owned?.id === item.id ||
+                        other.pick?.productId === item.catalog_product_id),
+                  ),
+              );
+              return (
+                <li key={stage} className="alerith-panel">
+                  <RoutineSprout step={index} />
+                  <p className="alerith-label">
+                    {index + 1} · {stageLabels[stage]}
+                  </p>
+                  {owned ? (
+                    <>
+                      <h3 className="my-2 font-semibold">
+                        {owned.brand} {owned.name}
+                      </h3>
+                      <p className="alerith-muted text-sm">From your collection.</p>
+                    </>
+                  ) : pick ? (
+                    <>
+                      <h3 className="my-2 font-semibold">
+                        {pick.brand} {pick.name}
+                      </h3>
+                      <p className="alerith-muted text-sm">{pick.explanation}</p>
+                    </>
+                  ) : (
+                    <p className="alerith-muted my-2 text-sm">
+                      No reviewed match for {stageLabels[stage].toLowerCase()}.
+                    </p>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {next && next.productId !== pick?.productId && (
+                      <button
+                        type="button"
+                        className="alerith-secondary"
+                        onClick={() => setStep(stage, { pick: next, owned: undefined })}
+                      >
+                        {pick ? 'Try another recommendation' : 'Get a recommendation'}
+                      </button>
+                    )}
+                    {otherBrand && otherBrand.productId !== next?.productId && (
+                      <button
+                        type="button"
+                        className="alerith-secondary"
+                        onClick={() => setStep(stage, { pick: otherBrand })}
+                      >
+                        Show another brand
+                      </button>
+                    )}
+                    {pick && (
+                      <a
+                        className="alerith-secondary"
+                        href={pick.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(event) => {
+                          if (!window.confirm('Open this product’s website in a new tab?'))
+                            event.preventDefault();
+                        }}
+                      >
+                        Product website
+                      </a>
+                    )}
+                    {stage !== 'cleanse' &&
+                      stage !== 'heat_protect' &&
+                      stage !== 'condition' &&
+                      stage !== 'deep_condition' && (
+                        <button
+                          type="button"
+                          className="alerith-secondary"
+                          onClick={() =>
+                            setSteps((current) => current.filter((step) => step.stage !== stage))
+                          }
+                        >
+                          Skip this step
+                        </button>
+                      )}
+                  </div>
+                  <details open={view === 'own' || undefined} className="mt-2">
+                    <summary className="cursor-pointer">Use one of my products</summary>
+                    {!!ownedOptions.length && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {ownedOptions.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className="alerith-secondary"
+                            onClick={() => setStep(stage, { owned: item, pick: undefined })}
+                          >
+                            {item.brand} {item.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <button
+                      className="alerith-secondary mt-2"
+                      type="button"
+                      onClick={() => setEntry(entry === stage ? null : stage)}
+                    >
+                      {entry === stage ? 'Cancel adding a product' : 'Add a product I own'}
+                    </button>
+                    {entry === stage && (
+                      <OwnedEntry
+                        stage={stage}
+                        onAdded={(item) => {
+                          setCollection((current) => [
+                            ...current.filter(({ id }) => id !== item.id),
+                            item,
+                          ]);
+                          setStep(stage, { owned: item, pick: undefined });
+                          setEntry(null);
+                        }}
+                      />
+                    )}
+                  </details>
+                </li>
+              );
+            })}
+          </ol>
+          <label className="alerith-panel">
+            Add a routine step
+            <select
               className="alerith-input"
-              name="name"
-              placeholder={styles[style].label}
-              maxLength={70}
-            />
+              value={adding ?? ''}
+              disabled={Boolean(adding)}
+              onChange={(event) => {
+                if (event.target.value) void addStep(event.target.value as WashStage);
+              }}
+            >
+              <option value="">{adding ? 'Getting suggestions…' : 'Choose a step'}</option>
+              {washStages
+                .filter(
+                  (stage) =>
+                    !steps.some((step) => step.stage === stage) &&
+                    (heat || stage !== 'heat_protect'),
+                )
+                .map((stage) => (
+                  <option key={stage} value={stage}>
+                    {stageLabels[stage]}
+                  </option>
+                ))}
+            </select>
           </label>
-          {active ? (
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="replace" value="yes" /> Make this my active routine
-            </label>
-          ) : (
-            <input type="hidden" name="replace" value="yes" />
-          )}
-          <button type="submit" className="alerith-primary" disabled={pending}>
-            {pending ? 'Saving…' : 'Save routine'}
-          </button>
-          {state.error && (
+          {error && (
             <p role="alert" className="alerith-error">
-              {state.error}
+              {error}
             </p>
           )}
-        </form>
+          {!!preview.unavailableStages?.length && (
+            <p className="alerith-muted text-sm">
+              No eligible picks for{' '}
+              {preview.unavailableStages
+                .map((stage) => stageLabels[stage].toLowerCase())
+                .join(', ')}{' '}
+              in the first draft.
+            </p>
+          )}
+          <form action={save} className="grid gap-3">
+            <input type="hidden" name="picks" value={JSON.stringify(collected)} />
+            <input type="hidden" name="style" value={style} />
+            <input type="hidden" name="requestId" value={preview.requestId} />
+            <label>
+              Routine nickname{' '}
+              <input
+                className="alerith-input"
+                name="name"
+                placeholder={styles[style].label}
+                maxLength={70}
+              />
+            </label>
+            {active ? (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="replace" value="yes" /> Make this my active routine
+              </label>
+            ) : (
+              <input type="hidden" name="replace" value="yes" />
+            )}
+            {!ready && (
+              <p className="alerith-muted text-sm">
+                Choose a cleanser, a conditioner and heat protection if you use hot tools.
+              </p>
+            )}
+            <button type="submit" className="alerith-primary" disabled={pending || !ready}>
+              {pending ? 'Saving…' : 'Save routine'}
+            </button>
+            {state.error && (
+              <p role="alert" className="alerith-error">
+                {state.error}
+              </p>
+            )}
+          </form>
+        </>
       )}
     </div>
   );
@@ -138,21 +383,24 @@ export function RoutineBuilder({
   hasActiveRoutine,
   preferredStyles = ['wash_and_go'],
   initialStyle,
+  owned = [],
 }: {
   shedding: boolean;
   hasActiveRoutine: boolean;
   preferredStyles?: StyleId[];
   initialStyle?: StyleId;
+  owned?: OwnedChoice[];
 }) {
   const [preview, build, pending] = useActionState<RoutinePreview, FormData>(
     buildCatalogRoutine,
     {},
   );
-  const preferred = preferredStyles.filter((style) => saveableStyles.has(style));
   const [selectedStyle, setSelectedStyle] = useState<StyleId>(
-    initialStyle && saveableStyles.has(initialStyle) ? initialStyle : (preferred[0] ?? 'air_dry'),
+    initialStyle ?? preferredStyles[0] ?? 'wash_and_go',
   );
-  const additional = [...saveableStyles].filter((style) => !preferred.includes(style));
+  const additional = (Object.keys(styles) as StyleId[]).filter(
+    (style) => !preferredStyles.includes(style),
+  );
   return (
     <section className="flex flex-col gap-4">
       <Currents />
@@ -164,7 +412,7 @@ export function RoutineBuilder({
       )}
       <form action={build} className="alerith-panel alerith-water flex flex-col gap-4">
         <label>
-          Which style are you wearing?
+          How are you wearing your hair?
           <select
             className="alerith-input"
             name="style"
@@ -172,13 +420,13 @@ export function RoutineBuilder({
             onChange={(event) => setSelectedStyle(event.target.value as StyleId)}
           >
             <optgroup label="Your styles">
-              {preferred.map((style) => (
+              {preferredStyles.map((style) => (
                 <option key={style} value={style}>
                   {styles[style].label}
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Other styles">
+            <optgroup label="More ways to wear it">
               {additional.map((style) => (
                 <option key={style} value={style}>
                   {styles[style].label}
@@ -208,7 +456,7 @@ export function RoutineBuilder({
         </p>
       )}
       {preview.picks && preview.style === selectedStyle && !pending && (
-        <Draft key={preview.requestId} preview={preview} active={hasActiveRoutine} />
+        <Draft key={preview.requestId} preview={preview} active={hasActiveRoutine} owned={owned} />
       )}
     </section>
   );

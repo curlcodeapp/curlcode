@@ -62,8 +62,14 @@ export async function listCatalogProducts(
   return queryCatalog({ stage, ids });
 }
 
-export async function getProductsForRoutine(routine: Routine): Promise<Product[]> {
-  const ids = new Set(routine.steps.flatMap((step) => step.assignedProductIds));
+export async function getProductsForRoutine(
+  routine: Routine,
+  linkedCatalogIds: string[] = [],
+): Promise<Product[]> {
+  const ids = new Set([
+    ...routine.steps.flatMap((step) => step.assignedProductIds),
+    ...linkedCatalogIds,
+  ]);
   // Existing saved routines have demo IDs. Resolve only the demos already assigned to them.
   const legacy = mockProducts.filter((product) => ids.delete(product.id));
   const catalog = await queryCatalog({ ids: [...ids].filter((id) => !id.startsWith('owned:')) });

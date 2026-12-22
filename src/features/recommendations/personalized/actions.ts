@@ -18,6 +18,7 @@ export interface RoutinePreview {
   picks?: PreviewPick[];
   alternatives?: Partial<Record<WashStage, PreviewPick[]>>;
   unavailableStages?: WashStage[];
+  plannedStages?: WashStage[];
   canActivate?: boolean;
   rankedBy?: 'ai' | 'catalog';
   error?: string;
@@ -69,6 +70,7 @@ export async function buildCatalogRoutine(
     style,
     picks: describeSelections(selections, groups),
     alternatives,
+    plannedStages: groups.map(({ stage }) => stage),
     unavailableStages,
     canActivate:
       !missingRequired &&
@@ -78,7 +80,7 @@ export async function buildCatalogRoutine(
     requestId: crypto.randomUUID(),
     ...(missingRequired
       ? {
-          error: `No eligible catalog product for ${stageLabels[missingRequired].toLowerCase()}. This routine can’t be saved yet.`,
+          error: `No eligible catalog product for ${stageLabels[missingRequired].toLowerCase()}. Try a product you already use.`,
         }
       : {}),
   };

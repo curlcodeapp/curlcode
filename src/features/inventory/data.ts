@@ -7,6 +7,7 @@ export interface OwnedProduct {
   name: string;
   brand: string;
   use_for: WashStage;
+  product_subtype?: string | null;
   analysis: string;
   analysis_date: string;
   profile_version: string;
@@ -21,7 +22,7 @@ export async function listOwnedProducts(): Promise<OwnedProduct[]> {
   const { data, error } = await supabase
     .from('user_products')
     .select(
-      'id,catalog_product_id,name,brand,use_for,analysis,analysis_date,profile_version,formula_version,photo_path,rating,notes',
+      'id,catalog_product_id,name,brand,use_for,product_subtype,analysis,analysis_date,profile_version,formula_version,photo_path,rating,notes',
     )
     .order('created_at', { ascending: false });
   if (error) throw error;
@@ -44,4 +45,18 @@ export async function routineProductSources(): Promise<Map<string, string[]>> {
     if (!current.includes(name)) items.set(row.product_id, [...current, name]);
   }
   return items;
+}
+
+export async function routineLocations(productId: string, linkedId?: string | null) {
+  const supabase = await createClient();
+  const ids = [...new Set([productId, ...(linkedId ? [linkedId] : [])])];
+  const { data, error } = await supabase
+    .from('routine_step_products')
+    .select('routine_steps!inner(routines!inner(id,name))')
+    .in('product_id', ids);
+  if (error) throw error;
+  const routines = (data ?? []) as unknown as {
+    routine_steps: { routines: { id: string; name: string } };
+  }[];
+  return [...new Map(routines.map(({ routine_steps: { routines: r } }) => [r.id, r])).values()];
 }

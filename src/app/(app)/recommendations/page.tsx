@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { listOwnedProducts } from '@/features/inventory/data';
 import { getHairProfile } from '@/features/assessment/data';
 import { RoutineBuilder } from '@/features/recommendations/personalized/RoutineBuilder';
 import { Card } from '@/components/Card';
@@ -12,10 +13,11 @@ import { getProductById } from '@/lib/mock-data';
 export default async function RecommendationsPage({
   searchParams,
 }: { searchParams?: Promise<{ style?: string }> } = {}) {
-  const [profile, data, params] = await Promise.all([
+  const [profile, data, params, owned] = await Promise.all([
     getHairProfile(),
     getRoutineRecommendations(),
     searchParams,
+    listOwnedProducts(),
   ]);
   const { recommendations = [], overrides = [] } = data ?? {};
   const legacyRoutine = data && !data.routine.steps.some(({ productNotes }) => productNotes);
@@ -29,6 +31,13 @@ export default async function RecommendationsPage({
           shedding={profile.goalFocus === 'shedding'}
           hasActiveRoutine={!!data}
           preferredStyles={stylesForProfile(profile)}
+          owned={owned.map(({ id, name, brand, use_for, catalog_product_id }) => ({
+            id,
+            name,
+            brand,
+            use_for,
+            catalog_product_id,
+          }))}
         />
       ) : (
         <Card>

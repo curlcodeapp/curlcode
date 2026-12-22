@@ -10,6 +10,8 @@ import {
   washStages,
   type WashStage,
 } from '@/features/recommendations/personalized/plan';
+import { routineLocations } from './data';
+import { isProductSubtype } from './subtypes';
 import { createClient } from '@/lib/supabase/server';
 import { uploadPrivateImage, removePrivateImage } from '@/lib/supabase/media';
 
@@ -27,23 +29,36 @@ function analyze(
   return `Fits the ${stageLabels[stage].toLowerCase()} role based on the reviewed formula and your current profile. Compare it with the other steps in your routine.`;
 }
 
+export async function saveOwnedProduct(form: FormData) {
+  return createOwnedProduct(form, false);
+}
+
 export async function addOwnedProduct(form: FormData) {
+  await createOwnedProduct(form, true);
+}
+
+async function createOwnedProduct(form: FormData, redirectOnSave: boolean) {
+  const bad = (error: string) => {
+    if (redirectOnSave) redirect('/products?error=' + encodeURIComponent(error));
+    return { error };
+  };
   const selected = form.get('catalog');
   const stage = washStages.find((value) => value === form.get('useFor'));
   const name = form.get('name');
   const brand = form.get('brand');
+  const subtype = form.get('subtype');
   if (
     !stage ||
     typeof selected !== 'string' ||
     typeof name !== 'string' ||
     typeof brand !== 'string'
   )
-    redirect('/products?error=add');
+    return bad('Enter a product name, brand and subtype.');
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return bad('Sign in again before adding a product.');
   const [profile, catalog] = await Promise.all([
     getHairProfile(),
     listCatalogProducts(undefined, selected ? [selected] : undefined),
@@ -59,40 +74,50 @@ export async function addOwnedProduct(form: FormData) {
       );
   if (
     (selected && !product) ||
-    (!product && !submittedName) ||
+    (!product && (!submittedName || !submittedBrand || !isProductSubtype(subtype))) ||
     submittedName.length > 120 ||
     submittedBrand.length > 100
   )
-    redirect('/products?error=add');
+    return bad('Enter a product name, brand and subtype.');
   if (product) {
     const { data } = await supabase
       .from('user_products')
-      .select('id')
+      .select('id,catalog_product_id,name,brand,use_for')
       .eq('catalog_product_id', product.id)
       .maybeSingle();
-    if (data) redirect('/products?duplicate=1');
+    if (data) {
+      if (redirectOnSave) redirect('/products?duplicate=1');
+      return { product: data };
+    }
   }
   const image = form.get('photo');
   const photo =
     image instanceof File && image.size ? await uploadPrivateImage(user.id, image) : null;
-  if (photo?.error) redirect('/products?error=photo');
-  const { error } = await supabase.from('user_products').insert({
-    user_id: user.id,
-    catalog_product_id: product?.id ?? null,
-    name: product?.name ?? submittedName,
-    brand: product?.brand ?? submittedBrand,
-    use_for: stage,
-    analysis: analyze(profile, product, stage),
-    profile_version: profile?.updatedAt ?? '',
-    formula_version: product?.formulaVersion ?? '',
-    photo_path: photo?.path ?? null,
-  });
+  if (photo?.error) return bad(photo.error);
+  const { error, data: saved } = await supabase
+    .from('user_products')
+    .insert({
+      user_id: user.id,
+      catalog_product_id: product?.id ?? null,
+      name: product?.name ?? submittedName,
+      brand: product?.brand ?? submittedBrand,
+      use_for: stage,
+      product_subtype: product?.subtype ?? subtype,
+      analysis: analyze(profile, product, stage),
+      profile_version: profile?.updatedAt ?? '',
+      formula_version: product?.formulaVersion ?? '',
+      photo_path: photo?.path ?? null,
+    })
+    .select('id,catalog_product_id,name,brand,use_for')
+    .single();
   if (error) {
     await removePrivateImage(photo?.path);
-    redirect(error.code === '23505' ? '/products?duplicate=1' : '/products?error=add');
+    if (redirectOnSave && error.code === '23505') redirect('/products?duplicate=1');
+    return bad('The product couldn’t be added. Try again.');
   }
   revalidatePath('/products');
-  redirect('/products?added=1');
+  if (redirectOnSave) redirect('/products?added=1');
+  return { product: saved };
 }
 
 export async function rateOwnedProduct(id: string, form: FormData) {
@@ -141,18 +166,39 @@ export async function searchCatalog(input: string) {
 export async function updateUnlistedProduct(id: string, form: FormData) {
   const name = form.get('name');
   const brand = form.get('brand');
+  const subtype = form.get('subtype');
+  const useFor = washStages.find((value) => value === form.get('useFor'));
   if (
     typeof name !== 'string' ||
     !name.trim() ||
     name.length > 120 ||
     typeof brand !== 'string' ||
-    brand.length > 100
+    brand.length > 100 ||
+    !useFor ||
+    (subtype !== '' && !isProductSubtype(subtype))
   )
     redirect('/products?error=edit');
   const supabase = await createClient();
+  const { data: current } = await supabase
+    .from('user_products')
+    .select('id,use_for')
+    .eq('id', id)
+    .is('catalog_product_id', null)
+    .maybeSingle();
+  if (!current) redirect('/products?error=edit');
+  const { count } = await supabase
+    .from('routine_step_products')
+    .select('id', { count: 'exact', head: true })
+    .eq('product_id', 'owned:' + id);
+  if (current.use_for !== useFor && count !== 0) redirect('/products?error=in-use');
   const { error, data } = await supabase
     .from('user_products')
-    .update({ name: name.trim(), brand: brand.trim() })
+    .update({
+      name: name.trim(),
+      brand: brand.trim(),
+      product_subtype: subtype || null,
+      use_for: useFor,
+    })
     .eq('id', id)
     .is('catalog_product_id', null)
     .select('id')
@@ -161,6 +207,20 @@ export async function updateUnlistedProduct(id: string, form: FormData) {
   revalidatePath('/products');
   revalidatePath('/routines');
   redirect('/products?edited=1');
+}
+
+export async function removeProductFromRoutines(productId: string, form: FormData) {
+  const target = form.get('routine');
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('remove_product_from_routines', {
+    p_product: productId,
+    p_routine: typeof target === 'string' && target !== 'all' ? target : null,
+  });
+  if (error || !data) redirect('/products?error=remove');
+  revalidatePath('/products');
+  revalidatePath('/routines');
+  revalidatePath('/today');
+  redirect('/products?removed=' + Number(data));
 }
 
 export async function refreshOwnedAnalysis(id: string) {
@@ -190,4 +250,8 @@ export async function refreshOwnedAnalysis(id: string) {
   if (error) redirect('/products?error=analysis');
   revalidatePath('/products');
   redirect('/products?rechecked=1');
+}
+
+export async function getProductRoutineLocations(id: string, linkedId?: string | null) {
+  return routineLocations(id, linkedId);
 }
