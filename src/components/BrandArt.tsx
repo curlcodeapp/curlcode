@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { textureGroups } from '@/features/onboarding/questions';
 import type { HairProfile } from '@/types/domain';
 
 function Metal({ id }: { id: string }) {
@@ -142,28 +141,34 @@ export function Currents({ kind = 'flow' }: { kind?: 'flow' | 'roots' | 'canopy'
   );
 }
 
-const coilyShapes: Record<string, string> = {
-  '4A': 'M5 42 c3-23 23-25 21-4 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2',
-  '4B': 'M5 45 L15 28 Q16 25 18 29 L25 51 Q27 55 29 51 L39 31 Q42 25 44 31 L50 49 Q52 54 55 50 L64 29 Q66 25 69 30 L75 52 Q77 55 79 50 L88 31 Q90 26 93 30 L99 49 Q102 54 105 50 L114 30 Q116 26 120 31',
+const strandShapes: Record<string, string> = {
+  '1A': 'M5 38 C28 39 63 42 119 43',
+  '1B': 'M5 42 C38 36 81 37 119 44',
+  '1C': 'M5 37 C28 38 56 38 72 41 S104 49 119 43',
+  '2A': 'M5 43 C24 20 44 31 60 43 S91 60 119 36',
+  '2B': 'M5 46 C17 23 32 23 45 39 S65 59 81 42 S103 23 119 37',
+  '2C': 'M5 47 C15 25 25 22 36 39 S51 58 64 41 S81 21 93 39 S108 54 119 34',
+  '3A': 'M5 45 C12 20 38 18 42 34 C48 51 24 57 29 42 C35 23 63 18 71 33 C77 50 54 59 58 44 C64 24 96 21 104 33 C109 47 99 55 92 50 C85 45 102 35 120 39',
+  '3B': 'M5 43 C10 23 28 24 29 38 C30 50 14 53 18 41 C24 25 46 22 49 37 C53 52 33 55 39 42 C46 25 66 23 69 37 C72 51 54 55 60 42 C66 25 89 24 91 39 C94 51 77 54 82 43 C88 28 109 26 113 40 C115 48 112 52 106 54',
+  '3C': 'M5 43 C10 23 23 25 24 37 C25 49 10 54 13 43 C17 27 33 23 36 35 C39 48 24 55 26 44 C29 28 46 23 49 35 C52 48 38 55 39 44 C43 27 60 25 62 37 C63 49 50 53 53 43 C58 28 73 24 75 37 C77 49 63 54 66 43 C70 25 86 26 88 37 C90 48 77 55 78 44 C81 28 98 25 101 37 C104 49 91 54 92 45 C96 29 114 28 119 39',
+  '4A': 'M5 42 c3-23 23-25 21-4 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2 c-2 17-17 16-10 2 c9-21 26-19 24-2',
+  '4B': 'M5 45 L11 29 Q13 26 15 31 L21 48 Q23 53 25 48 L31 33 Q33 27 35 33 L40 49 Q42 54 45 48 L51 30 Q53 25 55 30 L61 51 Q62 55 65 50 L71 33 Q73 29 75 33 L80 47 Q82 52 84 47 L91 30 Q93 26 96 32 L101 50 Q103 55 105 50 L113 31 Q116 26 120 34',
   '4C': 'M5 43 q4-17 10-10 q5 8-2 12 q-5 2-1-6 q6-16 12-9 q5 8-2 13 q-5 3-1-5 q4-19 11-11 q5 8-1 13 q-5 3-2-5 q6-18 12-10 q6 10-2 13 q-5 1-1-6 q7-14 12-8 q5 8-2 12 q-4 3-1-5 q5-17 11-8 q4 10-2 14 q-6 2-2-6 q6-17 12-9 q6 9-2 14 q-6 2-2-6 q6-15 12-8 q6 9-2 13 q-5 2-2-5 q6-17 12-9 q4 6 1 11',
 };
 
+const surroundingStrands = [
+  { shift: -7, turn: -8, width: 0.6, opacity: 0.52 },
+  { shift: -5, turn: 8, width: 0.75, opacity: 0.7 },
+  { shift: -2, turn: -5, width: 1.1, opacity: 0.7 },
+  { shift: 2, turn: 11, width: 0.8, opacity: 0.56 },
+  { shift: 5, turn: -11, width: 0.9, opacity: 0.63 },
+  { shift: 8, turn: 4, width: 0.6, opacity: 0.53 },
+];
+
 export function HairSwatch({ pattern }: { pattern: string }) {
   const metal = useId();
-  const group = Object.values(textureGroups).findIndex((list) =>
-    list.some(([id]) => id === pattern),
-  );
-  const subtype = Math.max(0, 'ABC'.indexOf(pattern[1]));
-  const waves = Array.from({ length: 101 }, (_, index) => {
-    const progress = index / 100;
-    const theta = progress * Math.PI * (group + subtype * 0.6 + 0.5);
-    const x = 5 + progress * 113 + (group === 2 ? (7 - subtype) * Math.sin(theta * 1.6) : 0);
-    const y =
-      40 +
-      (group === 0 ? subtype * 4 + 0.45 : 10 + subtype * 2) *
-        Math.sin(theta * (group === 2 ? 1.6 : 1));
-    return `${index === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`;
-  }).join(' ');
+  const strand = strandShapes[pattern] ?? strandShapes['1A'];
+
   return (
     <svg viewBox="0 13 126 57" aria-hidden="true">
       <defs>
@@ -171,20 +176,18 @@ export function HairSwatch({ pattern }: { pattern: string }) {
       </defs>
       <rect x="1" y="13" width="124" height="57" rx="8" fill="#121619" />
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {Array.from({ length: 11 }, (_, i) => {
-          const offset = (i - 5) * 2.4;
-          const bend = Math.sin(i * 2.4) * 1.8;
-          return (
-            <path
-              key={i}
-              d={coilyShapes[pattern] ?? waves}
-              stroke={i % 3 === 0 ? `url(#${metal})` : i % 2 === 0 ? '#b97958' : '#59332a'}
-              strokeWidth={i % 3 === 0 ? 1.05 : 0.72}
-              opacity={0.55 + (i % 4) * 0.1}
-              transform={`translate(${bend} ${offset}) rotate(${bend} 63 42)`}
-            />
-          );
-        })}
+        {surroundingStrands.map(({ shift, turn, width, opacity }) => (
+          <path
+            key={shift}
+            d={strand}
+            stroke={shift < 0 ? '#b97958' : '#77503e'}
+            strokeWidth={width}
+            opacity={opacity}
+            transform={`translate(0 ${shift}) rotate(${turn} 63 42)`}
+          />
+        ))}
+        <path d={strand} stroke="#2b1812" strokeWidth="2.9" />
+        <path d={strand} stroke={`url(#${metal})`} strokeWidth="1.7" />
       </g>
     </svg>
   );

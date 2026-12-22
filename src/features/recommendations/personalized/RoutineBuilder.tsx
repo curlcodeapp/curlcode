@@ -7,6 +7,25 @@ import { saveCatalogRoutine } from '@/features/routines/actions';
 import { buildCatalogRoutine, type RoutinePreview } from './actions';
 import { stageLabels, type PreviewPick } from './plan';
 
+// Until the routine persistence migration is installed, only the styles accepted by
+// the current save function are offered here. The profile keeps every style answer.
+const saveableStyles = new Set<StyleId>([
+  'air_dry',
+  'wash_and_go',
+  'twist_out',
+  'braid_out',
+  'blow_dry',
+  'natural_press',
+  'natural_braids_twists',
+  'braid_extensions',
+  'locs',
+  'wig',
+  'sew_in',
+  'afro',
+  'updo',
+  'roller_set',
+]);
+
 function Draft({ preview, active }: { preview: RoutinePreview; active: boolean }) {
   const [picks, setPicks] = useState<PreviewPick[]>(preview.picks ?? []);
   const [state, save, pending] = useActionState(saveCatalogRoutine, {});
@@ -129,12 +148,11 @@ export function RoutineBuilder({
     buildCatalogRoutine,
     {},
   );
+  const preferred = preferredStyles.filter((style) => saveableStyles.has(style));
   const [selectedStyle, setSelectedStyle] = useState<StyleId>(
-    initialStyle ?? preferredStyles[0] ?? 'wash_and_go',
+    initialStyle && saveableStyles.has(initialStyle) ? initialStyle : (preferred[0] ?? 'air_dry'),
   );
-  const additional = (Object.keys(styles) as StyleId[]).filter(
-    (style) => !preferredStyles.includes(style),
-  );
+  const additional = [...saveableStyles].filter((style) => !preferred.includes(style));
   return (
     <section className="flex flex-col gap-4">
       <Currents />
@@ -154,7 +172,7 @@ export function RoutineBuilder({
             onChange={(event) => setSelectedStyle(event.target.value as StyleId)}
           >
             <optgroup label="Your styles">
-              {preferredStyles.map((style) => (
+              {preferred.map((style) => (
                 <option key={style} value={style}>
                   {styles[style].label}
                 </option>

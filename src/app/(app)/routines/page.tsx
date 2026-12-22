@@ -136,6 +136,44 @@ export default async function RoutinesPage({
               </button>
             </form>
           )}
+          <details className="alerith-panel">
+            <summary className="cursor-pointer font-semibold">Edit routine</summary>
+            <form className="mt-4 grid gap-3" action={saveRoutineDetails.bind(null, routine.id)}>
+              <label>
+                Nickname{' '}
+                <input
+                  name="name"
+                  className="alerith-input"
+                  defaultValue={routine.name}
+                  required
+                  maxLength={70}
+                />
+              </label>
+              <label>
+                Routine rating{' '}
+                <select className="alerith-input" name="rating" defaultValue={routine.rating ?? ''}>
+                  <option value="">No rating</option>
+                  {[1, 2, 3, 4, 5].map((number) => (
+                    <option value={number} key={number}>
+                      {number} / 5
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Cover picture{' '}
+                <input
+                  className="alerith-input"
+                  type="file"
+                  name="cover"
+                  accept="image/jpeg,image/png,image/webp"
+                />
+              </label>
+              <button type="submit" className="alerith-primary">
+                Save details
+              </button>
+            </form>
+          </details>
           <ol className="grid gap-4">
             {routine.steps.map((step) => {
               const alternatives = owned.filter(
@@ -229,46 +267,6 @@ export default async function RoutinesPage({
             })}
           </ol>
         </section>
-      )}
-      {routine && (
-        <details className="alerith-panel">
-          <summary className="cursor-pointer font-semibold">Rename, rate or add a cover</summary>
-          <form className="mt-4 grid gap-3" action={saveRoutineDetails.bind(null, routine.id)}>
-            <label>
-              Nickname{' '}
-              <input
-                name="name"
-                className="alerith-input"
-                defaultValue={routine.name}
-                required
-                maxLength={70}
-              />
-            </label>
-            <label>
-              Routine rating{' '}
-              <select className="alerith-input" name="rating" defaultValue={routine.rating ?? ''}>
-                <option value="">No rating</option>
-                {[1, 2, 3, 4, 5].map((number) => (
-                  <option value={number} key={number}>
-                    {number} / 5
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Cover picture{' '}
-              <input
-                className="alerith-input"
-                type="file"
-                name="cover"
-                accept="image/jpeg,image/png,image/webp"
-              />
-            </label>
-            <button type="submit" className="alerith-primary">
-              Save details
-            </button>
-          </form>
-        </details>
       )}
       {routine && (
         <details className="alerith-panel">

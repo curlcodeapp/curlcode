@@ -4,6 +4,7 @@ import type { CatalogProduct } from '@/features/catalog/data';
 import { mockHairProfile } from '@/lib/mock-data/profile';
 import {
   buildCandidateGroups,
+  buildStageGroup,
   describeSelections,
   profileConditions,
   selectByCatalog,
@@ -39,6 +40,19 @@ const slip = {
 };
 
 describe('reviewed catalog routine', () => {
+  it('uses the worksheet’s distinct slip modifiers and keeps the strongest one for mixed hair', () => {
+    const support = (patterns: string[]) =>
+      buildStageGroup(
+        { ...mockHairProfile, assessment: { complete: true, answers: { patterns } } },
+        [slip],
+        'air_dry',
+        'condition',
+      ).candidates[0].textureSupport;
+    expect(support(['4A'])).toBe(3);
+    expect(support(['4C'])).toBe(4);
+    expect(support(['4A', '4C'])).toBe(4);
+  });
+
   it('accepts a role-only shampoo and grounds explanations in supported FRs', () => {
     const groups = buildCandidateGroups({ ...mockHairProfile, goalFocus: 'length_retention' }, [
       shampoo,

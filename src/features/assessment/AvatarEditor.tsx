@@ -13,6 +13,7 @@ export function AvatarEditor({ photo }: { photo: string | null }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const image = useRef<HTMLImageElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
   const [fileUrl, setFileUrl] = useState('');
   const [savedUrl, setSavedUrl] = useState('');
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
@@ -44,6 +45,12 @@ export function AvatarEditor({ photo }: { photo: string | null }) {
   const height = dimensions.height * scale;
   const left = ((previewSize - width) * (1 - horizontal / 100)) / 2;
   const top = ((previewSize - height) * (1 - vertical / 100)) / 2;
+  const canPan = !saving && (width > previewSize || height > previewSize);
+
+  function sliderPosition(offset: number, imageSize: number) {
+    const overflow = imageSize - previewSize;
+    return overflow > 0 ? Math.max(-100, Math.min(100, 100 + (200 * offset) / overflow)) : 0;
+  }
 
   function choose(file?: File) {
     if (!file) return;
@@ -148,18 +155,33 @@ export function AvatarEditor({ photo }: { photo: string | null }) {
             Crop your photo
           </h2>
           <p className="alerith-muted text-sm">
-            Zoom in or move the photo until it fits the circle.
+            Drag to frame your photo. Use the sliders to fine-tune the crop.
           </p>
           <div
-            className="relative mx-auto overflow-hidden rounded-full bg-[#211611]"
+            className={`relative mx-auto overflow-hidden rounded-full bg-[#211611] ${canPan ? 'touch-none cursor-grab active:cursor-grabbing' : ''}`}
             style={{ width: previewSize, height: previewSize }}
+            onPointerDown={(event) => {
+              if (!canPan || !event.isPrimary || event.button !== 0) return;
+              drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left, top };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              const start = drag.current;
+              if (!canPan || !start || start.id !== event.pointerId) return;
+              setHorizontal(sliderPosition(start.left + event.clientX - start.x, width));
+              setVertical(sliderPosition(start.top + event.clientY - start.y, height));
+            }}
+            onLostPointerCapture={() => {
+              drag.current = null;
+            }}
           >
             {fileUrl && (
               <img
                 ref={image}
                 alt="Circular crop preview"
                 src={fileUrl}
-                className="absolute max-w-none"
+                className="pointer-events-none absolute max-w-none select-none"
+                draggable={false}
                 style={{ width, height, left, top }}
                 onLoad={(event) =>
                   setDimensions({

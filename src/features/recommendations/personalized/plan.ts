@@ -101,11 +101,26 @@ const goalPriorities: Record<GoalFocus, string[]> = {
   shedding: [],
 };
 
+// CurlCode_Recommendation_Engine_Updated_Onboarding.xlsx, InputModifiers.
+const patternModifiers: Record<string, { FR09?: number; FR10?: number; FR11?: number }> = {
+  '1C': { FR09: 1 },
+  '2A': { FR11: 1 },
+  '2B': { FR09: 1, FR11: 2 },
+  '2C': { FR09: 1, FR10: 1, FR11: 2 },
+  '3A': { FR09: 1, FR10: 1, FR11: 2 },
+  '3B': { FR09: 2, FR10: 1, FR11: 3 },
+  '3C': { FR09: 2, FR10: 2, FR11: 3 },
+  '4A': { FR09: 3, FR10: 2, FR11: 3 },
+  '4B': { FR09: 4, FR10: 3, FR11: 3 },
+  '4C': { FR09: 4, FR10: 3, FR11: 3 },
+};
+
 interface Candidate {
   product: CatalogProduct;
   reasons: string[];
   rank?: number;
   relevantCount?: number;
+  textureSupport?: number;
   audience?: number;
 }
 
@@ -313,6 +328,20 @@ export function buildStageGroup(
       ...defaultPriorities[stage],
     ]),
   ];
+  const textureFrs =
+    stage === 'define'
+      ? (['FR11'] as const)
+      : ['detangle', 'condition', 'deep_condition', 'leave_in', 'moisturize'].includes(stage)
+        ? (['FR09', 'FR10'] as const)
+        : [];
+  const textureWeights = textureFrs.map((fr) => ({
+    fr,
+    // Use the strongest modifier needed by any selected area rather than counting a trait twice.
+    weight: Math.max(
+      0,
+      ...patterns.map((pattern) => patternModifiers[pattern.toUpperCase()]?.[fr] ?? 0),
+    ),
+  }));
   const candidates = products
     .filter((product) => isEligible(profile, product, stage))
     .map((product) => {
@@ -325,6 +354,10 @@ export function buildStageGroup(
         reasons: [...(specific ? ['profile'] : []), ...matched, 'role'],
         rank: specific ? -2 : matched.length ? priority.indexOf(matched[0]) : priority.length,
         relevantCount,
+        textureSupport: textureWeights.reduce(
+          (score, { fr, weight }) => score + (supported.has(fr) ? weight : 0),
+          0,
+        ),
         audience: isCurlSpecific(product)
           ? patterns.some((pattern) => /^[34]/.test(pattern)) &&
             !hasStraightOrUnknownPattern(profile)
@@ -337,6 +370,7 @@ export function buildStageGroup(
       (a, b) =>
         a.rank - b.rank ||
         a.audience - b.audience ||
+        b.textureSupport - a.textureSupport ||
         b.relevantCount - a.relevantCount ||
         a.product.id.localeCompare(b.product.id),
     );
@@ -363,6 +397,7 @@ export function selectByCatalog(groups: CandidateGroup[]): Selection[] {
       if (
         candidate.rank !== top?.rank ||
         candidate.audience !== top?.audience ||
+        candidate.textureSupport !== top?.textureSupport ||
         candidate.relevantCount !== top?.relevantCount
       )
         return best;
