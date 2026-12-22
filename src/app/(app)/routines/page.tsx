@@ -1,4 +1,5 @@
 import { getHairProfile } from '@/features/assessment/data';
+import { needsRoutineReview } from '@/features/routines/review';
 import {
   isEligible,
   washStages,
@@ -119,6 +120,11 @@ export default async function RoutinesPage({
                   : 'Saved routine'}
             </p>
             <h2 className="mt-2 text-xl font-semibold">{routine.name}</h2>
+            {needsRoutineReview(routine, profile) && (
+              <p className="text-[var(--butter)] text-sm" role="status">
+                Your hair profile changed. Take another look at this routine.
+              </p>
+            )}
             <p className="alerith-muted mt-2 text-sm">
               Wash cycle: every {routine.washCycleDays} days
             </p>

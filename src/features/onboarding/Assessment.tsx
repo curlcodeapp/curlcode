@@ -14,6 +14,8 @@ import {
   textureGroups,
   type Answers,
 } from './questions';
+import { cityContext } from './city-context';
+import { suggestedStyles } from './context';
 import { editAssessmentAnswer, saveAssessment } from './actions';
 
 type Family = keyof typeof textureGroups;
@@ -28,7 +30,7 @@ const phases: Record<string, string> = {
   'Your world': 'Your environment and habits',
   'Your nature': 'Your hair and texture',
   'Your growth': 'Your scalp and goals',
-  'Your rhythm': 'Your styles and wash days',
+  'Your flow': 'Your styles and wash days',
 };
 
 function selectedFamily(answer: string | string[]) {
@@ -92,8 +94,9 @@ export function Assessment({
     }
     if (
       editing &&
+      ['patterns', 'thickness', 'density', 'porosity', 'allergies'].includes(question.key) &&
       !window.confirm(
-        'Update your hair profile? This may change product recommendation scores. Your saved routines stay as they are.',
+        'Update your hair profile? Your saved routines will be ready for you to review.',
       )
     )
       return;
@@ -112,7 +115,7 @@ export function Assessment({
       setAnswers(outcome.answers);
       setProfileId(outcome.profileId);
       if (editing) {
-        router.push('/profile#hair-answers');
+        router.push('/profile?saved=answer#hair-answers');
         return;
       }
       const next = questions[step + 1];
@@ -226,6 +229,19 @@ export function Assessment({
   }
 
   const multi = Array.isArray(value) ? value : [];
+  const startingPatterns = answers.patterns ?? initial?.curlPattern;
+  const recommendedStyles = suggestedStyles(
+    Array.isArray(startingPatterns) ? startingPatterns : [startingPatterns ?? 'unknown'],
+  );
+  const orderedStyles = [
+    { label: 'Some places to start', ids: recommendedStyles },
+    {
+      label: 'More ways to wear it',
+      ids: (Object.keys(styles) as Array<keyof typeof styles>).filter(
+        (id) => !recommendedStyles.includes(id),
+      ),
+    },
+  ];
   const showGuide = help && (question.help || question.guide);
   return (
     <form
@@ -349,31 +365,36 @@ export function Assessment({
       )}
       {question.type === 'styles' && (
         <>
-          <div className="alerith-options" aria-label="Hairstyles">
-            {Object.entries(styles).map(([id, style]) => (
-              <button
-                key={id}
-                type="button"
-                className="alerith-chip"
-                aria-pressed={multi.includes(id)}
-                onPointerDown={(event) => startPress(event, id as keyof typeof styles)}
-                onPointerUp={clearPress}
-                onPointerMove={movePress}
-                onPointerCancel={clearPress}
-                onPointerLeave={clearPress}
-                onContextMenu={(event) => event.preventDefault()}
-                onClick={() => {
-                  if (longPressed.current) {
-                    longPressed.current = false;
-                    return;
-                  }
-                  setValue(toggle(multi, id));
-                }}
-              >
-                {style.label}
-              </button>
-            ))}
-          </div>
+          {orderedStyles.map(({ label, ids }) => (
+            <section key={label} className="grid gap-2">
+              <h2 className="alerith-muted text-sm">{label}</h2>
+              <div className="alerith-options" aria-label={label}>
+                {ids.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="alerith-chip"
+                    aria-pressed={multi.includes(id)}
+                    onPointerDown={(event) => startPress(event, id as keyof typeof styles)}
+                    onPointerUp={clearPress}
+                    onPointerMove={movePress}
+                    onPointerCancel={clearPress}
+                    onPointerLeave={clearPress}
+                    onContextMenu={(event) => event.preventDefault()}
+                    onClick={() => {
+                      if (longPressed.current) {
+                        longPressed.current = false;
+                        return;
+                      }
+                      setValue(toggle(multi, id));
+                    }}
+                  >
+                    {styles[id].label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
           <details className="alerith-muted text-sm">
             <summary className="cursor-pointer">Explore hairstyle descriptions</summary>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -429,6 +450,43 @@ export function Assessment({
             setError('');
           }}
         />
+      )}
+      {question.key === 'city' &&
+        typeof value === 'string' &&
+        value.trim().toLowerCase() === 'barcelona' && (
+          <button
+            type="button"
+            className="alerith-secondary self-start"
+            onClick={() => setValue('Barcelona, Spain')}
+          >
+            Use Barcelona, Spain
+          </button>
+        )}
+      {question.key === 'climate' && cityContext(answers.city) && (
+        <p className="alerith-muted text-sm">
+          {cityContext(answers.city)?.climate}{' '}
+          <a
+            className="alerith-inline"
+            href={cityContext(answers.city)?.climateSource}
+            target="_blank"
+            rel="noreferrer"
+          >
+            AEMET climate normals
+          </a>
+        </p>
+      )}
+      {question.key === 'water' && cityContext(answers.city) && (
+        <p className="alerith-muted text-sm">
+          {cityContext(answers.city)?.water}{' '}
+          <a
+            className="alerith-inline"
+            href={cityContext(answers.city)?.waterSource}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Look up water hardness
+          </a>
+        </p>
       )}
       {(question.type === 'single' || question.type === 'multi') && (
         <div className="alerith-options">

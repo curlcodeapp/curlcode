@@ -36,7 +36,7 @@ export interface HairProfile {
   avoidAddedFragrance: boolean;
   updatedAt?: string;
   avatarPath?: string | null;
-  assessment?: { answers: Answers; complete: boolean };
+  assessment?: { answers: Answers; complete: boolean; fitChangedAt?: string };
 }
 
 export interface Hairstyle {
@@ -80,6 +80,8 @@ export interface Routine {
   targetStyleId: string;
   status: RoutineStatus;
   washCycleDays: number;
+  createdAt?: string;
+  profileReviewedAt?: string | null;
   coverPath?: string | null;
   rating?: number | null;
   steps: RoutineStep[];

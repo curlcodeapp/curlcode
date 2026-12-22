@@ -9,6 +9,7 @@ interface RoutineRow {
   wash_cycle_days: number;
   cover_path?: string | null;
   rating?: number | null;
+  created_at?: string;
 }
 
 interface RoutineStepRow {
@@ -32,7 +33,7 @@ export async function listSavedRoutines(): Promise<RoutineRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('routines')
-    .select('id,name,target_style_id,status,wash_cycle_days,cover_path,rating')
+    .select('id,name,target_style_id,status,wash_cycle_days,cover_path,rating,created_at')
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as RoutineRow[];
@@ -56,7 +57,7 @@ export async function readRoutine(routineId?: string): Promise<Routine | null> {
 
   const query = supabase
     .from('routines')
-    .select('id,name,target_style_id,status,wash_cycle_days,cover_path,rating');
+    .select('id,name,target_style_id,status,wash_cycle_days,cover_path,rating,created_at');
   const { data: routineRow, error: routineError } = await (
     routineId ? query.eq('id', routineId) : query.eq('status', 'active')
   ).maybeSingle();
@@ -98,6 +99,7 @@ export async function readRoutine(routineId?: string): Promise<Routine | null> {
     status: routine.status,
     washCycleDays: routine.wash_cycle_days,
     coverPath: routine.cover_path,
+    createdAt: routine.created_at,
     rating: routine.rating,
     steps: steps.map((step) => {
       const assignments = productsByStepId.get(step.id) ?? [];

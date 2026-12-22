@@ -40,17 +40,14 @@ export async function editAssessmentAnswer(
 
 async function persistAssessment(answers: Answers, complete: boolean, expectedVersion?: string) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { error: 'Sign in again to save your profile.' };
-
   const preserve = await supabase
     .from('hair_profiles')
-    .select('goal,assessment,updated_at')
-    .eq('user_id', user.id)
+    .select('user_id,goal,assessment,updated_at')
     .maybeSingle();
   if (preserve.error) return { error: 'Your profile could not be loaded. Try again.' };
+  const userId = preserve.data?.user_id ?? (await supabase.auth.getClaims()).data?.claims.sub;
+  if (!userId) return { error: 'Sign in again to save your profile.' };
+  const oldAnswers = preserve.data?.assessment?.answers ?? {};
   if (expectedVersion) {
     if (!preserve.data?.assessment || preserve.data.updated_at !== expectedVersion)
       return { error: 'Your profile changed. Reopen this answer and try again.' };
@@ -70,8 +67,29 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
   const fallback = (answer: string | string[] | undefined, defaultValue: string) =>
     typeof answer === 'string' && answer !== 'unknown' ? answer : defaultValue;
   const goal = goals.find((item) => activeGoal.has(item));
+  const time = new Date().toISOString();
+  const fitKeys = [
+    'patterns',
+    'density',
+    'thickness',
+    'porosity',
+    'scalp',
+    'oiliness',
+    'scalpBuildup',
+    'allergies',
+    'concerns',
+    'goals',
+    'treatments',
+    'climate',
+    'water',
+    'styles',
+    'wash',
+  ];
+  const fitChanged = fitKeys.some(
+    (key) => JSON.stringify(oldAnswers[key]) !== JSON.stringify(answers[key]),
+  );
   const row = {
-    user_id: user.id,
+    user_id: userId,
     curl_pattern: pattern ?? 'unknown',
     density: fallback(answers.density, 'medium'),
     thickness: fallback(answers.thickness, 'medium'),
@@ -88,14 +106,17 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
         ? { color: preserve.data?.assessment?.answers?.color, ...answers }
         : answers,
       complete: complete || preserve.data?.assessment?.complete === true,
+      fitChangedAt: fitChanged
+        ? time
+        : (preserve.data?.assessment?.fitChangedAt ?? preserve.data?.updated_at),
     },
-    updated_at: new Date().toISOString(),
+    updated_at: time,
   };
   const write = expectedVersion
     ? supabase
         .from('hair_profiles')
         .update(row)
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .eq('updated_at', expectedVersion)
     : supabase.from('hair_profiles').upsert(row, { onConflict: 'user_id' });
   const { error, data: saved } = await write.select('id').maybeSingle();

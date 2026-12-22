@@ -4,6 +4,48 @@ export const styles = {
     description: 'Wear your natural texture with minimal styling.',
     finish: 'natural',
   },
+  straight_down: {
+    label: 'Straight and worn down',
+    description: 'Wear your hair down without reshaping it with heat.',
+    finish: 'natural',
+  },
+  ponytail: { label: 'Ponytail', description: 'Wear your hair gathered back.', finish: 'prep' },
+  half_up: {
+    label: 'Half-up, half-down',
+    description: 'Pull back the top section and leave the rest down.',
+    finish: 'prep',
+  },
+  claw_clip: { label: 'Claw clip', description: 'Sweep your hair up into a clip.', finish: 'prep' },
+  heatless_waves: {
+    label: 'Heatless waves',
+    description: 'Set waves overnight or with a heatless wrap.',
+    finish: 'natural',
+  },
+  flat_iron: {
+    label: 'Flat-iron straight',
+    description: 'Smooth your hair with a flat iron.',
+    finish: 'heat',
+  },
+  curling_iron: {
+    label: 'Curling-iron waves or curls',
+    description: 'Use a curling iron or wand to shape your hair.',
+    finish: 'heat',
+  },
+  defined_curls: {
+    label: 'Defined curls',
+    description: 'Bring out your natural curl shape.',
+    finish: 'define',
+  },
+  maximum_volume: {
+    label: 'Big, airy volume',
+    description: 'Lift the roots and build volume without weighing hair down.',
+    finish: 'natural',
+  },
+  healthy_recovery: {
+    label: 'Low-styling recovery days',
+    description: 'Keep styling simple while caring for your hair.',
+    finish: 'natural',
+  },
   wash_and_go: {
     label: 'Wash & go',
     description: 'Style your natural waves, curls or coils on wash day.',
@@ -426,16 +468,16 @@ export const questions: Question[] = [
   },
   {
     key: 'styles',
-    section: 'Your rhythm',
+    section: 'Your flow',
     title: 'How do you',
     accent: 'wear your hair?',
     prompt: 'Every style tells a story. Pick yours.',
     type: 'styles',
-    help: 'Choose every style you wear. You’ll build one routine for the style you want to focus on.',
+    help: 'Pick every style you actually wear. A wash-day routine can change depending on the look you’re going for.',
   },
   {
     key: 'wash',
-    section: 'Your rhythm',
+    section: 'Your flow',
     title: 'How often do you',
     accent: 'wash your hair?',
     type: 'single',

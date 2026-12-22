@@ -6,6 +6,22 @@ export function answerList(profile: HairProfile, key: string): string[] {
   return Array.isArray(value) ? value : [];
 }
 
+export function suggestedStyles(patterns: string[]): StyleId[] {
+  return patterns.some((item) => item.startsWith('1'))
+    ? ['straight_down', 'air_dry', 'ponytail', 'half_up', 'claw_clip', 'blow_dry', 'heatless_waves']
+    : patterns.some((item) => /^[34]/.test(item))
+      ? [
+          'wash_and_go',
+          'air_dry',
+          'twist_out',
+          'braid_out',
+          'natural_braids_twists',
+          'afro',
+          'updo',
+        ]
+      : ['air_dry', 'wash_and_go', 'heatless_waves', 'blow_dry', 'ponytail'];
+}
+
 export function stylesForProfile(profile: HairProfile): StyleId[] {
   const selected = answerList(profile, 'styles').filter(isStyleId);
   return selected.length

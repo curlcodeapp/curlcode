@@ -354,3 +354,14 @@ select:not(:disabled) {
     }
   }
 }
+
+.alerith-photo-dialog {
+  color: inherit;
+  width: min(94vw, 430px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  margin: auto;
+}
+.alerith-photo-dialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+}

@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { ProfilePhoto } from '@/components/ProfilePhoto';
-import { saveAvatar } from '@/features/assessment/avatar';
+import { GrowthRings } from '@/components/BrandArt';
+import { AvatarEditor } from '@/features/assessment/AvatarEditor';
 import { signedPhoto } from '@/lib/supabase/media';
 import { Card } from '@/components/Card';
 import { signOut } from '@/features/auth/actions';
@@ -18,7 +18,7 @@ const groups = [...new Set(questions.map((question) => question.section))];
 
 export default async function ProfilePage({
   searchParams,
-}: { searchParams?: Promise<{ photo?: string }> } = {}) {
+}: { searchParams?: Promise<{ saved?: string }> } = {}) {
   const [profile, result] = await Promise.all([getHairProfile(), searchParams]);
   const photo = await signedPhoto(profile?.avatarPath);
   const answers = editableAnswers(profile?.assessment?.answers ?? {});
@@ -29,29 +29,7 @@ export default async function ProfilePage({
         ← You
       </Link>
       <h1 className="alerith-title">Profile</h1>
-      {profile && (
-        <form action={saveAvatar} className="alerith-panel grid gap-3">
-          {photo && <ProfilePhoto src={photo} alt="Your profile photo" />}
-          <label>
-            Profile picture
-            <input
-              className="alerith-input"
-              type="file"
-              name="avatar"
-              accept="image/jpeg,image/png,image/webp"
-              required
-            />
-          </label>
-          <button type="submit" className="alerith-secondary">
-            Save profile picture
-          </button>
-          {result?.photo === 'error' && (
-            <p role="alert" className="alerith-error">
-              Choose a JPG, PNG or WebP under 3 MB.
-            </p>
-          )}
-        </form>
-      )}
+      {profile && <AvatarEditor photo={photo} />}
       {!profile?.assessment?.complete && (
         <Link href="/onboarding?from=profile" className="alerith-primary">
           {profile?.assessment ? 'Complete your hair profile' : 'Start your hair profile'}
@@ -59,32 +37,42 @@ export default async function ProfilePage({
       )}
       {profile?.assessment ? (
         <div id="hair-answers" className="grid gap-4">
+          {result?.saved === 'answer' && (
+            <p role="status" className="alerith-muted text-sm">
+              Answer saved.
+            </p>
+          )}
           <section id="signature" className="alerith-panel alerith-water grid gap-3">
             <h2 className="text-xl font-semibold">Growth signature</h2>
             <p className="alerith-muted text-sm">
               Texture, density and strand thickness shape your rings.
             </p>
-            <dl className="grid gap-3">
-              {questions
-                .filter(({ key }) => ringKeys.has(key))
-                .map((question) => (
-                  <div key={question.key} className="flex items-center justify-between gap-3">
-                    <div>
-                      <dt className="font-medium">{questionTopic(question)}</dt>
-                      <dd className="alerith-muted text-sm">
-                        {answerLabel(question, answers[question.key])}
-                      </dd>
+            <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div role="img" aria-label="Your growth signature">
+                <GrowthRings profile={profile} />
+              </div>
+              <dl className="grid gap-3">
+                {questions
+                  .filter(({ key }) => ringKeys.has(key))
+                  .map((question) => (
+                    <div key={question.key} className="flex items-center justify-between gap-3">
+                      <div>
+                        <dt className="font-medium">{questionTopic(question)}</dt>
+                        <dd className="alerith-muted text-sm">
+                          {answerLabel(question, answers[question.key])}
+                        </dd>
+                      </div>
+                      <Link
+                        className="alerith-secondary"
+                        href={`/onboarding?edit=${question.key}`}
+                        aria-label={`Edit ${questionTopic(question)}`}
+                      >
+                        Edit
+                      </Link>
                     </div>
-                    <Link
-                      className="alerith-secondary"
-                      href={`/onboarding?edit=${question.key}`}
-                      aria-label={`Edit ${questionTopic(question)}`}
-                    >
-                      Edit
-                    </Link>
-                  </div>
-                ))}
-            </dl>
+                  ))}
+              </dl>
+            </div>
           </section>
           {groups.map((group) => (
             <section key={group} className="alerith-panel grid gap-3">

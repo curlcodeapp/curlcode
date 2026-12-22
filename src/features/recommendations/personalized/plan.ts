@@ -9,32 +9,54 @@ import { styles, type StyleId } from '@/features/onboarding/questions';
 import type { HairProfile } from '@/types/domain';
 
 export const washStages = [
+  'pre_poo',
+  'detangle',
   'cleanse',
+  'clarify',
   'condition',
   'deep_condition',
+  'protein_treatment',
   'leave_in',
+  'moisturize',
   'heat_protect',
   'define',
+  'seal',
+  'refresh',
 ] as const;
 export type WashStage = (typeof washStages)[number];
 
 export const stageLabels: Record<WashStage, string> = {
+  pre_poo: 'Before shampoo',
+  detangle: 'Detangle',
   cleanse: 'Cleanse',
+  clarify: 'Clarify',
   condition: 'Condition',
   deep_condition: 'Deep condition',
+  protein_treatment: 'Strengthen',
   leave_in: 'Leave-in',
-  define: 'Define',
+  moisturize: 'Moisturize',
   heat_protect: 'Heat protection',
+  define: 'Define',
+  seal: 'Finish',
+  refresh: 'Refresh',
 };
 
 const stageReasons: Record<WashStage, string> = {
-  cleanse: 'This shampoo fits the cleansing step in your wash routine.',
-  condition: 'This rinse-out conditioner fits the step after shampooing.',
-  deep_condition: 'This mask fits a deep-conditioning step after shampooing.',
-  leave_in: 'This conditioner can be left in before styling.',
-  define: 'This styler fits the curl-definition step.',
+  pre_poo: 'Start here before shampooing.',
+  detangle: 'Work it through before detangling. Follow the label for when to rinse.',
+  cleanse: 'Start wash day by working this through your scalp and rinsing it out.',
+  clarify:
+    'Reach for this when your regular wash leaves buildup behind. Follow the label for how often to use it.',
+  condition: 'Use after shampoo and rinse it out.',
+  deep_condition: 'Reach for this on the washes when your hair needs a little extra conditioning.',
+  protein_treatment: 'Use this treatment as directed on the label.',
+  leave_in: 'Put this on after rinsing out your conditioner, before you style.',
+  moisturize: 'Run this through the sections that feel dry.',
   heat_protect:
-    'The label identifies this product as a heat protectant. Follow its application and temperature instructions.',
+    'Put this on before you pick up your hot tools. Follow the label for how much to use.',
+  define: 'Work this through as you style to bring out your natural shape.',
+  seal: 'Use a little to finish where your hair needs it.',
+  refresh: 'Try this between washes when your style needs a touch-up.',
 };
 
 export const careBenefits: Record<string, string> = {
@@ -55,12 +77,19 @@ export const careBenefits: Record<string, string> = {
 };
 
 const defaultPriorities: Record<WashStage, string[]> = {
+  pre_poo: [],
+  detangle: ['FR09'],
   cleanse: [],
+  clarify: ['FR25'],
   condition: ['FR09', 'FR10', 'FR02'],
   deep_condition: ['FR02', 'FR01'],
+  protein_treatment: ['FR06'],
   leave_in: ['FR01', 'FR02', 'FR09'],
+  moisturize: ['FR01', 'FR02'],
   define: ['FR11', 'FR12'],
   heat_protect: ['FR15'],
+  seal: ['FR02', 'FR24'],
+  refresh: ['FR29'],
 };
 
 const goalPriorities: Record<GoalFocus, string[]> = {
@@ -76,6 +105,7 @@ interface Candidate {
   product: CatalogProduct;
   reasons: string[];
   rank?: number;
+  relevantCount?: number;
   audience?: number;
 }
 
@@ -256,46 +286,70 @@ export function buildCandidateGroups(
   if (finish === 'heat') stages.push('heat_protect');
   if (finish === 'define' && !hasStraightOrUnknownPattern(profile)) stages.push('define');
 
+  return stages.map((stage) => buildStageGroup(profile, products, style, stage));
+}
+
+export function buildStageGroup(
+  profile: HairProfile,
+  products: CatalogProduct[],
+  style: StyleId,
+  stage: WashStage,
+): CandidateGroup {
+  if (
+    planningWarnings(profile, style).length ||
+    (stage === 'heat_protect' && styles[style].finish !== 'heat') ||
+    (stage === 'leave_in' && styles[style].finish === 'locs')
+  )
+    return { stage, candidates: [] };
   const textures = answerList(profile, 'patterns');
   const patterns = textures.length ? textures : [profile.curlPattern];
-  return stages.map((stage) => {
-    const priority = [
-      ...new Set([
-        ...(stage === 'heat_protect' ? defaultPriorities[stage] : []),
-        ...priorGoals(profile).filter(
-          (fr) => stage === 'cleanse' || !['FR17', 'FR25'].includes(fr),
-        ),
-        ...(stage === 'condition' && patterns.some((pattern) => /^4/.test(pattern))
-          ? ['FR09', 'FR10']
-          : []),
-        ...defaultPriorities[stage],
-      ]),
-    ];
-    const candidates = products
-      .filter((product) => isEligible(profile, product, stage))
-      .map((product) => {
-        const supported = new Set(product.frCoverage.map(({ frId }) => frId));
-        const matched = priority.filter((fr) => supported.has(fr));
-        const specific = stage === 'condition' && fit(profile, product) === 'specific';
-        return {
-          product,
-          reasons: [...(specific ? ['profile'] : []), ...matched, 'role'],
-          rank: specific ? -2 : matched.length ? priority.indexOf(matched[0]) : priority.length,
-          audience: isCurlSpecific(product)
-            ? patterns.some((pattern) => /^[34]/.test(pattern)) &&
-              !hasStraightOrUnknownPattern(profile)
-              ? -1
-              : 1
-            : 0,
-        };
-      })
-      .sort(
-        (a, b) =>
-          a.rank - b.rank || a.audience - b.audience || a.product.id.localeCompare(b.product.id),
-      )
-      .slice(0, 5);
-    return { stage, candidates };
-  });
+  const priority = [
+    ...new Set([
+      ...(stage === 'heat_protect' ? defaultPriorities[stage] : []),
+      ...priorGoals(profile).filter((fr) => stage === 'cleanse' || !['FR17', 'FR25'].includes(fr)),
+      ...(stage === 'condition' && patterns.some((pattern) => /^4/.test(pattern))
+        ? ['FR09', 'FR10']
+        : []),
+      ...defaultPriorities[stage],
+    ]),
+  ];
+  const candidates = products
+    .filter((product) => isEligible(profile, product, stage))
+    .map((product) => {
+      const supported = new Set(product.frCoverage.map(({ frId }) => frId));
+      const matched = priority.filter((fr) => supported.has(fr));
+      const specific = stage === 'condition' && fit(profile, product) === 'specific';
+      const relevantCount = matched.length;
+      return {
+        product,
+        reasons: [...(specific ? ['profile'] : []), ...matched, 'role'],
+        rank: specific ? -2 : matched.length ? priority.indexOf(matched[0]) : priority.length,
+        relevantCount,
+        audience: isCurlSpecific(product)
+          ? patterns.some((pattern) => /^[34]/.test(pattern)) &&
+            !hasStraightOrUnknownPattern(profile)
+            ? -1
+            : 1
+          : 0,
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.rank - b.rank ||
+        a.audience - b.audience ||
+        b.relevantCount - a.relevantCount ||
+        a.product.id.localeCompare(b.product.id),
+    );
+  const top = candidates.slice(0, 5);
+  const seenBrands = new Set(top.map(({ product }) => product.brand));
+  for (const candidate of candidates.slice(5)) {
+    if (top.length >= 12) break;
+    if (!seenBrands.has(candidate.product.brand)) {
+      seenBrands.add(candidate.product.brand);
+      top.push(candidate);
+    }
+  }
+  return { stage, candidates: top };
 }
 
 export function selectByCatalog(groups: CandidateGroup[]): Selection[] {
@@ -306,7 +360,12 @@ export function selectByCatalog(groups: CandidateGroup[]): Selection[] {
     const top = available[0];
     const first = available.reduce<typeof top | undefined>((best, candidate) => {
       if (!best) return candidate;
-      if (candidate.rank !== top?.rank || candidate.audience !== top?.audience) return best;
+      if (
+        candidate.rank !== top?.rank ||
+        candidate.audience !== top?.audience ||
+        candidate.relevantCount !== top?.relevantCount
+      )
+        return best;
       return (brandUse.get(candidate.product.brand) ?? 0) < (brandUse.get(best.product.brand) ?? 0)
         ? candidate
         : best;
@@ -354,7 +413,7 @@ export function describeSelections(
       .candidates.find(({ product }) => product.id === selection.productId)!.product;
     const evidence =
       selection.reason === 'profile'
-        ? 'The manufacturer’s label matches the strand thickness in your profile.'
+        ? 'It’s labeled for hair with your strand thickness.'
         : careBenefits[selection.reason];
     return {
       ...selection,
@@ -365,7 +424,7 @@ export function describeSelections(
         stageReasons[selection.stage],
         evidence,
         selection.stage === 'cleanse' && isCurlSpecific(product) && rinseOffShampooFits(product)
-          ? 'The label targets curls. The reviewed ingredient list identifies a rinse-off cleansing base.'
+          ? 'It’s marketed for curls and rinses out. Its reviewed cleansing base also fits your wash step.'
           : undefined,
       ]
         .filter(Boolean)

@@ -52,7 +52,7 @@ describe('reviewed catalog routine', () => {
     ]);
     const results = describeSelections(picks, groups);
     expect(results[0].explanation).toBe(
-      'This shampoo fits the cleansing step in your wash routine.',
+      'Start wash day by working this through your scalp and rinsing it out.',
     );
     expect(results[1].explanation).toContain('slip for easier detangling');
   });

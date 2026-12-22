@@ -64,8 +64,21 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await page.getByRole('link', { name: 'Edit Name', exact: true }).click();
   await expect(page).toHaveURL(/\/onboarding\?edit=name$/);
   await page.getByRole('textbox', { name: 'What’s your name?' }).fill('Renée');
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Save answer' }).click();
-  await expect(page).toHaveURL(/\/profile#hair-answers$/);
+  await expect(page).toHaveURL(/\/profile\?saved=answer#hair-answers$/);
   await expect(page.getByText('Renée', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Your growth signature' })).toBeVisible();
+  await page.getByLabel('Choose profile photo').setInputFiles({
+    name: 'avatar.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRysAAAAASUVORK5CYII=',
+      'base64',
+    ),
+  });
+  const crop = page.getByRole('dialog', { name: 'Crop your photo' });
+  await expect(crop).toBeVisible();
+  await crop.getByRole('slider', { name: 'Zoom' }).fill('2');
+  await crop.getByRole('button', { name: 'Save photo' }).click();
+  await expect(page.getByText('Profile photo saved.', { exact: true })).toBeVisible();
 });

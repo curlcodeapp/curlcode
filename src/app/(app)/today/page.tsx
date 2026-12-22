@@ -5,6 +5,7 @@ import { getHairProfile } from '@/features/assessment/data';
 import { getRoutineRecommendations } from '@/features/recommendations/data';
 import { Currents, GrowthRings } from '@/components/BrandArt';
 import { completion } from '@/features/onboarding/questions';
+import { needsRoutineReview } from '@/features/routines/review';
 import { signatureStory } from '@/features/onboarding/signature';
 
 export default async function TodayPage() {
@@ -80,6 +81,11 @@ export default async function TodayPage() {
             {complete
               ? 'Turn your hair profile into a wash-day routine for a style you wear.'
               : 'A hair profile helps connect your texture and goals to a routine.'}
+          </p>
+        )}
+        {routine && needsRoutineReview(routine, profile) && (
+          <p className="text-[var(--butter)] text-sm">
+            Your hair profile changed. Take another look at this routine.
           </p>
         )}
         {(routine || complete) && (

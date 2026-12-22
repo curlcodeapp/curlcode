@@ -1,33 +1,36 @@
 'use server';
 
-import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { uploadPrivateImage, removePrivateImage } from '@/lib/supabase/media';
 
 export async function saveAvatar(form: FormData) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return;
-  const { data: previous } = await supabase
+  const { data: previous, error: readError } = await supabase
     .from('hair_profiles')
-    .select('avatar_path')
-    .eq('user_id', user.id)
+    .select('id,user_id,avatar_path')
     .maybeSingle();
-  if (!previous) redirect('/onboarding');
-  const image = await uploadPrivateImage(user.id, form.get('avatar'));
-  if (!image.path) redirect('/profile?photo=error');
-  const { error } = await supabase
+  if (readError || !previous) return { error: 'Start your hair profile before adding a photo.' };
+  const image = await uploadPrivateImage(previous.user_id, form.get('avatar'), supabase);
+  if (!image.path) return { error: image.error };
+  const update = supabase
     .from('hair_profiles')
     .update({ avatar_path: image.path })
-    .eq('user_id', user.id);
-  if (error) {
-    await removePrivateImage(image.path);
-    redirect('/profile?photo=error');
+    .eq('id', previous.id);
+  const { data, error } = await (
+    previous.avatar_path
+      ? update.eq('avatar_path', previous.avatar_path)
+      : update.is('avatar_path', null)
+  )
+    .select('id')
+    .maybeSingle();
+  if (error || !data) {
+    after(() => removePrivateImage(image.path, supabase));
+    return { error: 'The photo couldn’t be saved. Try again.' };
   }
-  await removePrivateImage(previous.avatar_path);
+  after(() => removePrivateImage(previous.avatar_path, supabase));
   revalidatePath('/today');
-  redirect('/profile');
+  revalidatePath('/profile');
+  return { error: null };
 }

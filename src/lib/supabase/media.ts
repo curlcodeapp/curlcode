@@ -3,7 +3,11 @@ import { createClient } from './server';
 const bucket = 'alerith-private';
 const mediaTypes = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-export async function uploadPrivateImage(owner: string, payload: FormDataEntryValue | null) {
+export async function uploadPrivateImage(
+  owner: string,
+  payload: FormDataEntryValue | null,
+  client?: Awaited<ReturnType<typeof createClient>>,
+) {
   if (!(payload instanceof File) || !payload.size) return { error: 'Choose a photo.' };
   const extension = mediaTypes[payload.type as keyof typeof mediaTypes];
   if (!extension || payload.size > 3 * 1024 * 1024)
@@ -19,7 +23,7 @@ export async function uploadPrivateImage(owner: string, payload: FormDataEntryVa
   ) {
     return { error: 'That photo type could not be verified.' };
   }
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   const path = `${owner}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
     .from(bucket)
@@ -27,15 +31,18 @@ export async function uploadPrivateImage(owner: string, payload: FormDataEntryVa
   return error ? { error: 'The photo could not be uploaded.' } : { path };
 }
 
-export async function signedPhoto(path?: string | null) {
+export async function signedPhoto(path?: string | null, seconds = 3600) {
   if (!path) return null;
   const supabase = await createClient();
-  const { data } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);
+  const { data } = await supabase.storage.from(bucket).createSignedUrl(path, seconds);
   return data?.signedUrl ?? null;
 }
 
-export async function removePrivateImage(path?: string | null) {
+export async function removePrivateImage(
+  path?: string | null,
+  client?: Awaited<ReturnType<typeof createClient>>,
+) {
   if (!path) return;
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   await supabase.storage.from(bucket).remove([path]);
 }
