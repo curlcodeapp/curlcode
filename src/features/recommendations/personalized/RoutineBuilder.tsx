@@ -209,8 +209,8 @@ function Draft({
                       <div className="flex items-start gap-3">
                         <CatalogPhoto src={pick.imageUrl} alt={pick.name} />
                         <div className="min-w-0 flex-1">
-                          <h3 className="my-2 font-semibold">{pick.brand} {pick.name}</h3>
                           <p className="alerith-label mt-2">Why this fits</p>
+                          <h3 className="my-2 font-semibold">{pick.brand} {pick.name}</h3>
                           <p className="alerith-muted text-sm">{pick.explanation}</p>
                         </div>
                       </div>

@@ -183,3 +183,28 @@ describe('style and label compatibility', () => {
     ).toEqual([]);
   });
 });
+
+
+describe('preview audience and personal explanations', () => {
+  it('does not recommend a coily-targeted leave-in to straight or curly users', () => {
+    const coily: CatalogProduct = {
+      ...conditioner,
+      id: 'CC-1234567890abcdef',
+      type: 'leave_in',
+      subtype: 'leave_in_conditioner',
+      stages: ['leave_in'],
+      textureAudience: 'coily',
+    };
+    for (const curlPattern of ['1A', '3A'] as const) {
+      expect(buildStageGroup({ ...mockHairProfile, curlPattern }, [coily], 'air_dry', 'leave_in').candidates).toHaveLength(0);
+    }
+    expect(buildStageGroup({ ...mockHairProfile, curlPattern: '4C' }, [coily], 'air_dry', 'leave_in').candidates).toHaveLength(1);
+  });
+
+  it('connects supported slip evidence to length retention without inventing efficacy', () => {
+    const profile = { ...mockHairProfile, goalFocus: 'length_retention' as const };
+    const groups = buildCandidateGroups(profile, [shampoo, slip]);
+    const picks = describeSelections(selectByCatalog(groups), groups, profile);
+    expect(picks.find(({ stage }) => stage === 'condition')?.explanation).toContain('keeping your length');
+  });
+});

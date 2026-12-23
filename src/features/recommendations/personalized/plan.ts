@@ -452,15 +452,20 @@ export function validateSelections(raw: unknown, groups: CandidateGroup[]): Sele
 export function describeSelections(
   selections: Selection[],
   groups: CandidateGroup[],
+  profile?: HairProfile,
 ): PreviewPick[] {
   return selections.map((selection) => {
-    const product = groups
+    const candidate = groups
       .find(({ stage }) => stage === selection.stage)!
-      .candidates.find(({ product }) => product.id === selection.productId)!.product;
+      .candidates.find(({ product }) => product.id === selection.productId)!;
+    const product = candidate.product;
+    // Use the same evidence ordering in the reveal and saved routine, regardless of AI tie breaks.
+    const reason = candidate.reasons[0];
     const evidence =
-      selection.reason === 'profile'
+      reason === 'profile'
         ? 'It’s labeled for hair with your strand thickness.'
-        : careBenefits[selection.reason];
+        : careBenefits[reason];
+    const context = profile ? personalReason(profile, selection.stage, reason) : undefined;
     return {
       ...selection,
       name: product.name,
@@ -470,6 +475,7 @@ export function describeSelections(
       explanation: [
         stageReasons[selection.stage],
         evidence,
+        context,
         selection.stage === 'cleanse' && isCurlSpecific(product) && rinseOffShampooFits(product)
           ? 'It’s marketed for curls and rinses out. Its reviewed cleansing base also fits your wash step.'
           : undefined,
@@ -478,6 +484,26 @@ export function describeSelections(
         .join(' '),
     };
   });
+}
+
+function personalReason(profile: HairProfile, stage: WashStage, reason: string): string | undefined {
+  const concerns = answerList(profile, 'concerns');
+  const goals = answerList(profile, 'goals');
+  if (stage === 'heat_protect') return 'Your chosen look involves heat, so this is an essential part of preparing your hair.';
+  if (reason === 'FR09' && (concerns.some((item) => ['breakage', 'split_ends'].includes(item)) || profile.goalFocus === 'length_retention' || goals.includes('length_retention')))
+    return 'Because keeping your length matters to you, the aim here is to make detangling gentler and reduce unnecessary pulling.';
+  if (reason === 'FR14' && (concerns.includes('frizz') || goals.includes('frizz') || profile.goalFocus === 'frizz'))
+    return 'You mentioned frizz, so this step focuses on a more manageable finish rather than just adding another product.';
+  if (reason === 'FR02' || reason === 'FR01') {
+    if (concerns.includes('dryness') || profile.goalFocus === 'moisture' || goals.includes('moisture'))
+      return 'You want more moisture; this is one way to support that between washes.';
+  }
+  if (reason === 'FR11' || reason === 'FR12') return 'Your chosen textured style needs shape and hold, not just conditioning.';
+  if (reason === 'FR06' || reason === 'FR07') return 'You selected chemical damage; this is support for the feel of treated hair, not a promise to reverse damage.';
+  if (stage === 'cleanse' && profile.scalpType === 'oily') return 'Since your scalp tends to feel oily, focus cleansing at the roots and let the rinse carry the lather through the lengths.';
+  if (stage === 'cleanse' && profile.scalpType === 'dry') return 'Since your scalp tends to feel dry, pay attention to comfort and avoid washing more aggressively than you need.';
+  if (reason === 'profile') return `Your strands are ${profile.thickness}, so the labeled thickness range is relevant to your routine.`;
+  return undefined;
 }
 
 export function describeRoutine(profile: HairProfile, style: StyleId): string {
@@ -499,5 +525,5 @@ export function describeRoutine(profile: HairProfile, style: StyleId): string {
     : finish === 'locs' ? ' With locs, keeping residue in mind matters; follow your loctician’s care advice.'
     : finish === 'prep' ? ' Start with the hair underneath; this plan is wash-day preparation, not installation or extension maintenance.'
     : ' Keep the finish flexible so your hair can move naturally.';
-  return `Your ${knownTexture} has a rhythm of its own. For ${styles[style].label.toLowerCase()}, the focus is ${priority}.${styleNote}`;
+  return `Your ${knownTexture} has a flow of its own. For ${styles[style].label.toLowerCase()}, the focus is ${priority}.${styleNote}`;
 }

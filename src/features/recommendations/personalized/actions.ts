@@ -58,6 +58,7 @@ export async function buildCatalogRoutine(
           reason: reasons[0],
         })),
         groups,
+        profile,
       ),
     ]),
   );
@@ -71,7 +72,7 @@ export async function buildCatalogRoutine(
   return {
     style,
     summary: describeRoutine(profile, style),
-    picks: describeSelections(selections, groups),
+    picks: describeSelections(selections, groups, profile),
     alternatives,
     plannedStages: groups.map(({ stage }) => stage),
     unavailableStages,

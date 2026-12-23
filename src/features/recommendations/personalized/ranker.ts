@@ -1,6 +1,7 @@
 import { profileConditions, validateSelections } from './plan';
 import type { CandidateGroup, Selection } from './plan';
 import type { HairProfile } from '@/types/domain';
+import { answerList } from '@/features/onboarding/context';
 
 export async function rankWithOpenAI(
   profile: HairProfile,
@@ -44,7 +45,18 @@ export async function rankWithOpenAI(
           '"profile" means its label matches the profile strand thickness. ' +
           'FR01 is hydration, FR02 is moisture retention, FR04 is smoothing, FR08 is conditioning for breakage, ' +
           'FR09 is detangling slip, FR10 is softness, FR11 is definition, FR12 is hold, FR14 is frizz reduction.',
-        input: JSON.stringify({ profile: profileConditions(profile), candidates }),
+        input: JSON.stringify({
+          profile: {
+            ...profileConditions(profile),
+            density: profile.density,
+            scalpType: profile.scalpType,
+            patterns: answerList(profile, 'patterns'),
+            concerns: answerList(profile, 'concerns'),
+            goals: answerList(profile, 'goals'),
+            treatments: answerList(profile, 'treatments'),
+          },
+          candidates,
+        }),
         max_output_tokens: 300,
         text: {
           format: {

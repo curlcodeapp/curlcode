@@ -66,7 +66,7 @@ export async function saveCatalogRoutine(
     const note = productId.startsWith('owned:')
       ? 'You added this step from your own collection.'
       : candidate
-        ? describeSelections([{ stage, productId, reason: candidate.reasons[0] }], [group])[0]
+        ? describeSelections([{ stage, productId, reason: candidate.reasons[0] }], [group], profile)[0]
             ?.explanation
         : null;
     return { stage, product_id: productId, note };
@@ -109,6 +109,7 @@ export async function loadRoutinePicks(style: string, stage: WashStage) {
       reason: reasons[0],
     })),
     [group],
+    profile,
   );
 }
 
@@ -132,7 +133,7 @@ export async function editRoutineAssignment(
     const group = buildStageGroup(profile, product ? [product] : [], style, stage);
     const candidate = group.candidates[0];
     if (!candidate) return { error: 'That pick doesn’t fit this step anymore. Try another.' };
-    note = describeSelections([{ stage, productId, reason: candidate.reasons[0] }], [group])[0]
+    note = describeSelections([{ stage, productId, reason: candidate.reasons[0] }], [group], profile)[0]
       .explanation;
   }
   const supabase = await createClient();
