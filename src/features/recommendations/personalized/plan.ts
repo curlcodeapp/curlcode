@@ -63,6 +63,10 @@ export const careBenefits: Record<string, string> = {
   FR01: 'Adds moisture when strands feel dry.',
   FR02: 'Helps strands hold on to moisture between washes.',
   FR04: 'Helps smooth the surface of the hair for a sleeker feel.',
+  FR06: 'Offers temporary strengthening support for chemically treated or weakened strands.',
+  FR07: 'Helps improve the feel of damaged areas of the hair surface.',
+  FR13: 'Helps resist humidity that can disturb a finished style.',
+  FR22: 'Helps limit moisture-related swelling of the hair fiber.',
   FR08: 'Supports fragile strands that are prone to breakage.',
   FR09: 'Adds slip for easier detangling.',
   FR10: 'Helps soften strands that feel rough or stiff.',
@@ -140,6 +144,7 @@ export interface PreviewPick extends Selection {
   brand: string;
   sourceUrl: string;
   explanation: string;
+  imageUrl?: string;
 }
 
 export function profileConditions(profile: HairProfile) {
@@ -151,8 +156,9 @@ export function profileConditions(profile: HairProfile) {
   };
 }
 
-export function isCurlSpecific(product: Pick<CatalogProduct, 'name' | 'subtype'>) {
+export function isCurlSpecific(product: Pick<CatalogProduct, 'name' | 'subtype' | 'textureAudience'>) {
   return (
+    Boolean(product.textureAudience) ||
     /\b(curls?|curly|coil(?:s|y)?|ringlets?)\b/i.test(product.name) ||
     /(?:^|_)curl(?:_|$)/.test(product.subtype)
   );
@@ -190,8 +196,10 @@ export function priorGoals(profile: HairProfile) {
     ...(concerns.includes('breakage') || concerns.includes('split_ends')
       ? ['FR08', 'FR09', 'FR10']
       : []),
+    ...(concerns.includes('chemical_damage') ? ['FR07', 'FR06'] : []),
     ...(concerns.includes('dryness') ? ['FR02', 'FR01'] : []),
     ...(concerns.includes('frizz') ? ['FR14', 'FR04'] : []),
+    ...(profile.assessment?.answers.climate === 'humid' ? ['FR13', 'FR22'] : []),
     ...growth.flatMap(
       (goal) =>
         ({
@@ -226,7 +234,7 @@ export function planningWarnings(profile: HairProfile, style: StyleId): string[]
   }
   if (
     concerns.includes('traction_alopecia') &&
-    ['braid_extensions', 'wig', 'sew_in'].includes(style)
+    ['braid_extensions', 'wig', 'sew_in', 'knotless_braids', 'crochet', 'clip_ins', 'bonded_extensions'].includes(style)
   ) {
     warnings.push(
       'Routine paused for this style because you selected traction alopecia. Choose another style to review wash-day care.',
@@ -248,6 +256,9 @@ export function isEligible(profile: HairProfile, product: CatalogProduct, stage:
   const excludes = answerList(profile, 'allergies');
   return (
     stageMatch &&
+    (product.textureAudience !== 'coily' ||
+      (!hasStraightOrUnknownPattern(profile) &&
+        (/^4/.test(profile.curlPattern) || answerList(profile, 'patterns').some((pattern) => /^4/.test(pattern))))) &&
     fit(profile, product) !== 'mismatch' &&
     (!hasStraightOrUnknownPattern(profile) ||
       (stage !== 'define' &&
@@ -455,6 +466,7 @@ export function describeSelections(
       name: product.name,
       brand: product.brand,
       sourceUrl: product.sourceUrl,
+      ...(product.imageUrl ? { imageUrl: product.imageUrl } : {}),
       explanation: [
         stageReasons[selection.stage],
         evidence,
@@ -466,4 +478,26 @@ export function describeSelections(
         .join(' '),
     };
   });
+}
+
+export function describeRoutine(profile: HairProfile, style: StyleId): string {
+  const patterns = answerList(profile, 'patterns').filter((pattern) => pattern !== 'unknown');
+  const texture = patterns.length ? patterns.join(' / ') : profile.curlPattern;
+  const knownTexture = texture !== 'unknown' ? `${texture} texture` : 'natural texture';
+  const concerns = answerList(profile, 'concerns');
+  const goal = answerList(profile, 'goals');
+  const priority = concerns.includes('breakage') || concerns.includes('split_ends') || profile.goalFocus === 'length_retention'
+    ? 'gentler detangling and less friction as you work toward keeping your length'
+    : concerns.includes('chemical_damage') ? 'gentle handling and conditioning for treated strands'
+    : concerns.includes('dryness') || profile.goalFocus === 'moisture' ? 'conditioning that supports softness and moisture'
+    : concerns.includes('frizz') || profile.goalFocus === 'frizz' ? 'a smoother, more manageable finish'
+    : goal.includes('volume') ? 'care that leaves room for movement and volume'
+    : 'a manageable wash-day foundation';
+  const finish = styles[style].finish;
+  const styleNote = finish === 'heat' ? ' Your look calls for heat protection before hot tools.'
+    : finish === 'define' ? ' The styling steps are shaped around the definition and hold your look calls for.'
+    : finish === 'locs' ? ' With locs, keeping residue in mind matters; follow your loctician’s care advice.'
+    : finish === 'prep' ? ' Start with the hair underneath; this plan is wash-day preparation, not installation or extension maintenance.'
+    : ' Keep the finish flexible so your hair can move naturally.';
+  return `Your ${knownTexture} has a rhythm of its own. For ${styles[style].label.toLowerCase()}, the focus is ${priority}.${styleNote}`;
 }

@@ -365,3 +365,38 @@ select:not(:disabled) {
 .alerith-photo-dialog::backdrop {
   background: rgb(0 0 0 / 70%);
 }
+
+/* Motion is part of the reveal, never an artificial delay or a background gradient. */
+.alerith-routine-story {
+  color: var(--oat);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+.catalog-photo {
+  width: 76px;
+  height: 94px;
+  flex: 0 0 76px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #e8dfd3;
+}
+.catalog-photo-fallback {
+  width: 64px;
+  flex: 0 0 64px;
+  color: var(--butter);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .alerith-routine-reveal, .alerith-routine-step {
+    animation: alerith-step-in 500ms ease-out both;
+  }
+  .alerith-routine-story {
+    animation: alerith-fade 800ms 160ms both;
+  }
+  .alerith-routine-reveal .current-art {
+    animation: alerith-flow 7s ease-in-out infinite alternate;
+  }
+  @keyframes alerith-flow {
+    from { transform: translateY(0); opacity: .78; }
+    to { transform: translateY(3px); opacity: 1; }
+  }
+}

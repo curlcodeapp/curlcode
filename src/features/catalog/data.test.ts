@@ -44,7 +44,7 @@ beforeEach(() => {
 describe('catalog database reads', () => {
   it('finds an ordinary shampoo by stage with no FR25 assumption', async () => {
     const [product] = await listCatalogProducts('cleanse');
-    expect(query.from).toHaveBeenCalledWith('catalog_products');
+    expect(query.from).toHaveBeenCalledWith('preview_catalog_products');
     expect(query.contains).toHaveBeenCalledWith('stages', ['cleanse']);
     expect(product).toMatchObject({
       id: 'CW-028',

@@ -14,6 +14,8 @@ interface CatalogRow {
   stages: StepType[];
   fr_ids: string[];
   formula_fingerprint?: string;
+  preview_image_url?: string | null;
+  preview_texture?: 'textured' | 'coily' | null;
 }
 
 export interface CatalogProduct extends Product {
@@ -21,17 +23,19 @@ export interface CatalogProduct extends Product {
   sourceUrl: string;
   stages: StepType[];
   formulaVersion?: string;
+  imageUrl?: string;
+  textureAudience?: 'textured' | 'coily';
 }
 
 const PROJECTION =
-  'id, brand, name, product_type, subtype, source_url, ingredients, stages, fr_ids, formula_fingerprint';
+  'id, brand, name, product_type, subtype, source_url, ingredients, stages, fr_ids, formula_fingerprint, preview_image_url, preview_texture';
 const knownFrIds = new Set(frDefinitions.map(({ frId }) => frId));
 
 async function queryCatalog(filters: { stage?: StepType; ids?: string[] } = {}) {
   if (filters.ids?.length === 0) return [];
 
   const supabase = await createClient();
-  let query = supabase.from('catalog_products').select(PROJECTION);
+  let query = supabase.from('preview_catalog_products').select(PROJECTION);
   if (filters.stage) query = query.contains('stages', [filters.stage]);
   if (filters.ids) query = query.in('id', filters.ids);
 
@@ -46,6 +50,8 @@ async function queryCatalog(filters: { stage?: StepType; ids?: string[] } = {}) 
     subtype: row.subtype,
     sourceUrl: row.source_url,
     ...(row.formula_fingerprint ? { formulaVersion: row.formula_fingerprint } : {}),
+    ...(row.preview_image_url ? { imageUrl: row.preview_image_url } : {}),
+    ...(row.preview_texture ? { textureAudience: row.preview_texture } : {}),
     ingredients: row.ingredients,
     stages: row.stages,
     // The existing engine uses 100 for full requirement coverage. This is coverage, not efficacy.

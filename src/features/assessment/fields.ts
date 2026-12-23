@@ -1,4 +1,4 @@
-export const curlPatterns = ['1', '2A', '2B', '2C', '3A', '3B', '3C', '4A', '4B', '4C'] as const;
+export const curlPatterns = ['1', '1A', '1B', '1C', '2A', '2B', '2C', '3A', '3B', '3C', '4A', '4B', '4C'] as const;
 export const hairLevels = ['low', 'medium', 'high'] as const;
 export const thicknesses = ['fine', 'medium', 'coarse'] as const;
 export const scalpTypes = ['dry', 'balanced', 'oily'] as const;

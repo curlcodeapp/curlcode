@@ -7,6 +7,7 @@ import { isStyleId, styles, type StyleId } from '@/features/onboarding/questions
 import {
   buildCandidateGroups,
   describeSelections,
+  describeRoutine,
   planningWarnings,
   selectByCatalog,
   stageLabels,
@@ -16,6 +17,7 @@ import { rankWithOpenAI } from './ranker';
 
 export interface RoutinePreview {
   picks?: PreviewPick[];
+  summary?: string;
   alternatives?: Partial<Record<WashStage, PreviewPick[]>>;
   unavailableStages?: WashStage[];
   plannedStages?: WashStage[];
@@ -68,6 +70,7 @@ export async function buildCatalogRoutine(
   );
   return {
     style,
+    summary: describeRoutine(profile, style),
     picks: describeSelections(selections, groups),
     alternatives,
     plannedStages: groups.map(({ stage }) => stage),

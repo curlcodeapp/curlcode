@@ -103,6 +103,14 @@ export const styles = {
     description: 'Set your hair with rollers or rods, then wear it down.',
     finish: 'natural',
   },
+  cornrows: { label: 'Cornrows', description: 'Prep your own hair for close-to-scalp braids.', finish: 'prep' },
+  two_strand_twists: { label: 'Two-strand twists', description: 'Wear the twists without unraveling them.', finish: 'prep' },
+  knotless_braids: { label: 'Knotless braids', description: 'Wash-day preparation before braid extensions.', finish: 'prep' },
+  crochet: { label: 'Crochet braids', description: 'Prep your natural hair before a crochet installation.', finish: 'prep' },
+  clip_ins: { label: 'Clip-in extensions', description: 'Care for your own hair before adding removable extensions.', finish: 'prep' },
+  bonded_extensions: { label: 'Tape-ins or bonded extensions', description: 'Care for your own hair before installation; follow your extension specialist’s instructions for attachment care.', finish: 'prep' },
+  loose_bun: { label: 'Loose bun', description: 'Gather hair with minimal tension.', finish: 'prep' },
+  slick_back: { label: 'Slick-back', description: 'Prepare for a smooth swept-back look.', finish: 'prep' },
 } as const;
 
 export type StyleId = keyof typeof styles;
@@ -402,6 +410,7 @@ export const questions: Question[] = [
     accent: 'catch the light?',
     type: 'single',
     options: { shiny: 'Shiny', matte: 'Matte', ...unsure },
+    guide: ['Look at your dry hair in indirect daylight before adding shine products.', 'Does it reflect light in distinct highlights or have a more diffuse, soft finish? Neither is better. Texture affects how light reflects.'],
   },
   {
     key: 'scalp',
@@ -410,6 +419,7 @@ export const questions: Question[] = [
     accent: 'scalp feel?',
     type: 'single',
     options: { dry: 'Usually dry', balanced: 'Usually balanced', oily: 'Usually oily', ...unsure },
+    guide: ['Think about the skin at your roots, not how dry or oily the ends of your hair feel.', 'Check how your scalp feels between washes, before adding oils or styling products. If it varies, choose Not sure.'],
   },
   {
     key: 'oiliness',
@@ -419,6 +429,7 @@ export const questions: Question[] = [
     accent: 'soon after washing?',
     type: 'single',
     options: { yes: 'Often', no: 'Not really', ...unsure },
+    guide: ['Think about how soon your roots feel greasy after your usual wash.', 'A waxy residue that you notice when touching your scalp is a separate question, even when your roots do not look oily.'],
   },
   {
     key: 'scalpBuildup',
@@ -429,6 +440,7 @@ export const questions: Question[] = [
     prompt: 'Think of a waxy or filmy layer, including residue that’s easier to feel than to see.',
     type: 'single',
     options: { yes: 'Often', sometimes: 'Sometimes', no: 'Not really', ...unsure },
+    guide: ['Part your hair and look at the scalp in good light. Think of a film or residue you notice by touch, rather than only visible oil.', 'Residue may come from sebum, styling products or other causes. This answer is not a diagnosis. Persistent irritation or flaking deserves professional advice.'],
     optional: true,
   },
   {
@@ -481,6 +493,8 @@ export const questions: Question[] = [
     title: 'How often do you',
     accent: 'wash your hair?',
     type: 'single',
+    prompt: 'Think of your usual schedule, not the one you wish you followed.',
+    guide: ['Count a full scalp-and-hair wash, not a quick refresh or wetting the ends.', 'Choose the closest option for your usual style. Your routine can have its own wash schedule.'],
     options: {
       '1': 'Daily',
       '3': 'Every 2–3 days',

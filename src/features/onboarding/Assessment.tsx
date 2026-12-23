@@ -296,6 +296,7 @@ export function Assessment({
       </div>
       {showGuide && (
         <aside className="alerith-panel alerith-water text-sm" aria-label="How to check">
+          <p className="alerith-label mb-2">A little guidance</p>
           {question.help && <p>{question.help}</p>}
           {question.guide && (
             <ol className="mt-2 list-decimal space-y-2 pl-4">
@@ -305,6 +306,11 @@ export function Assessment({
             </ol>
           )}
         </aside>
+      )}
+      {!showGuide && question.guide && (
+        <button type="button" className="alerith-muted self-start text-sm" onClick={() => setHelp(true)}>
+          Not sure how to tell? Here’s a tip.
+        </button>
       )}
       {['multi', 'styles', 'texture'].includes(question.type) && (
         <p className="alerith-muted text-sm">Choose all that apply.</p>

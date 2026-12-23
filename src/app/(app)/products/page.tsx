@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { RemoveFromRoutines } from '@/features/inventory/RemoveFromRoutines';
 import { ProductRoleFields } from '@/features/inventory/ProductRoleFields';
 import { CatalogLookup } from '@/features/inventory/CatalogLookup';
-import { BrandIcon } from '@/components/BrandArt';
+import { CatalogPhoto } from '@/components/CatalogPhoto';
 import { ProfilePhoto } from '@/components/ProfilePhoto';
 import { listCatalogProducts } from '@/features/catalog/data';
 import { listOwnedProducts, routineProductSources } from '@/features/inventory/data';
@@ -127,9 +127,7 @@ export default async function ProductsPage({
               {photo ? (
                 <ProfilePhoto src={photo} alt={product.name} />
               ) : (
-                <div className="w-12 shrink-0 text-[var(--butter)]">
-                  <BrandIcon type="product" />
-                </div>
+                <CatalogPhoto src={match?.imageUrl} alt={product.name} />
               )}
               <div className="min-w-0">
                 <p className="alerith-label">Added by you</p>
@@ -253,6 +251,7 @@ export default async function ProductsPage({
       })}
       {recommended.map((product) => (
         <article key={product.id} className="alerith-panel">
+          <CatalogPhoto src={product.imageUrl} alt={product.name} />
           <p className="alerith-label !text-[var(--citron)]">Alerith pick</p>
           <h2 className="mt-2 font-semibold">{product.name}</h2>
           <p className="alerith-muted text-sm">

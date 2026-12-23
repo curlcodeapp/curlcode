@@ -2,6 +2,7 @@
 
 import { useActionState, useState, type FormEvent } from 'react';
 import { Currents, GrowthRings, RoutineSprout } from '@/components/BrandArt';
+import { CatalogPhoto } from '@/components/CatalogPhoto';
 import { styles, type StyleId } from '@/features/onboarding/questions';
 import { loadRoutinePicks, saveCatalogRoutine } from '@/features/routines/actions';
 import { CatalogLookup } from '@/features/inventory/CatalogLookup';
@@ -139,12 +140,16 @@ function Draft({
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite" data-ranking={preview.rankedBy}>
-      <h2 className="text-xl font-semibold">Your {styles[style].label.toLowerCase()} routine</h2>
+      <div className="alerith-routine-reveal grid gap-3">
+        <p className="alerith-label">Rooted in you</p>
+        <h2 className="alerith-title">Your {styles[style].label.toLowerCase()} <em>routine.</em></h2>
+        <Currents kind="roots" />
+        {preview.summary && <p className="alerith-routine-story">{preview.summary}</p>}
+      </div>
       {view === 'intro' ? (
         <section className="alerith-panel alerith-water grid gap-3">
           <p>
-            These are the wash-day steps for this look. Want to bring along products you already
-            use?
+            Your wash day, shaped around your hair. Want to bring along products you already use?
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="alerith-primary" onClick={() => setView('own')}>
@@ -187,7 +192,7 @@ function Draft({
                   ),
               );
               return (
-                <li key={stage} className="alerith-panel">
+                <li key={stage} className="alerith-panel alerith-routine-step" style={{ animationDelay: `${Math.min(index, 6) * 100}ms` }}>
                   <RoutineSprout step={index} />
                   <p className="alerith-label">
                     {index + 1} · {stageLabels[stage]}
@@ -201,10 +206,14 @@ function Draft({
                     </>
                   ) : pick ? (
                     <>
-                      <h3 className="my-2 font-semibold">
-                        {pick.brand} {pick.name}
-                      </h3>
-                      <p className="alerith-muted text-sm">{pick.explanation}</p>
+                      <div className="flex items-start gap-3">
+                        <CatalogPhoto src={pick.imageUrl} alt={pick.name} />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="my-2 font-semibold">{pick.brand} {pick.name}</h3>
+                          <p className="alerith-label mt-2">Why this fits</p>
+                          <p className="alerith-muted text-sm">{pick.explanation}</p>
+                        </div>
+                      </div>
                     </>
                   ) : (
                     <p className="alerith-muted my-2 text-sm">
@@ -445,8 +454,8 @@ export function RoutineBuilder({
       </form>
       {pending && (
         <div className="alerith-panel alerith-water alerith-loading" role="status">
-          <GrowthRings />
-          <span>Building your routine</span>
+          <GrowthRings animate />
+          <span>Finding your flow…</span>
           <span className="alerith-loading-line" />
         </div>
       )}

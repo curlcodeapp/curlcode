@@ -156,7 +156,7 @@ export async function searchCatalog(input: string) {
   if (query.length < 2) return [];
   const supabase = await createClient();
   const tokens = query.split(/ +/).filter(Boolean).slice(0, 5);
-  let request = supabase.from('catalog_products').select('id,brand,name');
+  let request = supabase.from('preview_catalog_products').select('id,brand,name');
   for (const token of tokens) request = request.or(`name.ilike.*${token}*,brand.ilike.*${token}*`);
   const { data, error } = await request.order('brand').order('name').limit(12);
   if (error) throw new Error('Catalog search is unavailable.');

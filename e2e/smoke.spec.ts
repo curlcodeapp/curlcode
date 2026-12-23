@@ -106,7 +106,10 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
 
   await page.goto('/profile');
   await page.getByLabel('Curl pattern').selectOption('1A');
-  await page.getByRole('button', { name: 'Save profile' }).click();
+  await Promise.all([
+    page.waitForResponse((res) => res.url().includes('/profile') && res.request().method() === 'POST'),
+    page.getByRole('button', { name: /Save (profile|changes)/ }).click(),
+  ]);
   await page.getByRole('link', { name: 'Routines', exact: true }).click();
   await expect(
     page.getByText('Your hair profile changed. Give this routine another look.'),
