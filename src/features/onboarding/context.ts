@@ -8,7 +8,7 @@ export function answerList(profile: HairProfile, key: string): string[] {
 
 export function suggestedStyles(patterns: string[]): StyleId[] {
   return patterns.some((item) => item.startsWith('1'))
-    ? ['straight_down', 'air_dry', 'ponytail', 'half_up', 'claw_clip', 'blow_dry', 'heatless_waves']
+    ? ['straight_down', 'air_dry', 'ponytail', 'half_up', 'claw_clip', 'blow_dry', 'heatless_waves', 'low_bun', 'high_bun']
     : patterns.some((item) => /^[34]/.test(item))
       ? [
           'wash_and_go',
@@ -18,6 +18,8 @@ export function suggestedStyles(patterns: string[]): StyleId[] {
           'natural_braids_twists',
           'afro',
           'updo',
+          'low_bun',
+          'high_bun',
         ]
       : ['air_dry', 'wash_and_go', 'heatless_waves', 'blow_dry', 'ponytail'];
 }

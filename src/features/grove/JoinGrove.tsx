@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { useFormStatus } from 'react-dom';
+import { GrowthRings } from '@/components/BrandArt';
 import { setGroveVisibility } from './actions';
+
+function JoinButton({ rejoining }: { rejoining: boolean }) {
+  const { pending } = useFormStatus();
+  return <><button type="submit" disabled={pending} className="alerith-primary">{pending ? 'Finding kindred strands…' : rejoining ? 'Rejoin The Grove' : 'Join The Grove'}</button>{pending && <div className="alerith-final-loading" role="status"><GrowthRings animate /><h2 className="alerith-title">Finding kindred strands.</h2><p className="alerith-muted">Comparing the details that make your hair yours.</p><span className="alerith-loading-line" /></div>}</>;
+}
 
 export function JoinGrove({
   username,
@@ -39,9 +46,7 @@ export function JoinGrove({
           </button>
         )}
       </div>
-      <button type="submit" className="alerith-primary">
-        {username ? 'Rejoin The Grove' : 'Join The Grove'}
-      </button>
+      <JoinButton rejoining={Boolean(username)} />
     </form>
   );
 }

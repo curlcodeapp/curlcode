@@ -126,6 +126,7 @@ interface Candidate {
   relevantCount?: number;
   textureSupport?: number;
   audience?: number;
+  formulationFit?: number;
 }
 
 export interface CandidateGroup {
@@ -311,6 +312,22 @@ function fit(profile: HairProfile, product: CatalogProduct): 'specific' | 'gener
   return 'general';
 }
 
+function formulationFit(profile: HairProfile, product: CatalogProduct, stage: WashStage) {
+  const flags = product.ingredientFlags;
+  if (!flags) return 0;
+  const top = new Set(product.ingredients.slice(0, 7));
+  const strong = flags.strong_surfactants?.some((i) => top.has(i));
+  const heavy = flags.occlusive?.some((i) => top.has(i));
+  const concerns = answerList(profile, 'concerns');
+  const goals = answerList(profile, 'goals');
+  if (stage === 'cleanse') {
+    const needsExtraCleansing = profile.scalpType === 'oily' || concerns.includes('scalp_buildup');
+    return strong && !needsExtraCleansing && (profile.scalpType === 'dry' || concerns.includes('dryness')) ? 1 : 0;
+  }
+  const lightPriority = (profile.thickness === 'fine' && profile.assessment?.answers.thickness !== 'unknown') || goals.includes('volume');
+  return heavy && lightPriority ? (stage === 'leave_in' || stage === 'define' ? 2 : 1) : 0;
+}
+
 export function buildCandidateGroups(
   profile: HairProfile,
   products: CatalogProduct[],
@@ -366,12 +383,17 @@ export function buildStageGroup(
       : ['detangle', 'condition', 'deep_condition', 'leave_in', 'moisturize'].includes(stage)
         ? (['FR09', 'FR10'] as const)
         : [];
+  const modifier = (pattern: string, fr: string) => {
+    if (patternModifiers[pattern]?.[fr] !== undefined) return patternModifiers[pattern][fr] ?? 0;
+    if (/^[1-4]$/.test(pattern)) return ['A', 'B', 'C'].reduce((sum, sub) => sum + (patternModifiers[pattern + sub]?.[fr] ?? 0), 0) / 3;
+    return 0;
+  };
   const textureWeights = textureFrs.map((fr) => ({
     fr,
     // Use the strongest modifier needed by any selected area rather than counting a trait twice.
     weight: Math.max(
       0,
-      ...patterns.map((pattern) => patternModifiers[pattern.toUpperCase()]?.[fr] ?? 0),
+      ...patterns.map((pattern) => modifier(pattern.toUpperCase(), fr)),
     ),
   }));
   const candidates = products
@@ -386,6 +408,7 @@ export function buildStageGroup(
         reasons: [...(specific ? ['profile'] : []), ...matched, 'role'],
         rank: specific ? -2 : matched.length ? priority.indexOf(matched[0]) : priority.length,
         relevantCount,
+        formulationFit: formulationFit(profile, product, stage),
         textureSupport: textureWeights.reduce(
           (score, { fr, weight }) => score + (supported.has(fr) ? weight : 0),
           0,
@@ -401,6 +424,7 @@ export function buildStageGroup(
     .sort(
       (a, b) =>
         a.rank - b.rank ||
+        a.formulationFit - b.formulationFit ||
         a.audience - b.audience ||
         b.textureSupport - a.textureSupport ||
         b.relevantCount - a.relevantCount ||
@@ -428,6 +452,7 @@ export function selectByCatalog(groups: CandidateGroup[]): Selection[] {
       if (!best) return candidate;
       if (
         candidate.rank !== top?.rank ||
+        candidate.formulationFit !== top?.formulationFit ||
         candidate.audience !== top?.audience ||
         candidate.textureSupport !== top?.textureSupport ||
         candidate.relevantCount !== top?.relevantCount

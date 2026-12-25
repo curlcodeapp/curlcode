@@ -21,7 +21,7 @@ export function signaturePaths(profile?: HairProfile | null) {
   const pattern = profile?.curlPattern;
   const selected = profile?.assessment?.answers.patterns;
   const patterns = Array.isArray(selected)
-    ? selected.filter((item) => /^[1-4][ABC]$/.test(item)).sort()
+    ? selected.filter((item) => /^[1-4][ABC]?$/.test(item)).sort()
     : [];
   const effectivePatterns = patterns.length ? patterns : [pattern || '3A'];
   const unknownDensity = profile?.assessment?.answers.density === 'unknown';
@@ -48,7 +48,7 @@ export function signaturePaths(profile?: HairProfile | null) {
   return Array.from({ length: count }, (_, ring) => {
     const texture = effectivePatterns[ring % effectivePatterns.length];
     const type = Number(texture[0]) || 3;
-    const subtype = texture[1] === 'A' ? 0 : texture[1] === 'B' ? 1 : 2;
+    const subtype = texture[1] === 'A' ? 0 : texture[1] === 'C' ? 2 : 1;
     const points = Array.from({ length: 121 }, (_, point) => {
       const angle = (point / 120) * Math.PI * 2;
       const radius =

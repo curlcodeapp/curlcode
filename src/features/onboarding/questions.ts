@@ -109,11 +109,25 @@ export const styles = {
   crochet: { label: 'Crochet braids', description: 'Prep your natural hair before a crochet installation.', finish: 'prep' },
   clip_ins: { label: 'Clip-in extensions', description: 'Care for your own hair before adding removable extensions.', finish: 'prep' },
   bonded_extensions: { label: 'Tape-ins or bonded extensions', description: 'Care for your own hair before installation; follow your extension specialist’s instructions for attachment care.', finish: 'prep' },
+  low_bun: { label: 'Low bun', description: 'Gather hair at the nape, with tension and end exposure depending on how loosely you tie it.', finish: 'prep' },
+  high_bun: { label: 'High bun', description: 'Gather hair toward the crown; keep the hairline comfortable and avoid pulling tightly.', finish: 'prep' },
   loose_bun: { label: 'Loose bun', description: 'Gather hair with minimal tension.', finish: 'prep' },
   slick_back: { label: 'Slick-back', description: 'Prepare for a smooth swept-back look.', finish: 'prep' },
 } as const;
 
 export type StyleId = keyof typeof styles;
+
+// Style descriptors are defaults, not observations of the individual wearer.
+export const styleAttributes: Partial<Record<StyleId, { tension: 'low' | 'variable'; endExposure: 'exposed' | 'tucked' | 'variable'; extensions: 'none' | 'possible' | 'required' }>> = {
+  low_bun: { tension: 'variable', endExposure: 'tucked', extensions: 'possible' },
+  high_bun: { tension: 'variable', endExposure: 'tucked', extensions: 'possible' },
+  loose_bun: { tension: 'low', endExposure: 'tucked', extensions: 'possible' },
+  wash_and_go: { tension: 'low', endExposure: 'exposed', extensions: 'none' },
+  straight_down: { tension: 'low', endExposure: 'exposed', extensions: 'possible' },
+  knotless_braids: { tension: 'variable', endExposure: 'variable', extensions: 'required' },
+  sew_in: { tension: 'variable', endExposure: 'variable', extensions: 'required' },
+  bonded_extensions: { tension: 'variable', endExposure: 'exposed', extensions: 'required' },
+};
 
 export function isStyleId(value: unknown): value is StyleId {
   return typeof value === 'string' && Object.hasOwn(styles, value);

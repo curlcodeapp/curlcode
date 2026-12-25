@@ -32,6 +32,11 @@ const phases: Record<string, string> = {
   'Your growth': 'Your concerns and aspirations',
 };
 
+function toggleTexture(answer: string[], pattern: string) {
+  if (answer.includes(pattern)) return answer.filter((item) => item !== pattern);
+  return toggle(answer.filter((item) => pattern.length === 1 ? item[0] !== pattern : item !== pattern[0]), pattern);
+}
+
 function selectedFamily(answer: string | string[]) {
   return (
     (Object.keys(textureGroups) as Family[]).find(
@@ -106,7 +111,9 @@ export function Assessment({
       return;
     }
     const updated = { ...answers, [question.key]: chosen };
-    const finishing = step === questions.length - 1;
+    const skipReason = question.key === 'allergies' && Array.isArray(chosen) && chosen.includes('none') && !editing;
+    if (skipReason) updated.avoidanceMode = '';
+    const finishing = step === questions.length - 1 || skipReason;
     setPending(true);
     setError('');
     try {
@@ -125,7 +132,7 @@ export function Assessment({
       }
       const next = questions[step + 1];
       if (next && next.section !== question.section) setPhase(question.section);
-      move(step + 1, outcome.answers);
+      move(skipReason ? questions.length : step + 1, outcome.answers);
     } catch {
       setError('Your answer couldn’t be saved. Try again.');
     } finally {
@@ -251,7 +258,7 @@ export function Assessment({
   return (
     <form
       onSubmit={submit}
-      className={`alerith-quiz-screen alerith-step flex flex-col gap-5 ${question.section === 'Your nature' ? 'alerith-panel alerith-water' : ''}`}
+      className={`alerith-quiz-screen alerith-step flex flex-col gap-5 ${question.section === 'Your nature' ? 'alerith-panel alerith-water' : question.section === 'Your growth' ? 'alerith-panel alerith-olive' : ''}`}
       aria-busy={pending}
       aria-labelledby="question-title"
       key={question.key}
@@ -352,7 +359,7 @@ export function Assessment({
                   className="alerith-sample"
                   key={pattern}
                   aria-pressed={multi.includes(pattern)}
-                  onClick={() => setValue(toggle(multi, pattern))}
+                  onClick={() => setValue(toggleTexture(multi, pattern))}
                 >
                   {pattern.length > 1 ? <HairSwatch pattern={pattern} /> : <span aria-hidden="true">{pattern}</span>}
                   <span>
@@ -527,10 +534,10 @@ export function Assessment({
           {error}
         </p>
       )}
-      {pending && !editing && step === questions.length - 1 && (
+      {pending && !editing && (step === questions.length - 1 || (question.key === 'allergies' && multi.includes('none'))) && (
         <div className="alerith-final-loading" role="status"><GrowthRings animate /><h2 className="alerith-title">Connecting the little details…</h2><p className="alerith-muted">Understanding your hair and preparing your insights.</p><span className="alerith-loading-line" /></div>
       )}
-      {pending && (editing || step !== questions.length - 1) && (
+      {pending && (editing || (step !== questions.length - 1 && !(question.key === 'allergies' && multi.includes('none')))) && (
         <div
           className="alerith-loading"
           role="status"

@@ -1,8 +1,8 @@
-import { Currents } from '@/components/BrandArt';
+import { Currents, GrowthRings } from '@/components/BrandArt';
 import { createClient } from '@/lib/supabase/server';
 import { getHairProfile } from '@/features/assessment/data';
-import { actOnMember, setGroveVisibility } from '@/features/grove/actions';
-import { ShareSignature } from '@/features/grove/ShareSignature';
+import { GroveMatchReveal } from '@/features/grove/GroveMatchReveal';
+import type { HairProfile } from '@/types/domain';
 import { JoinGrove } from '@/features/grove/JoinGrove';
 import Link from 'next/link';
 
@@ -13,18 +13,12 @@ interface GroveMatch {
   shared: string[];
 }
 const tier = (score: number) =>
-  score >= 90
-    ? 'Hair twins'
-    : score >= 75
-      ? 'Hair kindred'
-      : score >= 55
-        ? 'Shared roots'
-        : 'Different journeys';
+  score >= 95 ? 'Exceptionally close hair twin' : score >= 85 ? 'Hair twin' : 'Kindred strands';
 
 export default async function GrovePage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; reported?: string }>;
+  searchParams: Promise<{ error?: string; reported?: string; joined?: string }>;
 }) {
   const supabase = await createClient();
   const {
@@ -49,6 +43,12 @@ export default async function GrovePage({
   const usernames = (suggestions?.data ?? []) as string[];
   const matches = (directory?.data ?? []) as GroveMatch[];
   const result = await searchParams;
+  const twins = matches.filter((match) => match.score !== null && match.score >= 85);
+  const first = twins[0];
+  const firstProfile = result.joined && first ? await supabase.rpc('read_grove_profile', { p_username: first.display_name }).maybeSingle<{member_id: string; texture: HairProfile['curlPattern']; patterns: string[] | null; density: HairProfile['density']; thickness: HairProfile['thickness']}>() : null;
+  const signature = (p: { id: string; curlPattern: HairProfile['curlPattern']; density: HairProfile['density']; thickness: HairProfile['thickness']; patterns?: string[] }): HairProfile => ({id:p.id,curlPattern:p.curlPattern,density:p.density,thickness:p.thickness,goal:'',goalFocus:'general',porosity:'medium',scalpType:'balanced',avoidAddedFragrance:false,assessment:{complete:true,answers:{patterns:p.patterns ?? [p.curlPattern]}}});
+  const ownSignature = profile ? signature({id:profile.id,curlPattern:profile.curlPattern,density:profile.density,thickness:profile.thickness,patterns:Array.isArray(profile.assessment?.answers.patterns)?profile.assessment.answers.patterns:undefined}) : undefined;
+  const otherSignature = firstProfile?.data ? signature({id:firstProfile.data.member_id,curlPattern:firstProfile.data.texture,density:firstProfile.data.density,thickness:firstProfile.data.thickness,patterns:firstProfile.data.patterns ?? undefined}) : undefined;
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,7 +56,7 @@ export default async function GrovePage({
         <Currents kind="canopy" />
         <p className="alerith-label">The Grove</p>
         <h1 className="alerith-title mt-2">
-          Find your <em>hair twin.</em>
+          {membership?.is_visible ? <>Different roots. <em>Kindred strands.</em></> : <>Find your <em>hair twin.</em></>}
         </h1>
         <p className="alerith-muted mt-3">
           Discover people with similar texture, routines or priorities.
@@ -87,61 +87,39 @@ export default async function GrovePage({
         )
       ) : (
         <>
-          <form action={setGroveVisibility} className="flex justify-between gap-3">
-            <span>
-              Visible as{' '}
-              <Link
-                className="alerith-inline"
-                href={`/grove/${encodeURIComponent(membership.username)}`}
-              >
-                {membership.username}
-              </Link>
-            </span>
-            <button className="alerith-secondary" type="submit">
-              Leave The Grove
-            </button>
-          </form>
+          <div className="flex items-center justify-between gap-3">
+            <Link className="alerith-secondary" href={`/grove/${encodeURIComponent(membership.username)}`}>My Grove profile</Link>
+            <Link className="alerith-secondary" href="/settings#grove">Settings</Link>
+          </div>
+          {result.joined && !directory?.error && <GroveMatchReveal own={ownSignature} other={otherSignature} match={first} />}
           {directory?.error ? (
             <p role="alert">Matches couldn’t load. Try again shortly.</p>
-          ) : !matches.length ? (
-            <p className="alerith-panel">Matches appear as other members join The Grove.</p>
           ) : (
-            matches.map((match) => (
-              <article key={match.member_id} className="alerith-panel alerith-water grid gap-3">
-                <h2 className="text-xl font-semibold">
-                  <Link href={`/grove/${encodeURIComponent(match.display_name)}`}>
-                    {match.display_name}
-                  </Link>
-                </h2>
-                <p>
-                  {match.score === null ? (
-                    'More profile details needed for a score'
-                  ) : (
-                    <>
-                      <strong>{match.score}%</strong> · {tier(match.score)}
-                    </>
-                  )}
-                </p>
-                {!!match.shared.length && (
-                  <p className="alerith-muted text-sm">In common · {match.shared.join(', ')}</p>
-                )}
-                {match.score !== null && profile && (
-                  <ShareSignature score={match.score} profile={profile} />
-                )}
-                <div className="flex gap-2">
-                  <form action={actOnMember.bind(null, 'report', match.member_id)}>
-                    <button type="submit" className="alerith-secondary">
-                      Report profile
-                    </button>
-                  </form>
-                  <form action={actOnMember.bind(null, 'block', match.member_id)}>
-                    <button type="submit" className="alerith-secondary">
-                      Block
-                    </button>
-                  </form>
-                </div>
-              </article>
-            ))
+            <>
+              <section className="alerith-panel alerith-water grid gap-3">
+                <h2 className="text-xl font-semibold">Your hair twins</h2>
+                {!twins.length && <><GrowthRings /><p>Your kindred strands are still out there.</p><p className="alerith-muted text-sm">No matches above 85% just yet. Check back as The Grove grows.</p></>}
+                {twins.map((match) => (
+                  <article key={match.member_id} className="border-t border-[#476571] pt-3 grid gap-2">
+                    <p className="alerith-label">{match.score}% · {tier(match.score!)}</p>
+                    <h3 className="font-semibold">{match.display_name}</h3>
+                    {!!match.shared.length && <p className="alerith-muted text-sm">In common · {match.shared.join(', ')}</p>}
+                    <Link className="alerith-primary justify-self-start" href={`/grove/${encodeURIComponent(match.display_name)}`}>Meet your hair twin</Link>
+                  </article>
+                ))}
+              </section>
+              <section className="alerith-panel grid gap-3">
+                <h2 className="text-xl font-semibold">Explore The Grove</h2>
+                {!matches.filter((m) => !twins.includes(m)).length && <p className="alerith-muted">More connections will appear as members join.</p>}
+                {matches.filter((m) => !twins.includes(m)).map((match) => (
+                  <article key={match.member_id} className="border-t border-[#594036] pt-3 grid gap-2">
+                    <Link className="font-semibold" href={`/grove/${encodeURIComponent(match.display_name)}`}>@{match.display_name}</Link>
+                    <Link className="alerith-secondary justify-self-start" href={`/grove/${encodeURIComponent(match.display_name)}`}>View profile</Link>
+                  </article>
+                ))}
+              </section>
+              <Link className="alerith-secondary" href="/routines">Share a routine progress photo</Link>
+            </>
           )}
         </>
       )}

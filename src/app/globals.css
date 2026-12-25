@@ -411,3 +411,8 @@ select:not(:disabled) {
 .alerith-final-loading { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 24px; padding: 30px; background: var(--cacao); }
 .alerith-final-loading .alerith-loading-line { flex: 0 0 3px; width: 65%; }
 @media (min-width: 700px) { .alerith-quiz-screen { border-radius: 22px; min-height: 92dvh; } }
+
+.alerith-match-rings { display:flex; align-items:center; justify-content:center; gap:0; }
+.alerith-match-rings .rings { width:48%; margin-inline:0; }
+.alerith-match-rings .rings + .rings { margin-left:-13%; }
+@media (prefers-reduced-motion:no-preference) { .alerith-match-rings .rings { animation: alerith-step-in 800ms ease-out both; } .alerith-match-rings .rings + .rings { animation-delay: 160ms; } }

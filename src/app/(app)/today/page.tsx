@@ -2,6 +2,7 @@ import { ProfilePhoto } from '@/components/ProfilePhoto';
 import { signedPhoto } from '@/lib/supabase/media';
 import Link from 'next/link';
 import { getHairProfile } from '@/features/assessment/data';
+import { createClient } from '@/lib/supabase/server';
 import { getRoutineRecommendations } from '@/features/recommendations/data';
 import { Currents, GrowthRings } from '@/components/BrandArt';
 import { completion } from '@/features/onboarding/questions';
@@ -9,6 +10,10 @@ import { needsRoutineReview } from '@/features/routines/review';
 import { signatureStory } from '@/features/onboarding/signature';
 
 export default async function TodayPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const membership = user ? await supabase.from('grove_members').select('is_visible').eq('user_id',user.id).maybeSingle() : null;
+  const joined = membership?.data?.is_visible === true;
   const [profile, routineData] = await Promise.all([getHairProfile(), getRoutineRecommendations()]);
   const name = profile?.assessment?.answers.name;
   const percent = profile?.assessment ? completion(profile.assessment.answers) : profile ? 35 : 0;
@@ -28,7 +33,7 @@ export default async function TodayPage() {
           <Link className="alerith-secondary gap-2" href="/profile">
             {photo && <ProfilePhoto src={photo} alt="" />} Profile
           </Link>
-          <Link className="alerith-secondary" href="/profile#settings">
+          <Link className="alerith-secondary" href="/settings">
             Settings
           </Link>
         </div>
@@ -100,9 +105,9 @@ export default async function TodayPage() {
       <Link href="/grove" className="alerith-panel alerith-olive block">
         <Currents kind="canopy" />
         <h2 className="alerith-title">
-          Find your <em>hair twin.</em>
+          {joined ? <>Growing <em>together.</em></> : <>Find your <em>hair twin.</em></>}
         </h2>
-        <p className="alerith-muted mt-2">See what you have in common with members of The Grove.</p>
+        <p className="alerith-muted mt-2">{joined ? 'Explore your hair twins and shared progress in The Grove.' : 'See what you have in common with members of The Grove.'}</p>
       </Link>
     </div>
   );

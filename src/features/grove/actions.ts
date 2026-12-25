@@ -24,7 +24,9 @@ export async function setGroveVisibility(form: FormData) {
   if (error?.code === '22023') redirect('/grove?error=username');
   if (error) redirect('/grove?error=visibility');
   revalidatePath('/grove');
-  redirect('/grove');
+  revalidatePath('/today');
+  revalidatePath('/settings');
+  redirect(visible ? '/grove?joined=1' : '/grove');
 }
 
 export async function actOnMember(action: 'block' | 'report', memberId: string) {

@@ -32,7 +32,7 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await page.getByRole('button', { name: 'Indoor exercise' }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('heading', { name: /felt lately/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Not sure' }).click();
+  await page.getByRole('button', { name: 'Not sure', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('heading', { name: /live/ })).toBeVisible();
   await page.getByRole('button', { name: 'Skip for now' }).click();
@@ -43,7 +43,7 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await expect(page.getByText('Your world complete')).toBeVisible();
   await page.getByRole('button', { name: 'Continue to your nature' }).click();
 
-  await page.getByRole('button', { name: 'Not sure' }).click();
+  await page.getByRole('button', { name: 'Not sure', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'A little guidance' })).toContainText(
     'a small section dry',
   );

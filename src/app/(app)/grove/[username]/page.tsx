@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GrowthRings } from '@/components/BrandArt';
+import { actOnMember } from '@/features/grove/actions';
 import { ProfilePhoto } from '@/components/ProfilePhoto';
 import { createClient } from '@/lib/supabase/server';
 import { signedPhoto } from '@/lib/supabase/media';
@@ -40,6 +41,8 @@ export default async function GroveMemberPage({
     avoidAddedFragrance: false,
     assessment: { complete: true, answers: { patterns: data.patterns ?? [data.texture] } },
   };
+  const { data: { user } } = await supabase.auth.getUser();
+  const own = user?.id === data.member_id;
   const photos = await Promise.all(data.photos.map((path) => signedPhoto(path, 60)));
   return (
     <div className="grid gap-4">
@@ -52,6 +55,8 @@ export default async function GroveMemberPage({
           <GrowthRings profile={profile} />
         </div>
         <p className="alerith-label">Growth signature</p>
+        <p className="alerith-muted text-sm">{[...(data.patterns ?? [data.texture]), `${data.density} density`, `${data.thickness} strands`].join(' · ')}</p>
+        {own ? <Link className="alerith-secondary" href="/settings#grove">Grove settings</Link> : <details><summary className="alerith-secondary cursor-pointer" aria-label="More profile options">···</summary><div className="grid gap-2 mt-2"><form action={actOnMember.bind(null,'report',data.member_id)}><button type="submit" className="alerith-secondary">Report profile</button></form><form action={actOnMember.bind(null,'block',data.member_id)}><button type="submit" className="alerith-secondary">Block</button></form></div></details>}
       </section>
       {photos.some(Boolean) && (
         <section className="alerith-panel grid gap-3">

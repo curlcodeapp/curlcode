@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useState, type FormEvent } from 'react';
 import { Currents, GrowthRings, RoutineSprout } from '@/components/BrandArt';
 import { CatalogPhoto } from '@/components/CatalogPhoto';
@@ -460,9 +461,7 @@ export function RoutineBuilder({
         </div>
       )}
       {preview.error && !pending && (
-        <p role="status" className="alerith-error">
-          {preview.error}
-        </p>
+        <div className="grid gap-2"><p role="status" className="alerith-error">{preview.error}</p>{preview.error.includes('ingredient preferences') && <Link className="alerith-secondary self-start" href="/onboarding?edit=avoidanceMode">Review ingredient choices</Link>}</div>
       )}
       {preview.picks && preview.style === selectedStyle && !pending && (
         <Draft key={preview.requestId} preview={preview} active={hasActiveRoutine} owned={owned} />
