@@ -1,7 +1,7 @@
 const barcelona = {
   city: 'Barcelona, Spain',
   climate:
-    'At Barcelona Airport, AEMET recorded 69% average relative humidity in its 1981–2010 climate normals. Your own wash-day conditions can vary.',
+    'Barcelona tends to have sunny summers and humid coastal air. Your everyday conditions may be different.',
   climateSource:
     'https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos?l=0076',
   water:

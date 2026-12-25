@@ -77,6 +77,7 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
     'oiliness',
     'scalpBuildup',
     'allergies',
+    'avoidanceMode',
     'concerns',
     'goals',
     'treatments',
@@ -126,6 +127,10 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
     revalidatePath('/today');
     revalidatePath('/profile');
     revalidatePath('/you/insights');
+    revalidatePath('/recommendations');
+    revalidatePath('/routines');
+    revalidatePath('/grove');
+    revalidatePath('/onboarding');
   }
   return { error: null, profileId: saved.id, answers };
 }

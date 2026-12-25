@@ -199,7 +199,7 @@ export function priorGoals(profile: HairProfile) {
     ...(concerns.includes('chemical_damage') ? ['FR07', 'FR06'] : []),
     ...(concerns.includes('dryness') ? ['FR02', 'FR01'] : []),
     ...(concerns.includes('frizz') ? ['FR14', 'FR04'] : []),
-    ...(profile.assessment?.answers.climate === 'humid' ? ['FR13', 'FR22'] : []),
+    ...(answerList(profile, 'climate').includes('humid') ? ['FR13', 'FR22'] : []),
     ...growth.flatMap(
       (goal) =>
         ({
@@ -227,9 +227,11 @@ export function planningWarnings(profile: HairProfile, style: StyleId): string[]
   const concerns = answerList(profile, 'concerns');
   const exclusions = answerList(profile, 'allergies');
   const warnings = [];
-  if (exclusions.some((item) => exactIngredientNeeded.has(item))) {
+  const mode = profile.assessment?.answers.avoidanceMode;
+  const hasExclusions = exclusions.some((item) => item !== 'none');
+  if ((mode === 'allergy' && hasExclusions) || (mode !== 'preference' && exclusions.some((item) => exactIngredientNeeded.has(item)))) {
     warnings.push(
-      'An ingredient group is marked for avoidance. A more specific ingredient review is needed before recommending products.',
+      'For ingredient preferences, choose Preference under Why you avoid ingredients in your profile. For a known allergy or sensitivity, confirm the exact ingredients with a healthcare professional before relying on recommendations.',
     );
   }
   if (
@@ -246,6 +248,25 @@ export function planningWarnings(profile: HairProfile, style: StyleId): string[]
     );
   }
   return warnings;
+}
+
+const exclusionMarkers: Record<string, string[]> = {
+  dyes: ['colorant', 'possible_colorant'],
+  preservatives: ['preservative_marker'],
+  surfactants: ['cleansing_surfactant'],
+  proteins_botanicals: ['protein_marker', 'botanical_marker'],
+  fragrance: ['fragrance'],
+  silicones_waxes: ['silicones', 'waxes'],
+};
+
+export function preferenceFits(profile: HairProfile, product: CatalogProduct) {
+  const groups = answerList(profile, 'allergies').filter((item) => item !== 'none');
+  if (!groups.length) return true;
+  const mode = profile.assessment?.answers.avoidanceMode;
+  if (mode === 'allergy') return false;
+  if (mode !== 'preference') return !groups.some((item) => exactIngredientNeeded.has(item));
+  if (!product.ingredientFlags) return false;
+  return groups.every((group) => (exclusionMarkers[group] ?? []).every((flag) => !product.ingredientFlags?.[flag]?.length));
 }
 
 export function isEligible(profile: HairProfile, product: CatalogProduct, stage: WashStage) {
@@ -269,7 +290,7 @@ export function isEligible(profile: HairProfile, product: CatalogProduct, stage:
       !product.ingredients.some((item) => labeledFragrance.test(item))) &&
     (!excludes.includes('silicones_waxes') ||
       !product.ingredients.some((item) => siliconeOrWax.test(item))) &&
-    !excludes.some((item) => exactIngredientNeeded.has(item))
+    preferenceFits(profile, product)
   );
 }
 

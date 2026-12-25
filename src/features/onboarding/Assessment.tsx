@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, type FormEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react';
 import { Currents, GrowthRings, HairSwatch } from '@/components/BrandArt';
 import type { HairProfile } from '@/types/domain';
 import {
@@ -29,8 +29,7 @@ function toggle(answer: string[], option: string) {
 const phases: Record<string, string> = {
   'Your world': 'Your environment and habits',
   'Your nature': 'Your hair and texture',
-  'Your growth': 'Your scalp and goals',
-  'Your flow': 'Your styles and wash days',
+  'Your growth': 'Your concerns and aspirations',
 };
 
 function selectedFamily(answer: string | string[]) {
@@ -40,6 +39,14 @@ function selectedFamily(answer: string | string[]) {
         Array.isArray(answer) && textureGroups[key].some(([pattern]) => answer.includes(pattern)),
     ) ?? null
   );
+}
+
+function QuizDialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (!ref.current?.open) ref.current?.showModal(); }, []);
+  return <dialog ref={ref} className="alerith-panel alerith-water alerith-quiz-dialog" aria-label={title} onCancel={(event) => { event.preventDefault(); close(); }}>
+    <div className="grid gap-3"><h2 className="text-xl font-semibold">{title}</h2>{children}<button type="button" className="alerith-secondary" onClick={close}>Close</button></div>
+  </dialog>;
 }
 
 export function Assessment({
@@ -68,6 +75,7 @@ export function Assessment({
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [help, setHelp] = useState(false);
+  const [confirmChoice, setConfirmChoice] = useState<string | string[] | null>(null);
   const [family, setFamily] = useState<Family | null>(() => selectedFamily(value));
   const [phase, setPhase] = useState<string | null>(null);
   const [styleGuide, setStyleGuide] = useState<keyof typeof styles | null>(null);
@@ -78,7 +86,8 @@ export function Assessment({
 
   function move(index: number, stored: Answers = answers) {
     setStep(index);
-    const answer = stored[questions[index]?.key] ?? '';
+    const next = questions[index];
+    const answer = stored[next?.key] ?? (next?.key === 'climate' && cityContext(stored.city) ? ['humid', 'sunny'] : '');
     setValue(answer);
     if (questions[index]?.type === 'texture') setFamily(selectedFamily(answer));
     setHelp(false);
@@ -86,20 +95,16 @@ export function Assessment({
     setError('');
   }
 
-  async function advance(chosen: string | string[] = value) {
+  async function advance(chosen: string | string[] = value, confirmed = false) {
     if (!question || pending || !acceptsAnswer(question, chosen)) return;
     if (editing && JSON.stringify(chosen) === JSON.stringify(prior[question.key])) {
       router.push('/profile#hair-answers');
       return;
     }
-    if (
-      editing &&
-      ['patterns', 'thickness', 'density', 'porosity', 'allergies'].includes(question.key) &&
-      !window.confirm(
-        'Update your hair profile? Your saved routines will be ready for you to review.',
-      )
-    )
+    if (editing && !confirmed && !['name', 'birthday', 'gender'].includes(question.key)) {
+      setConfirmChoice(chosen);
       return;
+    }
     const updated = { ...answers, [question.key]: chosen };
     const finishing = step === questions.length - 1;
     setPending(true);
@@ -115,7 +120,7 @@ export function Assessment({
       setAnswers(outcome.answers);
       setProfileId(outcome.profileId);
       if (editing) {
-        router.push('/profile?saved=answer#hair-answers');
+        router.replace('/profile?saved=answer#hair-answers');
         return;
       }
       const next = questions[step + 1];
@@ -162,7 +167,7 @@ export function Assessment({
 
   if (step < 0)
     return (
-      <section className="alerith-water rounded-3xl px-6 py-10 sm:px-8">
+      <section className="alerith-water alerith-quiz-screen alerith-quiz-welcome px-6 py-10 sm:px-8">
         {fromProfile && (
           <Link href="/profile" className="alerith-secondary">
             Back to Profile
@@ -175,20 +180,22 @@ export function Assessment({
         <p className="alerith-muted my-4">
           Tell us a little about yourself, your hair and how you wear it.
         </p>
-        <button type="button" className="alerith-primary w-full" onClick={() => move(0)}>
+        <button type="button" className="alerith-primary w-full mt-auto" onClick={() => move(0)}>
           Start hair profile
         </button>
       </section>
     );
   if (phase && question) {
     return (
-      <section className="alerith-panel alerith-water alerith-step grid gap-4 text-center">
+      <section className="alerith-panel alerith-water alerith-step alerith-quiz-screen grid gap-4 text-center">
         <GrowthRings />
         <p className="alerith-label">{phase} complete</p>
-        <h1 className="alerith-title">{phases[question.section]}</h1>
+        <h1 className="alerith-title">{phase === 'Your world' ? 'Good hair days begin with understanding.' : 'Every strand tells a story.'}</h1>
+        <p className="alerith-muted">{phase === 'Your world' ? 'From the water you wash with to the world you live in, the little things matter.' : 'Your texture and habits help shape care that fits your life.'}</p>
         <button type="button" className="alerith-primary" onClick={() => setPhase(null)}>
           Continue to {question.section.toLowerCase()}
         </button>
+        <p className="alerith-muted text-sm">{phases[question.section]}</p>
         <Link href="/today?later=1" className="alerith-muted">
           Finish later
         </Link>
@@ -206,7 +213,7 @@ export function Assessment({
     } as HairProfile;
     return (
       <section
-        className="alerith-panel alerith-water flex flex-col gap-5 text-center"
+        className="alerith-panel alerith-water alerith-quiz-screen flex flex-col gap-5 text-center alerith-step"
         aria-live="polite"
       >
         <GrowthRings profile={profile} animate />
@@ -214,12 +221,10 @@ export function Assessment({
           Your hair growth <em>signature.</em>
         </h1>
         <p className="alerith-muted">
-          Your texture shapes the curves. Your density sets the number of rings. Your strand
-          thickness sets the weight of the lines. Your hair profile helps find compatible matches if
-          you join The Grove.
+          As individual as your strands. Your texture, density and strand thickness shape these rings, a little piece of your nature.
         </p>
-        <Link href="/today" className="alerith-primary">
-          Keep my signature
+        <Link href="/you/insights" className="alerith-primary">
+          Discover my insights
         </Link>
         <Link href="/profile#signature" className="alerith-secondary">
           Edit signature
@@ -242,11 +247,11 @@ export function Assessment({
       ),
     },
   ];
-  const showGuide = help && (question.help || question.guide);
+  const showGuide = help;
   return (
     <form
       onSubmit={submit}
-      className={`alerith-step flex flex-col gap-5 ${question.section === 'Your nature' ? 'alerith-panel alerith-water' : ''}`}
+      className={`alerith-quiz-screen alerith-step flex flex-col gap-5 ${question.section === 'Your nature' ? 'alerith-panel alerith-water' : ''}`}
       aria-busy={pending}
       aria-labelledby="question-title"
       key={question.key}
@@ -275,11 +280,11 @@ export function Assessment({
             aria-label="Profile questions"
           />
         )}
-        {(question.help || question.guide) && (
+        {(
           <button
             type="button"
             className="alerith-secondary !min-w-11 !px-0"
-            aria-label="Question help"
+            aria-label="Why this matters and how to tell"
             aria-expanded={Boolean(showGuide)}
             onClick={() => setHelp(!help)}
           >
@@ -295,8 +300,10 @@ export function Assessment({
         {question.prompt && <p className="alerith-muted mt-3">{question.prompt}</p>}
       </div>
       {showGuide && (
-        <aside className="alerith-panel alerith-water text-sm" aria-label="How to check">
-          <p className="alerith-label mb-2">A little guidance</p>
+        <QuizDialog title="A little guidance" close={() => setHelp(false)}>
+          <p className="alerith-label">Why this matters</p>
+          <p>{question.key === 'allergies' ? 'These choices filter ingredient labels, but cannot certify allergy safety.' : question.key === 'porosity' ? 'Water behavior can help guide conditioning, but product residue and treatments may change it.' : question.key === 'patterns' ? 'Texture helps shape detangling, styling and product weight choices.' : 'This answer helps tailor your hair profile and routine. You can revise it any time.'}</p>
+          {question.guide && <p className="alerith-label">How to tell</p>}
           {question.help && <p>{question.help}</p>}
           {question.guide && (
             <ol className="mt-2 list-decimal space-y-2 pl-4">
@@ -305,11 +312,11 @@ export function Assessment({
               ))}
             </ol>
           )}
-        </aside>
+        </QuizDialog>
       )}
       {!showGuide && question.guide && (
-        <button type="button" className="alerith-muted self-start text-sm" onClick={() => setHelp(true)}>
-          Not sure how to tell? Here’s a tip.
+        <button type="button" className="alerith-secondary self-start text-sm" onClick={() => setHelp(true)}>
+          ⓘ Not sure how to tell? Here’s a tip.
         </button>
       )}
       {['multi', 'styles', 'texture'].includes(question.type) && (
@@ -347,7 +354,7 @@ export function Assessment({
                   aria-pressed={multi.includes(pattern)}
                   onClick={() => setValue(toggle(multi, pattern))}
                 >
-                  <HairSwatch pattern={pattern} />
+                  {pattern.length > 1 ? <HairSwatch pattern={pattern} /> : <span aria-hidden="true">{pattern}</span>}
                   <span>
                     <strong>{pattern}</strong>
                     <span className="alerith-muted block text-sm">{label}</span>
@@ -358,7 +365,7 @@ export function Assessment({
           )}
           <button
             type="button"
-            className="alerith-secondary self-start"
+            className="alerith-chip self-start"
             aria-pressed={multi.includes('unknown')}
             onClick={() => {
               setHelp(true);
@@ -470,15 +477,7 @@ export function Assessment({
         )}
       {question.key === 'climate' && cityContext(answers.city) && (
         <p className="alerith-muted text-sm">
-          {cityContext(answers.city)?.climate}{' '}
-          <a
-            className="alerith-inline"
-            href={cityContext(answers.city)?.climateSource}
-            target="_blank"
-            rel="noreferrer"
-          >
-            AEMET climate normals
-          </a>
+          {cityContext(answers.city)?.climate} Suggested answers can be changed.
         </p>
       )}
       {question.key === 'water' && cityContext(answers.city) && (
@@ -517,12 +516,21 @@ export function Assessment({
           {multi.length} selected
         </p>
       )}
+      {confirmChoice !== null && (
+        <QuizDialog title="Update your hair profile?" close={() => setConfirmChoice(null)}>
+          <p>Your updated answers may change your growth signature, routine recommendations and Grove matches. Your saved routines stay yours.</p>
+          <button type="button" className="alerith-primary" onClick={() => { const chosen = confirmChoice; setConfirmChoice(null); void advance(chosen, true); }}>Save changes</button>
+        </QuizDialog>
+      )}
       {error && (
         <p id="answer-error" role="alert" className="alerith-error">
           {error}
         </p>
       )}
-      {pending && (
+      {pending && !editing && step === questions.length - 1 && (
+        <div className="alerith-final-loading" role="status"><GrowthRings animate /><h2 className="alerith-title">Connecting the little details…</h2><p className="alerith-muted">Understanding your hair and preparing your insights.</p><span className="alerith-loading-line" /></div>
+      )}
+      {pending && (editing || step !== questions.length - 1) && (
         <div
           className="alerith-loading"
           role="status"
@@ -534,7 +542,7 @@ export function Assessment({
       )}
       <button
         type="submit"
-        className="alerith-primary"
+        className="alerith-primary mt-auto"
         disabled={pending || !acceptsAnswer(question, value)}
       >
         {editing ? 'Save answer' : 'Continue'}

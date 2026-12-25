@@ -121,21 +121,25 @@ export function isStyleId(value: unknown): value is StyleId {
 
 export const textureGroups = {
   Straight: [
+    ['1', 'Straight — not sure which subtype'],
     ['1A', 'Straight from root to tip'],
     ['1B', 'Mostly straight with a slight bend'],
     ['1C', 'Straight with broader bends'],
   ],
   Wavy: [
+    ['2', 'Wavy — not sure which subtype'],
     ['2A', 'Loose, shallow waves'],
     ['2B', 'Clear S-shaped waves'],
     ['2C', 'Deeper, closer waves'],
   ],
   Curly: [
+    ['3', 'Curly — not sure which subtype'],
     ['3A', 'Large, open spirals'],
     ['3B', 'Springy ringlets'],
     ['3C', 'Tight corkscrew curls'],
   ],
   Coily: [
+    ['4', 'Coily — not sure which subtype'],
     ['4A', 'Small, springy coils'],
     ['4B', 'Tight coils with sharp bends'],
     ['4C', 'Very tight, compact coils'],
@@ -221,12 +225,37 @@ export const questions: Question[] = [
     optional: true,
   },
   {
+    key: 'sport',
+    section: 'Your world',
+    title: 'How do you',
+    accent: 'spend your time?',
+    prompt: 'Pick the activities that are part of your week.',
+    type: 'multi',
+    options: {
+      indoor: 'Indoor exercise',
+      outdoor: 'Outdoor sport',
+      pool: 'Pool swimming',
+      ocean: 'Ocean swimming',
+      none: 'None of these',
+    },
+  },
+  {
+    key: 'stress',
+    section: 'Your world',
+    topic: 'Stress',
+    title: 'How has life',
+    accent: 'felt lately?',
+    type: 'single',
+    options: { low: 'Low stress', medium: 'Medium stress', high: 'High stress', ...unsure },
+    optional: true,
+  },
+  {
     key: 'city',
     section: 'Your world',
     topic: 'City',
     title: 'What city do you',
     accent: 'live in?',
-    prompt: 'Enter your city. Add your country if the name could refer to more than one place.',
+    prompt: 'Local climate and the minerals in your tap water can change how your hair behaves. Enter your city and country.',
     type: 'text',
     optional: true,
     help: 'Your city is private. Choose the climate and water conditions you actually notice at home.',
@@ -257,31 +286,6 @@ export const questions: Question[] = [
       'Your water supplier’s quality report may list hardness. If you haven’t checked, choose Not sure.',
     type: 'single',
     options: { soft: 'Soft', moderate: 'Moderately hard', hard: 'Hard or very hard', ...unsure },
-    optional: true,
-  },
-  {
-    key: 'sport',
-    section: 'Your world',
-    title: 'How do you',
-    accent: 'spend your time?',
-    prompt: 'Pick the activities that are part of your week.',
-    type: 'multi',
-    options: {
-      indoor: 'Indoor exercise',
-      outdoor: 'Outdoor sport',
-      pool: 'Pool swimming',
-      ocean: 'Ocean swimming',
-      none: 'None of these',
-    },
-  },
-  {
-    key: 'stress',
-    section: 'Your world',
-    topic: 'Stress',
-    title: 'How has life',
-    accent: 'felt lately?',
-    type: 'single',
-    options: { low: 'Low stress', medium: 'Medium stress', high: 'High stress', ...unsure },
     optional: true,
   },
   {
@@ -339,7 +343,7 @@ export const questions: Question[] = [
       ...unsure,
     },
     guide: [
-      'On wash day, wet a small section with little or no styling product on it. Watch how it wets before adding shampoo.',
+      'Observe a freshly cleansed section before applying oils, butters or styling products. Water behavior is only a clue, not a laboratory porosity test.',
       'Check two or three sections. If they behave differently, or if you can’t spot a consistent pattern, choose Not sure.',
       'This is a wash-day observation. Residue and past treatments can affect how hair wets.',
     ],
@@ -370,7 +374,7 @@ export const questions: Question[] = [
     topic: 'Treatments',
     title: 'Has your hair had',
     accent: 'any of these treatments?',
-    prompt: 'Include treatments on any hair that’s still on your head.',
+    prompt: 'Include treatments still present in your hair, even if they were more than two years ago. Think about both new growth and treated lengths.',
     type: 'multi',
     options: {
       dyed: 'Hair dye',
@@ -414,7 +418,7 @@ export const questions: Question[] = [
   },
   {
     key: 'scalp',
-    section: 'Your growth',
+    section: 'Your nature',
     title: 'How does your',
     accent: 'scalp feel?',
     type: 'single',
@@ -423,7 +427,7 @@ export const questions: Question[] = [
   },
   {
     key: 'oiliness',
-    section: 'Your growth',
+    section: 'Your nature',
     topic: 'Scalp oil',
     title: 'Does your scalp feel oily',
     accent: 'soon after washing?',
@@ -433,7 +437,7 @@ export const questions: Question[] = [
   },
   {
     key: 'scalpBuildup',
-    section: 'Your growth',
+    section: 'Your nature',
     topic: 'Scalp buildup',
     title: 'Do you notice residue',
     accent: 'on your scalp after washing?',
@@ -442,6 +446,34 @@ export const questions: Question[] = [
     options: { yes: 'Often', sometimes: 'Sometimes', no: 'Not really', ...unsure },
     guide: ['Part your hair and look at the scalp in good light. Think of a film or residue you notice by touch, rather than only visible oil.', 'Residue may come from sebum, styling products or other causes. This answer is not a diagnosis. Persistent irritation or flaking deserves professional advice.'],
     optional: true,
+  },
+  {
+    key: 'styles',
+    section: 'Your nature',
+    title: 'How do you',
+    accent: 'wear your hair?',
+    prompt: 'Every style tells a story. Pick yours.',
+    type: 'styles',
+    help: 'Pick every style you actually wear. A wash-day routine can change depending on the look you’re going for.',
+  },
+  {
+    key: 'wash',
+    section: 'Your nature',
+    title: 'How often do you',
+    accent: 'wash your hair?',
+    type: 'single',
+    prompt: 'Think of your usual schedule, not the one you wish you followed.',
+    guide: ['Count a full scalp-and-hair wash, not a quick refresh or wetting the ends.', 'Choose the closest option for your usual style. Your routine can have its own wash schedule.'],
+    options: {
+      '1': 'Daily',
+      '3': 'Every 2–3 days',
+      '7': 'Once a week',
+      '14': 'Every 2 weeks',
+      '21': 'Every 3 weeks',
+      '30': 'Once a month',
+      '45': 'More than a month between washes',
+      ...unsure,
+    },
   },
   {
     key: 'concerns',
@@ -466,7 +498,7 @@ export const questions: Question[] = [
     section: 'Your growth',
     title: 'Anything you need',
     accent: 'to avoid?',
-    prompt: 'Choose ingredients or groups you already know you avoid.',
+    prompt: 'Choose groups you prefer to avoid. Next, tell Alerith whether this is a preference or a known allergy.',
     type: 'multi',
     options: {
       fragrance: 'Fragrance',
@@ -479,31 +511,15 @@ export const questions: Question[] = [
     },
   },
   {
-    key: 'styles',
-    section: 'Your flow',
-    title: 'How do you',
-    accent: 'wear your hair?',
-    prompt: 'Every style tells a story. Pick yours.',
-    type: 'styles',
-    help: 'Pick every style you actually wear. A wash-day routine can change depending on the look you’re going for.',
-  },
-  {
-    key: 'wash',
-    section: 'Your flow',
-    title: 'How often do you',
-    accent: 'wash your hair?',
+    key: 'avoidanceMode',
+    section: 'Your growth',
+    topic: 'Why you avoid ingredients',
+    title: 'What’s behind',
+    accent: 'your ingredient choices?',
+    prompt: 'Preferences filter declared ingredients. Known allergies need a more specific ingredient check; no app can guarantee an allergy-safe formula.',
     type: 'single',
-    prompt: 'Think of your usual schedule, not the one you wish you followed.',
-    guide: ['Count a full scalp-and-hair wash, not a quick refresh or wetting the ends.', 'Choose the closest option for your usual style. Your routine can have its own wash schedule.'],
-    options: {
-      '1': 'Daily',
-      '3': 'Every 2–3 days',
-      '7': 'Once a week',
-      '14': 'Every 2 weeks',
-      '21': 'Every 3 weeks',
-      '30': 'Once a month',
-      ...unsure,
-    },
+    options: { preference: 'Personal preference', allergy: 'Known allergy or sensitivity', unknown: 'Not sure / not applicable' },
+    optional: true,
   },
 ];
 
@@ -579,6 +595,7 @@ export function questionTopic(question: Question) {
       concerns: 'Concerns',
       goals: 'Goals',
       allergies: 'Ingredients to avoid',
+      avoidanceMode: 'Why you avoid ingredients',
       styles: 'Hairstyles',
       wash: 'Wash frequency',
     }[question.key] ??
@@ -590,7 +607,7 @@ export function answerLabel(question: Question, answer: Answers[string] | undefi
   if (!answer?.length) return 'Not answered';
   const label = (value: string) =>
     question.key === 'wash' && value === '45'
-      ? 'Every 45 days (previous answer)'
+      ? 'More than a month between washes'
       : question.type === 'styles' && isStyleId(value)
         ? styles[value].label
         : (question.options?.[value] ?? (value === 'unknown' ? 'Not sure' : value));

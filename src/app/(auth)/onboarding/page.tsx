@@ -14,7 +14,7 @@ export default async function OnboardingPage({
   }
   if (!params.edit && profile?.assessment?.complete) redirect('/profile#hair-answers');
   return (
-    <main className="alerith-shell alerith-main">
+    <main className="alerith-shell alerith-onboarding">
       <Assessment
         key={params.edit ?? 'guided'}
         initial={profile}

@@ -208,3 +208,17 @@ describe('preview audience and personal explanations', () => {
     expect(picks.find(({ stage }) => stage === 'condition')?.explanation).toContain('keeping your length');
   });
 });
+
+
+describe('label-based ingredient preferences', () => {
+  const profile = { ...mockHairProfile, assessment: { complete: true, answers: { allergies: ['dyes'], avoidanceMode: 'preference' } } };
+  const clean = { ...shampoo, ingredientFlags: {} };
+  const dyed = { ...shampoo, ingredientFlags: { colorant: ['Blue 1 (CI 42090)'] } };
+  it('filters dyes without blocking an eligible shampoo', () => {
+    expect(buildStageGroup(profile, [dyed, clean], 'air_dry', 'cleanse').candidates.map(x => x.product)).toEqual([clean]);
+  });
+  it('keeps broad known allergies and unknown formula evidence out of automated picks', () => {
+    expect(buildStageGroup({ ...profile, assessment: { complete: true, answers: { allergies: ['dyes'], avoidanceMode: 'allergy' } } }, [clean], 'air_dry', 'cleanse').candidates).toHaveLength(0);
+    expect(buildStageGroup(profile, [shampoo], 'air_dry', 'cleanse').candidates).toHaveLength(0);
+  });
+});

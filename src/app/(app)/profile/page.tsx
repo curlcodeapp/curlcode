@@ -39,7 +39,7 @@ export default async function ProfilePage({
         <div id="hair-answers" className="grid gap-4">
           {result?.saved === 'answer' && (
             <p role="status" className="alerith-muted text-sm">
-              Answer saved.
+              Answer saved. Your latest hair profile is ready; review your routines and Grove matches when relevant.
             </p>
           )}
           <section id="signature" className="alerith-panel alerith-water grid gap-3">

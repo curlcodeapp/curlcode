@@ -26,6 +26,7 @@ const query = {
   contains: vi.fn(),
   in: vi.fn(),
   order: vi.fn(),
+  range: vi.fn(),
   then: (resolve: (value: { data: (typeof cleaner)[]; error: null }) => unknown) =>
     resolve({ data: resultRows, error: null }),
 };
@@ -33,7 +34,7 @@ const query = {
 beforeEach(() => {
   vi.clearAllMocks();
   resultRows = [cleaner];
-  for (const method of [query.from, query.select, query.contains, query.in, query.order]) {
+  for (const method of [query.from, query.select, query.contains, query.in, query.order, query.range]) {
     method.mockReturnValue(query);
   }
   vi.mocked(createClient).mockResolvedValue({ from: query.from } as unknown as Awaited<
