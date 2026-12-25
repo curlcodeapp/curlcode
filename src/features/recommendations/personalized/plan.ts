@@ -383,7 +383,7 @@ export function buildStageGroup(
       : ['detangle', 'condition', 'deep_condition', 'leave_in', 'moisturize'].includes(stage)
         ? (['FR09', 'FR10'] as const)
         : [];
-  const modifier = (pattern: string, fr: string) => {
+  const modifier = (pattern: string, fr: 'FR09' | 'FR10' | 'FR11') => {
     if (patternModifiers[pattern]?.[fr] !== undefined) return patternModifiers[pattern][fr] ?? 0;
     if (/^[1-4]$/.test(pattern)) return ['A', 'B', 'C'].reduce((sum, sub) => sum + (patternModifiers[pattern + sub]?.[fr] ?? 0), 0) / 3;
     return 0;
