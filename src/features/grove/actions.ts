@@ -23,6 +23,7 @@ export async function setGroveVisibility(form: FormData) {
   if (error?.code === '23505') redirect('/grove?error=taken');
   if (error?.code === '22023') redirect('/grove?error=username');
   if (error) redirect('/grove?error=visibility');
+  if (visible) await Promise.all([supabase.rpc('refresh_grove_activity'),supabase.rpc('refresh_grove_introductions')]);
   revalidatePath('/grove');
   revalidatePath('/today');
   revalidatePath('/settings');

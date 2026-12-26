@@ -16,7 +16,7 @@ const nav = [
   },
 ] as const;
 
-export function BottomNav() {
+export function BottomNav({unread=0}:{unread?:number}) {
   const pathname = usePathname();
   return (
     <nav aria-label="Primary" className="alerith-nav">
@@ -26,7 +26,7 @@ export function BottomNav() {
           href={href}
           aria-current={routes.some((route) => pathname?.startsWith(route)) ? 'page' : undefined}
         >
-          <BrandIcon type={icon} />
+          <span className="relative"><BrandIcon type={icon} />{icon==='grove'&&unread>0&&<span className="absolute -right-2 -top-1 rounded-full bg-[var(--citron)] text-[var(--cacao)] text-[10px] px-1 font-bold" aria-label={`${unread} unread Grove activities`}>{unread}</span>}</span>
           {label}
         </Link>
       ))}

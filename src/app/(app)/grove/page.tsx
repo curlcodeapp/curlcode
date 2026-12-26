@@ -4,6 +4,7 @@ import { getHairProfile } from '@/features/assessment/data';
 import { GroveMatchReveal } from '@/features/grove/GroveMatchReveal';
 import type { HairProfile } from '@/types/domain';
 import { JoinGrove } from '@/features/grove/JoinGrove';
+import { GroveSocial } from '@/features/grove/GroveSocial';
 import Link from 'next/link';
 
 interface GroveMatch {
@@ -18,7 +19,7 @@ const tier = (score: number) =>
 export default async function GrovePage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; reported?: string; joined?: string }>;
+  searchParams: Promise<{ error?: string; reported?: string; joined?: string; notice?: string }>;
 }) {
   const supabase = await createClient();
   const {
@@ -34,6 +35,7 @@ export default async function GrovePage({
   const profile = await getHairProfile();
   const complete = Boolean(profile && profile.assessment?.complete !== false);
   const membership = settings?.data;
+  if (membership?.is_visible) await Promise.all([supabase.rpc('refresh_grove_activity'), supabase.rpc('refresh_grove_introductions')]);
   const [directory, suggestions] = await Promise.all([
     membership?.is_visible ? supabase.rpc('discover_grove_matches') : null,
     complete && !membership?.username && !settings?.error
@@ -72,6 +74,7 @@ export default async function GrovePage({
         </p>
       )}
       {result.reported && <p role="status">Report saved.</p>}
+      {result.notice && <p role="status" className="alerith-panel">{result.notice === 'saved' ? 'Saved.' : result.notice === 'posted' ? 'Your post is live.' : result.notice === 'removed' ? 'Removed.' : 'Your Grove activity is updated.'}</p>}
       {settings?.error && <p role="alert">The Grove couldn’t load. Try again shortly.</p>}
       {!complete ? (
         <Link className="alerith-primary" href="/onboarding">
@@ -92,12 +95,13 @@ export default async function GrovePage({
             <Link className="alerith-secondary" href="/settings#grove">Settings</Link>
           </div>
           {result.joined && !directory?.error && <GroveMatchReveal own={ownSignature} other={otherSignature} match={first} />}
+          {user && <GroveSocial userId={user.id} />}
           {directory?.error ? (
             <p role="alert">Matches couldn’t load. Try again shortly.</p>
           ) : (
             <>
-              <section className="alerith-panel alerith-water grid gap-3">
-                <h2 className="text-xl font-semibold">Your hair twins</h2>
+              <section className="alerith-panel alerith-water grid gap-3" id="twins">
+                <h2 className="text-xl font-semibold">Your hair twin matches</h2>
                 {!twins.length && <><GrowthRings /><p>Your kindred strands are still out there.</p><p className="alerith-muted text-sm">No matches above 85% just yet. Check back as The Grove grows.</p></>}
                 {twins.map((match) => (
                   <article key={match.member_id} className="border-t border-[#476571] pt-3 grid gap-2">
