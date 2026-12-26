@@ -7,7 +7,7 @@ import snapshot from './fixtures/benchmark-2026-12-26.json';
 
 describe('15-profile repeatable recommendation benchmark',()=>{
  it('runs real deterministic engine against a fixed released-catalog snapshot',()=>{
- const products=snapshot.products as CatalogProduct[];
+ const products=snapshot.products as unknown as CatalogProduct[];
  expect(products).toHaveLength(203);
  expect(snapshot.profiles).toHaveLength(15);
  let complete=0,clashes=0;

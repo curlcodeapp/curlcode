@@ -297,7 +297,7 @@ export const questions: Question[] = [
     title: 'How hard is',
     accent: 'your tap water?',
     prompt:
-      'Your water supplier’s quality report may list hardness. If you haven’t checked, choose Not sure.',
+      'If a verified local value is not available, select what you know or choose Not sure.',
     type: 'single',
     options: { soft: 'Soft', moderate: 'Moderately hard', hard: 'Hard or very hard', ...unsure },
     optional: true,

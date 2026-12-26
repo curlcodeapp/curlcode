@@ -150,14 +150,14 @@ function Draft({
       {view === 'intro' ? (
         <section className="alerith-panel alerith-water grid gap-3">
           <p>
-            Your wash day, shaped around your hair. Want to bring along products you already use?
+            Choose how you want to build this routine.
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="alerith-primary" onClick={() => setView('own')}>
-              Use my products
+              Customize with my products
             </button>
             <button type="button" className="alerith-secondary" onClick={() => setView('picks')}>
-              Show me suggestions
+              Generate my complete routine
             </button>
           </div>
         </section>

@@ -52,3 +52,10 @@ export async function requestAccountDeletion(form:FormData) {
  if(error&&error.code!=='23505')redirect('/settings?error=deletion');
  revalidatePath('/settings');redirect('/settings?saved=deletion');
 }
+
+export async function likeGrovePostInline(id:string,like:boolean):Promise<{ok:boolean}> {
+ if(!uuid(id)||typeof like!=='boolean')return {ok:false};
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false};
+ const result=like?await supabase.from('grove_likes').insert({post_id:id,user_id:user.id}):await supabase.from('grove_likes').delete().eq('post_id',id).eq('user_id',user.id);
+ return {ok:!result.error||result.error.code==='23505'};
+}

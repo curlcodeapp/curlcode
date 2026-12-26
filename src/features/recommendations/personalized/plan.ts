@@ -31,7 +31,7 @@ export const stageLabels: Record<WashStage, string> = {
   pre_poo: 'Before shampoo',
   detangle: 'Detangle',
   cleanse: 'Cleanse',
-  clarify: 'Clarify',
+  clarify: 'Clarify (occasional wash)',
   condition: 'Condition',
   deep_condition: 'Deep condition',
   protein_treatment: 'Strengthen',
@@ -203,7 +203,7 @@ export function priorGoals(profile: HairProfile) {
     ...(concerns.includes('dryness') ? ['FR02', 'FR01'] : []),
     ...(concerns.includes('frizz') ? ['FR14', 'FR04'] : []),
     ...(answerList(profile, 'climate').includes('humid') ? ['FR13', 'FR22'] : []),
-    ...(profile.assessment?.answers.water === 'hard' || answerList(profile,'sport').some(s => s === 'pool' || s === 'ocean') ? ['FR25'] : []),
+    ...((profile.assessment?.answers.water === 'hard' && !answerList(profile,'waterTreatment').includes('softener')) || answerList(profile,'sport').some(s => s === 'pool' || s === 'ocean') ? ['FR25'] : []),
     ...growth.flatMap(
       (goal) =>
         ({

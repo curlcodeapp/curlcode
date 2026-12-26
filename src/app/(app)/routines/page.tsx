@@ -1,3 +1,4 @@
+import { ActionToast, PendingSubmit } from '@/components/ActionFeedback';
 import { RoutineStepEditor } from '@/features/routines/RoutineStepEditor';
 import { needsRoutineReview } from '@/features/routines/review';
 import { getHairProfile } from '@/features/assessment/data';
@@ -100,14 +101,10 @@ export default async function RoutinesPage({
         </p>
       )}
       {params?.sharing && (
-        <p role="status" className="alerith-muted">
-          {params.sharing === 'on' ? 'Photo shared with The Grove.' : 'Photo is private again.'}
-        </p>
+        <ActionToast message={params.sharing === 'on' ? 'Photo shared with The Grove.' : 'Photo is private again.'} param="sharing"/>
       )}
       {params?.photo && (
-        <p role="status" className="alerith-muted">
-          Progress photo saved.
-        </p>
+        <ActionToast message="Progress photo uploaded." param="photo"/>
       )}
       {params?.saved && (
         <p role="status" className="alerith-panel alerith-olive">
@@ -429,9 +426,7 @@ export default async function RoutinesPage({
                 required
               />
             </label>
-            <button type="submit" className="alerith-secondary">
-              Add photo
-            </button>
+            <PendingSubmit label="Add photo" pendingLabel="Uploading…"/>
           </form>
         </details>
       )}

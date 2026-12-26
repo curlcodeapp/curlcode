@@ -6,6 +6,8 @@ import type { HairProfile } from '@/types/domain';
 import { JoinGrove } from '@/features/grove/JoinGrove';
 import { GroveSocial } from '@/features/grove/GroveSocial';
 import Link from 'next/link';
+import { ActionToast } from '@/components/ActionFeedback';
+import { connectMember } from '@/features/grove/social-actions';
 
 interface GroveMatch {
   member_id: string;
@@ -54,7 +56,7 @@ export default async function GrovePage({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="alerith-panel alerith-olive">
+      {!membership?.is_visible && <div className="alerith-panel alerith-olive">
         <Currents kind="canopy" />
         <p className="alerith-label">The Grove</p>
         <h1 className="alerith-title mt-2">
@@ -63,7 +65,7 @@ export default async function GrovePage({
         <p className="alerith-muted mt-3">
           Discover people with similar texture, routines or priorities.
         </p>
-      </div>
+      </div>}
       {result.error && (
         <p role="alert" className="alerith-error">
           {result.error === 'taken'
@@ -74,7 +76,7 @@ export default async function GrovePage({
         </p>
       )}
       {result.reported && <p role="status">Report saved.</p>}
-      {result.notice && <p role="status" className="alerith-panel">{result.notice === 'saved' ? 'Saved.' : result.notice === 'posted' ? 'Your post is live.' : result.notice === 'removed' ? 'Removed.' : 'Your Grove activity is updated.'}</p>}
+      {result.notice && <ActionToast message={result.notice === 'posted' ? 'Your post is live.' : result.notice === 'removed' ? 'Removed.' : 'Saved.'} param="notice"/>}
       {settings?.error && <p role="alert">The Grove couldn’t load. Try again shortly.</p>}
       {!complete ? (
         <Link className="alerith-primary" href="/onboarding">
@@ -91,8 +93,7 @@ export default async function GrovePage({
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
-            <Link className="alerith-secondary" href={`/grove/${encodeURIComponent(membership.username)}`}>My Grove profile</Link>
-            <Link className="alerith-secondary" href="/settings#grove">Settings</Link>
+            <h1 className="alerith-title">The <em>Grove.</em></h1><div className="flex gap-2"><Link className="alerith-secondary" aria-label="My Grove profile" href={`/grove/${encodeURIComponent(membership.username)}`}>◎</Link><Link className="alerith-secondary" aria-label="Grove settings" href="/settings#grove">⚙</Link></div>
           </div>
           {result.joined && !directory?.error && <GroveMatchReveal own={ownSignature} other={otherSignature} match={first} />}
           {user && <GroveSocial userId={user.id} />}
@@ -100,20 +101,20 @@ export default async function GrovePage({
             <p role="alert">Matches couldn’t load. Try again shortly.</p>
           ) : (
             <>
-              <section className="alerith-panel alerith-water grid gap-3" id="twins">
-                <h2 className="text-xl font-semibold">Your hair twin matches</h2>
+              <details className="alerith-panel alerith-water grid gap-3" id="twins">
+                <summary className="cursor-pointer font-semibold">Hair twin matches · {twins.length}</summary>
                 {!twins.length && <><GrowthRings /><p>Your kindred strands are still out there.</p><p className="alerith-muted text-sm">No matches above 85% just yet. Check back as The Grove grows.</p></>}
                 {twins.map((match) => (
                   <article key={match.member_id} className="border-t border-[#476571] pt-3 grid gap-2">
                     <p className="alerith-label">{match.score}% · {tier(match.score!)}</p>
                     <h3 className="font-semibold">{match.display_name}</h3>
                     {!!match.shared.length && <p className="alerith-muted text-sm">In common · {match.shared.join(', ')}</p>}
-                    <Link className="alerith-primary justify-self-start" href={`/grove/${encodeURIComponent(match.display_name)}`}>Meet your hair twin</Link>
+                    <Link className="alerith-primary justify-self-start" href={`/grove/${encodeURIComponent(match.display_name)}`}>Meet your hair twin</Link><form action={connectMember.bind(null,match.member_id,'twin')}><button className="alerith-secondary" type="submit">Accept hair twin</button></form>
                   </article>
                 ))}
-              </section>
-              <section className="alerith-panel grid gap-3">
-                <h2 className="text-xl font-semibold">Explore The Grove</h2>
+              </details>
+              <details className="alerith-panel grid gap-3">
+                <summary className="cursor-pointer font-semibold">Explore The Grove</summary>
                 {!matches.filter((m) => !twins.includes(m)).length && <p className="alerith-muted">More connections will appear as members join.</p>}
                 {matches.filter((m) => !twins.includes(m)).map((match) => (
                   <article key={match.member_id} className="border-t border-[#594036] pt-3 grid gap-2">
@@ -121,8 +122,7 @@ export default async function GrovePage({
                     <Link className="alerith-secondary justify-self-start" href={`/grove/${encodeURIComponent(match.display_name)}`}>View profile</Link>
                   </article>
                 ))}
-              </section>
-              <Link className="alerith-secondary" href="/routines">Share a routine progress photo</Link>
+              </details>
             </>
           )}
         </>

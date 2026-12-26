@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { GrowthRings } from '@/components/BrandArt';
 import { actOnMember } from '@/features/grove/actions';
 import { connectMember } from '@/features/grove/social-actions';
-import { ProfilePhoto } from '@/components/ProfilePhoto';
+import { EnlargedPhoto } from '@/features/grove/GroveInteractions';
 import { createClient } from '@/lib/supabase/server';
 import { signedPhoto } from '@/lib/supabase/media';
 import type { HairProfile } from '@/types/domain';
@@ -63,7 +63,7 @@ export default async function GroveMemberPage({
         </div>
         <p className="alerith-label">Growth signature</p>
         {summary && <div className="grid grid-cols-3 text-center gap-2">{[['Followers',summary.followers],['Following',summary.following],['Hair twins',summary.twins]].map(([label,count])=><div key={label}><p className="text-xl font-semibold">{count}</p><p className="alerith-muted text-xs">{label}</p></div>)}</div>}
-        {!own && summary && <div className="flex flex-wrap gap-2"><form action={connectMember.bind(null,data.member_id,summary.following_state==='following'||summary.following_state==='pending'?'unfollow':'follow')}><button className="alerith-primary" type="submit">{summary.following_state==='following'?'Unfollow':summary.following_state==='pending'?'Cancel request':'Follow'}</button></form><form action={connectMember.bind(null,data.member_id,summary.is_twin?'remove_twin':'twin')}><button className="alerith-secondary" type="submit">{summary.is_twin?'Remove from my twins':'Add to my twins'}</button></form></div>}
+        {!own && summary && <div className="flex flex-wrap gap-2"><form action={connectMember.bind(null,data.member_id,summary.following_state==='following'||summary.following_state==='pending'?'unfollow':'follow')}><button className="alerith-primary" type="submit">{summary.following_state==='following'?'Unfollow':summary.following_state==='pending'?'Cancel request':'Follow'}</button></form>{summary.is_twin && <form action={connectMember.bind(null,data.member_id,'remove_twin')}><button className="alerith-secondary" type="submit">Remove from my twins</button></form>}</div>}
         <p className="alerith-muted text-sm">{[...(data.patterns ?? [data.texture]), `${data.density} density`, `${data.thickness} strands`].join(' · ')}</p>
         {own ? <Link className="alerith-secondary" href="/settings#grove">Grove settings</Link> : <details><summary className="alerith-secondary cursor-pointer" aria-label="More profile options">···</summary><div className="grid gap-2 mt-2"><form action={actOnMember.bind(null,'report',data.member_id)}><button type="submit" className="alerith-secondary">Report profile</button></form><form action={actOnMember.bind(null,'block',data.member_id)}><button type="submit" className="alerith-secondary">Block</button></form></div></details>}
       </section>
@@ -76,7 +76,7 @@ export default async function GroveMemberPage({
           <div className="grid grid-cols-2 gap-3">
             {photos.map((url, i) =>
               url ? (
-                <ProfilePhoto key={data.photos[i]} src={url} alt="Shared routine progress" cover />
+                <EnlargedPhoto key={data.photos[i]} src={url} alt="Shared routine progress" />
               ) : null,
             )}
           </div>

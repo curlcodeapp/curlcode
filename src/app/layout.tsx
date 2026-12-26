@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/bodoni-moda/wght-italic.css';
 import './globals.css';
+import {MotionBootstrap} from '@/components/MotionSettings';
 
 export const metadata: Metadata = {
   title: 'Alerith',
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col"><MotionBootstrap/>{children}</body>
     </html>
   );
 }
