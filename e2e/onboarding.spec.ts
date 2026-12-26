@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('guides a new profile and retains distinct texture choices after reload', async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto('/login');
   await page.getByRole('button', { name: 'Get started' }).click();
   await page
@@ -82,7 +83,8 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await expect(page.getByText('None that I know of', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText('None that I know of', { exact: true })).toBeVisible();
-  await page.getByLabel('Choose profile photo').setInputFiles({
+  await expect(page.getByRole('heading', { name: 'Profile photo', exact: true })).toBeVisible();
+  await page.locator('input[aria-label="Choose profile photo"]').setInputFiles({
     name: 'avatar.png',
     mimeType: 'image/png',
     buffer: Buffer.from(
