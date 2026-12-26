@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { getSupabaseEnv } from '@/lib/supabase/env';
 
-const PUBLIC_PATHS = ['/login'];
+const PUBLIC_PATHS = ['/login', '/auth/callback', '/auth/confirm', '/reset-password'];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -24,18 +24,17 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims.sub;
 
-  const isPublicPath = PUBLIC_PATHS.some((path) => request.nextUrl.pathname.startsWith(path));
+  const isPublicPath = PUBLIC_PATHS.some((path) => request.nextUrl.pathname === path);
 
   if (!user && !isPublicPath) {
     const loginUrl = new URL('/login', request.url);
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && isPublicPath) {
+  if (user && request.nextUrl.pathname === '/login') {
     return NextResponse.redirect(new URL('/today', request.url));
   }
 

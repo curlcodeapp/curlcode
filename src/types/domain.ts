@@ -1,9 +1,27 @@
+import type { Answers } from '@/features/onboarding/questions';
 import type { GoalFocus } from '@/features/assessment/fields';
 
 // Domain types mirroring SDS §5 (Core Domain Model). Scoped to what the MVP UI renders;
 // fields absent here (versioning, evaluation snapshots, etc.) are added when M2/M3 need them.
 
-export type CurlPattern = '1' | '2A' | '2B' | '2C' | '3A' | '3B' | '3C' | '4A' | '4B' | '4C';
+export type CurlPattern =
+  | 'unknown'
+  | '1A'
+  | '1B'
+  | '1C'
+  | '1'
+  | '2'
+  | '3'
+  | '4'
+  | '2A'
+  | '2B'
+  | '2C'
+  | '3A'
+  | '3B'
+  | '3C'
+  | '4A'
+  | '4B'
+  | '4C';
 export type Porosity = 'low' | 'medium' | 'high';
 export type Density = 'low' | 'medium' | 'high';
 export type Thickness = 'fine' | 'medium' | 'coarse';
@@ -19,6 +37,9 @@ export interface HairProfile {
   goal: string;
   goalFocus: GoalFocus;
   avoidAddedFragrance: boolean;
+  updatedAt?: string;
+  avatarPath?: string | null;
+  assessment?: { answers: Answers; complete: boolean; fitChangedAt?: string };
 }
 
 export interface Hairstyle {
@@ -62,6 +83,10 @@ export interface Routine {
   targetStyleId: string;
   status: RoutineStatus;
   washCycleDays: number;
+  createdAt?: string;
+  profileReviewedAt?: string | null;
+  coverPath?: string | null;
+  rating?: number | null;
   steps: RoutineStep[];
 }
 

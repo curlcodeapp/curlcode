@@ -1,28 +1,53 @@
 import Link from 'next/link';
 
+import { listOwnedProducts } from '@/features/inventory/data';
 import { getHairProfile } from '@/features/assessment/data';
 import { RoutineBuilder } from '@/features/recommendations/personalized/RoutineBuilder';
 import { Card } from '@/components/Card';
 import { recordOverride, undoOverride } from '@/features/recommendations/actions';
 import { getRoutineRecommendations } from '@/features/recommendations/data';
+import { isStyleId } from '@/features/onboarding/questions';
+import { stylesForProfile } from '@/features/onboarding/context';
 import { getProductById } from '@/lib/mock-data';
 
-export default async function RecommendationsPage() {
-  const [profile, data] = await Promise.all([getHairProfile(), getRoutineRecommendations()]);
+export default async function RecommendationsPage({
+  searchParams,
+}: { searchParams?: Promise<{ style?: string }> } = {}) {
+  const [profile, data, params, owned] = await Promise.all([
+    getHairProfile(),
+    getRoutineRecommendations(),
+    searchParams,
+    listOwnedProducts(),
+  ]);
   const { recommendations = [], overrides = [] } = data ?? {};
   const legacyRoutine = data && !data.routine.steps.some(({ productNotes }) => productNotes);
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-zinc-900">Recommendations</h1>
-      {profile ? (
-        <RoutineBuilder shedding={profile.goalFocus === 'shedding'} hasActiveRoutine={!!data} />
+      <h1 className="text-2xl font-semibold text-zinc-900">Build your routine</h1>
+      {profile && profile.assessment?.complete !== false ? (
+        <RoutineBuilder
+          initialStyle={isStyleId(params?.style) ? params.style : undefined}
+          shedding={profile.goalFocus === 'shedding'}
+          hasActiveRoutine={!!data}
+          preferredStyles={stylesForProfile(profile)}
+          owned={owned.map(({ id, name, brand, use_for, catalog_product_id }) => ({
+            id,
+            name,
+            brand,
+            use_for,
+            catalog_product_id,
+          }))}
+        />
       ) : (
         <Card>
           <p className="text-sm text-zinc-600">
             Complete your hair profile to build a personalized routine.
           </p>
-          <Link href="/profile" className="mt-2 inline-block text-sm font-medium text-violet-600">
+          <Link
+            href="/onboarding"
+            className="mt-2 inline-block text-sm font-medium text-violet-600"
+          >
             Complete your profile →
           </Link>
         </Card>

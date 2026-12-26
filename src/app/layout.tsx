@@ -1,30 +1,18 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/bodoni-moda/wght-italic.css';
 import './globals.css';
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
+import {MotionBootstrap} from '@/components/MotionSettings';
 
 export const metadata: Metadata = {
-  title: 'curlcode',
-  description: 'Personalized hair care routines and product recommendations.',
+  title: 'Alerith',
+  description: 'Personalized hair care, rooted in you.',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className="h-full antialiased">
+      <body className="min-h-full flex flex-col"><MotionBootstrap/>{children}</body>
     </html>
   );
 }

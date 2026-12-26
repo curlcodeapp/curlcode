@@ -1,10 +1,14 @@
 import { BottomNav } from '@/components/BottomNav';
+import { createClient } from '@/lib/supabase/server';
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const supabase=await createClient();
+  const {data}=await supabase.rpc('read_grove_activity');
+  const unread=((data??[]) as {read_at:string|null}[]).filter(a=>!a.read_at).length;
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-md flex-1 flex-col bg-zinc-50">
-      <main className="flex-1 overflow-y-auto px-4 pt-6 pb-4">{children}</main>
-      <BottomNav />
+    <div className="alerith-shell flex min-h-dvh flex-1 flex-col">
+      <main className="alerith-main alerith-legacy flex-1">{children}</main>
+      <BottomNav unread={unread} />
     </div>
   );
 }

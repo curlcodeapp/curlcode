@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getRoutineRecommendations = vi.fn();
 
+vi.mock('@/features/inventory/data', () => ({
+  listOwnedProducts: async () => [],
+}));
+
 vi.mock('@/features/assessment/data', () => ({
   getHairProfile: async () => null,
 }));
