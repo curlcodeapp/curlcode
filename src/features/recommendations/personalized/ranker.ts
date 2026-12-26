@@ -1,7 +1,7 @@
 import { profileConditions, validateSelections } from './plan';
 import type { CandidateGroup, Selection } from './plan';
 import type { HairProfile } from '@/types/domain';
-import { answerList } from '@/features/onboarding/context';
+import { answerList, effectivePatterns } from '@/features/onboarding/context';
 
 export async function rankWithOpenAI(
   profile: HairProfile,
@@ -51,7 +51,11 @@ export async function rankWithOpenAI(
             ...profileConditions(profile),
             density: profile.density,
             scalpType: profile.scalpType,
-            patterns: answerList(profile, 'patterns'),
+            patterns: effectivePatterns(profile),
+            naturalPatterns: answerList(profile, 'patterns'),
+            treatedLength: profile.assessment?.answers.treatedLength,
+            extensionMethod: profile.assessment?.answers.extensionMethod,
+            extensionInstalled: profile.assessment?.answers.extensionInstalled,
             concerns: answerList(profile, 'concerns'),
             goals: answerList(profile, 'goals'),
             treatments: answerList(profile, 'treatments'),

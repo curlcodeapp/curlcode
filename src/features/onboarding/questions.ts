@@ -403,6 +403,27 @@ export const questions: Question[] = [
     optional: true,
   },
   {
+    key: 'treatedLength', section: 'Your nature', topic: 'Treatment history',
+    title: 'How much of your hair', accent: 'is still treated?',
+    prompt: 'Think of the hair still on your head, not just how recently you visited the salon.',
+    type: 'single', optional: true,
+    options: { most: 'Most of my lengths', some: 'Some lengths, with natural new growth', none: 'It has grown out or been cut off', unknown: 'Not sure' },
+  },
+  {
+    key: 'treatmentWhen', section: 'Your nature', topic: 'Treatment timing',
+    title: 'When was your', accent: 'last treatment?',
+    prompt: 'A treatment can remain in your lengths well beyond two years.',
+    type: 'single', optional: true,
+    options: { recent: 'Within 3 months', six: '3–6 months ago', year: '6–12 months ago', two: '1–2 years ago', older: 'More than 2 years ago', unknown: 'Not sure' },
+  },
+  {
+    key: 'currentTexture', section: 'Your nature', topic: 'Current texture',
+    title: 'What shape do your', accent: 'treated lengths take?',
+    prompt: 'Think about the texture after the treatment, without hot tools or styling products. Your natural growth signature stays separate.',
+    type: 'single', optional: true,
+    options: { '1': 'Straight', '2': 'Wavy', '3': 'Curly', '4': 'Coily', unknown: 'Not sure' },
+  },
+  {
     key: 'elasticity',
     section: 'Your nature',
     topic: 'Elasticity',
@@ -469,6 +490,24 @@ export const questions: Question[] = [
     prompt: 'Every style tells a story. Pick yours.',
     type: 'styles',
     help: 'Pick every style you actually wear. A wash-day routine can change depending on the look you’re going for.',
+  },
+  {
+    key: 'extensionMethod', section: 'Your nature', topic: 'Extensions',
+    title: 'How are your', accent: 'extensions attached?',
+    type: 'single', optional: true,
+    options: { braided: 'Braided in / crochet', sewn: 'Sew-in', bonded: 'Tape-in / bonded / fusion', clip: 'Clip-ins or removable pieces', wig: 'Wig', unknown: 'Not sure' },
+  },
+  {
+    key: 'extensionFiber', section: 'Your nature', topic: 'Extension fiber',
+    title: 'What are your', accent: 'extensions made of?',
+    type: 'single', optional: true,
+    options: { human: 'Human hair', synthetic: 'Synthetic fiber', mixed: 'A blend', unknown: 'Not sure' },
+  },
+  {
+    key: 'extensionInstalled', section: 'Your nature', topic: 'Extension wear',
+    title: 'Are your extensions', accent: 'currently installed?',
+    type: 'single', optional: true,
+    options: { yes: 'Yes, I’m maintaining them', no: 'No, I’m preparing to install them', removable: 'I take them out regularly', unknown: 'Not sure' },
   },
   {
     key: 'wash',
@@ -582,6 +621,16 @@ export function completion(answers: Answers) {
     (100 * relevant.filter((question) => acceptsAnswer(question, answers[question.key])).length) /
       relevant.length,
   );
+}
+
+export function relevantQuestion(question: Question, answers: Answers) {
+  const treatments = Array.isArray(answers.treatments) ? answers.treatments : [];
+  const active = treatments.some((t) => !['none', 'unknown'].includes(t));
+  if (['treatedLength', 'treatmentWhen'].includes(question.key)) return active;
+  if (question.key === 'currentTexture') return treatments.some((t) => ['relaxed','permed','smoothing'].includes(t)) && answers.treatedLength !== 'none';
+  if (['extensionMethod','extensionFiber','extensionInstalled'].includes(question.key))
+    return Array.isArray(answers.styles) && answers.styles.some((s) => ['braid_extensions','knotless_braids','crochet','sew_in','wig','clip_ins','bonded_extensions'].includes(s));
+  return true;
 }
 
 export function editableAnswers(stored: Answers): Answers {

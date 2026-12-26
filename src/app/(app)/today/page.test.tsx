@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/lib/supabase/server', () => ({createClient: vi.fn().mockResolvedValue({auth:{getUser:vi.fn().mockResolvedValue({data:{user:null}})}})}));
+
 vi.mock('@/features/assessment/data', () => ({
   getHairProfile: vi.fn().mockResolvedValue({
     id: 'profile_test',

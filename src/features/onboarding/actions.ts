@@ -81,6 +81,13 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
     'concerns',
     'goals',
     'treatments',
+    'treatedLength',
+    'treatmentWhen',
+    'currentTexture',
+    'extensionMethod',
+    'extensionFiber',
+    'extensionInstalled',
+    'sport',
     'climate',
     'water',
     'styles',
@@ -123,6 +130,10 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
   const { error, data: saved } = await write.select('id').maybeSingle();
   if (error || !saved) return { error: 'Your answer couldn’t be saved. Try again.' };
 
+  if ((complete || expectedVersion) && fitChanged) {
+    // Notifications are derived from the newly persisted profile; never make profile saving depend on Grove.
+    try { await supabase.rpc('refresh_grove_activity'); } catch { /* retry when visiting Grove */ }
+  }
   if (complete || expectedVersion) {
     revalidatePath('/today');
     revalidatePath('/profile');

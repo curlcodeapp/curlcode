@@ -222,3 +222,17 @@ describe('label-based ingredient preferences', () => {
     expect(buildStageGroup(profile, [shampoo], 'air_dry', 'cleanse').candidates).toHaveLength(0);
   });
 });
+
+
+describe('current chemically altered texture', () => {
+  it('uses straight treated lengths instead of the natural coily pattern', () => {
+    const profile = { ...mockHairProfile, curlPattern: '4C' as const, assessment: {complete: true, answers: {patterns: ['4C'], treatments: ['relaxed'], treatedLength: 'most', currentTexture: '1'}} };
+    const curly = {...conditioner, name: 'Curly Hair Conditioner'};
+    expect(buildStageGroup(profile,[curly,conditioner],'air_dry','condition').candidates.map(x=>x.product.name)).toEqual([conditioner.name]);
+  });
+  it('uses curly treated lengths for a perm on naturally straight hair', () => {
+    const profile = { ...mockHairProfile, curlPattern: '1A' as const, assessment: {complete: true, answers: {patterns: ['1A'], treatments: ['permed'], treatedLength: 'most', currentTexture: '3'}} };
+    const curly = {...conditioner, name: 'Curly Hair Conditioner'};
+    expect(buildStageGroup(profile,[curly],'air_dry','condition').candidates).toHaveLength(1);
+  });
+});

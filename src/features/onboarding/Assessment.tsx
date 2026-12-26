@@ -10,11 +10,13 @@ import {
   editableAnswers,
   questionTopic,
   questions,
+  relevantQuestion,
   styles,
   textureGroups,
   type Answers,
 } from './questions';
 import { cityContext } from './city-context';
+import { resolveCityClimate, type ClimateResult } from './location-action';
 import { suggestedStyles } from './context';
 import { editAssessmentAnswer, saveAssessment } from './actions';
 
@@ -68,7 +70,7 @@ export function Assessment({
   const editIndex = questions.findIndex((question) => question.key === edit);
   const editing = editIndex >= 0;
   const unanswered = questions.findIndex(
-    (question) => !acceptsAnswer(question, prior[question.key]),
+    (question) => relevantQuestion(question, prior) && !acceptsAnswer(question, prior[question.key]),
   );
   const firstQuestion = editing ? editIndex : initial?.assessment?.complete ? 0 : unanswered;
   const [step, setStep] = useState(editing || Object.keys(prior).length ? firstQuestion : -1);
@@ -83,6 +85,8 @@ export function Assessment({
   const [confirmChoice, setConfirmChoice] = useState<string | string[] | null>(null);
   const [family, setFamily] = useState<Family | null>(() => selectedFamily(value));
   const [phase, setPhase] = useState<string | null>(null);
+  const [climateResult, setClimateResult] = useState<ClimateResult | null>(null);
+  const [climatePending, setClimatePending] = useState(false);
   const [styleGuide, setStyleGuide] = useState<keyof typeof styles | null>(null);
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressOrigin = useRef<{ x: number; y: number } | null>(null);
@@ -90,6 +94,8 @@ export function Assessment({
   const question = questions[step];
 
   function move(index: number, stored: Answers = answers) {
+    const direction = index < step ? -1 : 1;
+    if (!editing) while (index >= 0 && index < questions.length && !relevantQuestion(questions[index], stored)) index += direction;
     setStep(index);
     const next = questions[index];
     const answer = stored[next?.key] ?? (next?.key === 'climate' && cityContext(stored.city) ? ['humid', 'sunny'] : '');
@@ -138,6 +144,17 @@ export function Assessment({
     } finally {
       setPending(false);
     }
+  }
+
+  async function lookupClimate() {
+    if (climatePending || typeof answers.city !== 'string') return;
+    setClimatePending(true);
+    try {
+      const result = await resolveCityClimate(answers.city);
+      setClimateResult(result);
+      if (result.suggestions?.length && !answers.climate) setValue(result.suggestions);
+    } catch { setClimateResult({ message: 'Climate lookup is unavailable. Choose the conditions you experience.' }); }
+    finally { setClimatePending(false); }
   }
 
   function submit(event: FormEvent) {
@@ -241,7 +258,7 @@ export function Assessment({
   }
 
   const multi = Array.isArray(value) ? value : [];
-  const startingPatterns = answers.patterns ?? initial?.curlPattern;
+  const startingPatterns = ['most','some'].includes(String(answers.treatedLength)) && typeof answers.currentTexture === 'string' && /^[1-4]$/.test(answers.currentTexture) ? [answers.currentTexture] : answers.patterns ?? initial?.curlPattern;
   const recommendedStyles = suggestedStyles(
     Array.isArray(startingPatterns) ? startingPatterns : [startingPatterns ?? 'unknown'],
   );
@@ -482,10 +499,21 @@ export function Assessment({
             Use Barcelona, Spain
           </button>
         )}
+      {question.key === 'climate' && !cityContext(answers.city) && typeof answers.city === 'string' && answers.city.trim().length > 2 && (
+        <div className="alerith-panel grid gap-2">
+          <button type="button" className="alerith-secondary" disabled={climatePending} onClick={() => void lookupClimate()}>{climatePending ? 'Checking local climate…' : 'Suggest my climate'}</button>
+          <p className="alerith-muted text-sm">Optional: uses your city and country, not your address.</p>
+          {climateResult && <p role="status" className="alerith-muted text-sm">{climateResult.message}</p>}
+          {climateResult?.source && <p className="alerith-muted text-xs">Climate data: NASA POWER. Location: GeoNames / Open-Meteo. Suggestions are editable.</p>}
+        </div>
+      )}
       {question.key === 'climate' && cityContext(answers.city) && (
         <p className="alerith-muted text-sm">
           {cityContext(answers.city)?.climate} Suggested answers can be changed.
         </p>
+      )}
+      {question.key === 'water' && !cityContext(answers.city) && (
+        <p className="alerith-muted text-sm">Hardness varies by supply zone and treatment at home. In the US, consult your <a className="alerith-inline" href="https://www.epa.gov/ccr" target="_blank" rel="noreferrer">local water quality report</a>; elsewhere, check your municipal supplier. If you have a softener, choose the water you actually use.</p>
       )}
       {question.key === 'water' && cityContext(answers.city) && (
         <p className="alerith-muted text-sm">

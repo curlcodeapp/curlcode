@@ -2,6 +2,8 @@ import type { GoalFocus } from '@/features/assessment/fields';
 import type { CatalogProduct } from '@/features/catalog/data';
 import {
   answerList,
+  effectivePatterns,
+  hasTreatedLengths,
   hasStraightOrUnknownPattern,
   stylesForProfile,
 } from '@/features/onboarding/context';
@@ -150,7 +152,7 @@ export interface PreviewPick extends Selection {
 
 export function profileConditions(profile: HairProfile) {
   return {
-    curlPattern: profile.curlPattern,
+    curlPattern: effectivePatterns(profile)[0],
     thickness: profile.thickness,
     porosity: profile.porosity,
     focus: profile.goalFocus === 'shedding' ? 'general' : profile.goalFocus,
@@ -197,10 +199,11 @@ export function priorGoals(profile: HairProfile) {
     ...(concerns.includes('breakage') || concerns.includes('split_ends')
       ? ['FR08', 'FR09', 'FR10']
       : []),
-    ...(concerns.includes('chemical_damage') ? ['FR07', 'FR06'] : []),
+    ...(concerns.includes('chemical_damage') || hasTreatedLengths(profile) ? ['FR07', 'FR06', 'FR09'] : []),
     ...(concerns.includes('dryness') ? ['FR02', 'FR01'] : []),
     ...(concerns.includes('frizz') ? ['FR14', 'FR04'] : []),
     ...(answerList(profile, 'climate').includes('humid') ? ['FR13', 'FR22'] : []),
+    ...(profile.assessment?.answers.water === 'hard' || answerList(profile,'sport').some(s => s === 'pool' || s === 'ocean') ? ['FR25'] : []),
     ...growth.flatMap(
       (goal) =>
         ({
@@ -280,7 +283,7 @@ export function isEligible(profile: HairProfile, product: CatalogProduct, stage:
     stageMatch &&
     (product.textureAudience !== 'coily' ||
       (!hasStraightOrUnknownPattern(profile) &&
-        (/^4/.test(profile.curlPattern) || answerList(profile, 'patterns').some((pattern) => /^4/.test(pattern))))) &&
+        effectivePatterns(profile).some((pattern) => /^4/.test(pattern)))) &&
     fit(profile, product) !== 'mismatch' &&
     (!hasStraightOrUnknownPattern(profile) ||
       (stage !== 'define' &&
@@ -346,7 +349,8 @@ export function buildCandidateGroups(
       : 'condition';
   const stages: WashStage[] = ['cleanse', conditioning];
   const finish = styles[style].finish;
-  if (finish !== 'locs') stages.push('leave_in');
+  const installed = extensionCare(profile,style).installed;
+  if (finish !== 'locs' && !installed) stages.push('leave_in');
   if (finish === 'heat') stages.push('heat_protect');
   if (finish === 'define' && !hasStraightOrUnknownPattern(profile)) stages.push('define');
 
@@ -365,8 +369,7 @@ export function buildStageGroup(
     (stage === 'leave_in' && styles[style].finish === 'locs')
   )
     return { stage, candidates: [] };
-  const textures = answerList(profile, 'patterns');
-  const patterns = textures.length ? textures : [profile.curlPattern];
+  const patterns = effectivePatterns(profile);
   const priority = [
     ...new Set([
       ...(stage === 'heat_protect' ? defaultPriorities[stage] : []),
@@ -545,15 +548,29 @@ function personalReason(profile: HairProfile, stage: WashStage, reason: string):
       return 'You want more moisture; this is one way to support that between washes.';
   }
   if (reason === 'FR11' || reason === 'FR12') return 'Your chosen textured style needs shape and hold, not just conditioning.';
-  if (reason === 'FR06' || reason === 'FR07') return 'You selected chemical damage; this is support for the feel of treated hair, not a promise to reverse damage.';
+  if (reason === 'FR06' || reason === 'FR07') return hasTreatedLengths(profile) ? 'Your treated lengths may need extra care and gentle handling. This supports their condition rather than reversing chemical changes.' : 'You mentioned chemical damage; this supports the feel of weakened hair rather than promising to reverse damage.';
   if (stage === 'cleanse' && profile.scalpType === 'oily') return 'Since your scalp tends to feel oily, focus cleansing at the roots and let the rinse carry the lather through the lengths.';
   if (stage === 'cleanse' && profile.scalpType === 'dry') return 'Since your scalp tends to feel dry, pay attention to comfort and avoid washing more aggressively than you need.';
   if (reason === 'profile') return `Your strands are ${profile.thickness}, so the labeled thickness range is relevant to your routine.`;
   return undefined;
 }
 
+export function extensionCare(profile: HairProfile, style: StyleId) {
+  const extensionStyles = ['braid_extensions','knotless_braids','crochet','sew_in','wig','clip_ins','bonded_extensions'];
+  const answers = profile.assessment?.answers ?? {};
+  const relevant = extensionStyles.includes(style);
+  const installed = relevant && answers.extensionInstalled === 'yes' && !['wig','clip_ins'].includes(style);
+  const notes = !relevant ? [] : [
+    installed ? 'While installed, focus cleansing on accessible scalp areas and keep attachments undisturbed. Follow your stylist’s wash and drying instructions.' : 'Before installation, detangle gently and start with clean, conditioned natural hair. Avoid excessive tension.',
+    style === 'bonded_extensions' ? 'Keep oils, heavy conditioners and unapproved products away from bonded or taped attachment points.' : 'Dry the scalp and attachment areas thoroughly. Do not pull tightly when refreshing.',
+    answers.extensionFiber === 'synthetic' ? 'Synthetic fibers need fiber-specific care; avoid hot tools unless the manufacturer explicitly says the fiber is heat-safe.' : 'Use the extension supplier’s directions for care of the added hair; the picks here are for your own hair.',
+    'For takedown, follow the attachment method’s instructions, work slowly and avoid forcing knots. Seek professional removal for bonded methods.',
+  ];
+  return {installed,notes};
+}
+
 export function describeRoutine(profile: HairProfile, style: StyleId): string {
-  const patterns = answerList(profile, 'patterns').filter((pattern) => pattern !== 'unknown');
+  const patterns = effectivePatterns(profile).filter((pattern) => pattern !== 'unknown');
   const texture = patterns.length ? patterns.join(' / ') : profile.curlPattern;
   const knownTexture = texture !== 'unknown' ? `${texture} texture` : 'natural texture';
   const concerns = answerList(profile, 'concerns');
@@ -571,5 +588,7 @@ export function describeRoutine(profile: HairProfile, style: StyleId): string {
     : finish === 'locs' ? ' With locs, keeping residue in mind matters; follow your loctician’s care advice.'
     : finish === 'prep' ? ' Start with the hair underneath; this plan is wash-day preparation, not installation or extension maintenance.'
     : ' Keep the finish flexible so your hair can move naturally.';
-  return `Your ${knownTexture} has a flow of its own. For ${styles[style].label.toLowerCase()}, the focus is ${priority}.${styleNote}`;
+  const treatedNote = hasTreatedLengths(profile) ? ' Your treated lengths and new growth may behave differently, so the routine prioritizes gentle handling and care for the texture you wear now.' : '';
+  const extensions = extensionCare(profile,style).notes;
+  return `Your ${knownTexture} has a flow of its own. For ${styles[style].label.toLowerCase()}, the focus is ${priority}.${extensions.length ? '' : styleNote}${treatedNote}${extensions.length ? ' ' + extensions.join(' ') : ''}`;
 }

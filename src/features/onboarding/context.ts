@@ -29,7 +29,7 @@ export function stylesForProfile(profile: HairProfile): StyleId[] {
   return selected.length
     ? selected
     : [
-        profile.curlPattern.startsWith('1') || profile.curlPattern === 'unknown'
+        hasStraightOrUnknownPattern(profile)
           ? 'air_dry'
           : 'wash_and_go',
       ];
@@ -47,11 +47,21 @@ export function washCycleDays(profile: HairProfile) {
     : 7;
 }
 
+export function effectivePatterns(profile: HairProfile): string[] {
+  const answers = profile.assessment?.answers ?? {};
+  const natural = answerList(profile, 'patterns');
+  const base = natural.length ? natural : [profile.curlPattern];
+  const altered = answerList(profile, 'treatments').some((t) => ['relaxed','permed','smoothing'].includes(t));
+  if (!altered || !['most','some'].includes(String(answers.treatedLength))) return base;
+  const current = answers.currentTexture;
+  if (typeof current !== 'string' || !/^[1-4]$/.test(current)) return ['unknown'];
+  return answers.treatedLength === 'some' ? [...new Set([current,...base])] : [current];
+}
+
 export function hasStraightOrUnknownPattern(profile: HairProfile) {
-  const patterns = answerList(profile, 'patterns');
-  return (
-    profile.curlPattern === 'unknown' ||
-    profile.curlPattern.startsWith('1') ||
-    patterns.some((pattern) => pattern === 'unknown' || pattern.startsWith('1'))
-  );
+  return effectivePatterns(profile).some((pattern) => pattern === 'unknown' || pattern.startsWith('1'));
+}
+
+export function hasTreatedLengths(profile: HairProfile) {
+  return answerList(profile,'treatments').some((t) => ['dyed','bleached','relaxed','permed','smoothing'].includes(t)) && profile.assessment?.answers.treatedLength !== 'none';
 }
