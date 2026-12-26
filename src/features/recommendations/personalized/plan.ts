@@ -28,7 +28,7 @@ export const washStages = [
 export type WashStage = (typeof washStages)[number];
 
 export const stageLabels: Record<WashStage, string> = {
-  pre_poo: 'Before shampoo',
+  pre_poo: 'Pre-shampoo prep / mineral removal',
   detangle: 'Detangle',
   cleanse: 'Cleanse',
   clarify: 'Clarify (occasional wash)',
@@ -38,17 +38,17 @@ export const stageLabels: Record<WashStage, string> = {
   leave_in: 'Leave-in',
   moisturize: 'Moisturize',
   heat_protect: 'Heat protection',
-  define: 'Define',
+  define: 'Style / shape & hold',
   seal: 'Finish',
   refresh: 'Refresh',
 };
 
 const stageReasons: Record<WashStage, string> = {
-  pre_poo: 'Start here before shampooing.',
+  pre_poo: 'Use before shampoo only as the label directs when mineral removal is needed; not necessarily every wash.',
   detangle: 'Work it through before detangling. Follow the label for when to rinse.',
   cleanse: 'Start wash day by working this through your scalp and rinsing it out.',
   clarify:
-    'Reach for this when your regular wash leaves buildup behind. Follow the label for how often to use it.',
+    'Use instead of your regular cleanser when buildup calls for it, not automatically as a second shampoo. Recondition as needed.',
   condition: 'Use after shampoo and rinse it out.',
   deep_condition: 'Reach for this on the washes when your hair needs a little extra conditioning.',
   protein_treatment: 'Use this treatment as directed on the label.',
@@ -56,7 +56,7 @@ const stageReasons: Record<WashStage, string> = {
   moisturize: 'Run this through the sections that feel dry.',
   heat_protect:
     'Put this on before you pick up your hot tools. Follow the label for how much to use.',
-  define: 'Work this through as you style to bring out your natural shape.',
+  define: 'Apply as directed while creating your chosen style, whether shaping curls, twists or a set.',
   seal: 'Use a little to finish where your hair needs it.',
   refresh: 'Try this between washes when your style needs a touch-up.',
 };
@@ -148,6 +148,7 @@ export interface PreviewPick extends Selection {
   sourceUrl: string;
   explanation: string;
   imageUrl?: string;
+  supportedFrs?: string[];
 }
 
 export function profileConditions(profile: HairProfile) {
@@ -197,10 +198,24 @@ export function priorGoals(profile: HairProfile) {
       ? ['FR17']
       : []),
     ...(concerns.includes('breakage') || concerns.includes('split_ends')
-      ? ['FR08', 'FR09', 'FR10']
+      ? ['FR08', 'FR09', 'FR10', ...(concerns.includes('breakage')?['FR05']:[])]
       : []),
     ...(concerns.includes('chemical_damage') || hasTreatedLengths(profile) ? ['FR07', 'FR06', 'FR09'] : []),
     ...(concerns.includes('dryness') ? ['FR02', 'FR01'] : []),
+    ...(concerns.includes('heat_damage') ? ['FR07','FR15'] : []),
+    ...(concerns.includes('traction_alopecia') ? ['FR21','FR08'] : []),
+    ...(concerns.includes('dandruff') ? ['FR19'] : []),
+    ...(concerns.includes('excessive_shedding') ? ['FR20'] : []),
+    ...(profile.assessment?.answers.elasticity==='low'?['FR05','FR08']:[]),
+    ...(profile.assessment?.answers.porosity==='low'?['FR03']:profile.assessment?.answers.porosity==='high'?['FR02','FR07']:[]),
+    ...(profile.assessment?.answers.thickness==='fine'?['FR08']:[]),
+    ...(profile.assessment?.answers.scalp==='dry'?['FR18']:[]),
+    ...(profile.assessment?.answers.luster==='matte'?['FR24','FR04']:[]),
+    ...(answerList(profile,'climate').includes('dry')?['FR01','FR02']:[]),
+    ...(answerList(profile,'climate').includes('sunny')||answerList(profile,'sport').includes('outdoor')?['FR16']:[]),
+    ...(answerList(profile,'sport').some(s=>s==='ocean'||s==='pool')?['FR26']:[]),
+    ...(answerList(profile,'sport').some(s=>s==='outdoor'||s==='indoor')?['FR17']:[]),
+    ...(Number(profile.assessment?.answers.wash)>=21?['FR17','FR25']:[]),
     ...(concerns.includes('frizz') ? ['FR14', 'FR04'] : []),
     ...(answerList(profile, 'climate').includes('humid') ? ['FR13', 'FR22'] : []),
     ...((profile.assessment?.answers.water === 'hard' && !answerList(profile,'waterTreatment').includes('softener')) || answerList(profile,'sport').some(s => s === 'pool' || s === 'ocean') ? ['FR25'] : []),
@@ -347,12 +362,14 @@ export function buildCandidateGroups(
     preferDeepConditioning && products.some((p) => isEligible(profile, p, 'deep_condition'))
       ? 'deep_condition'
       : 'condition';
-  const needs = priorGoals(profile);
+  const needs = routineTargets(profile,style);
   const stages: WashStage[] = [];
-  if (needs.includes('FR09') && products.some(p=>isEligible(profile,p,'detangle'))) stages.push('detangle');
+  const mineral=profile.assessment?.answers.water==='hard'&&!answerList(profile,'waterTreatment').includes('softener');
+  if (mineral && products.some(p=>p.subtype==='mineral_remover'&&isEligible(profile,p,'pre_poo'))) stages.push('pre_poo');
+  if (needs.includes('FR09') && style!=='locs' && !extensionCare(profile,style).installed && products.some(p=>isEligible(profile,p,'detangle'))) stages.push('detangle');
   const clarify = needs.includes('FR25') || (style==='locs' && Number(profile.assessment?.answers.wash)>=21);
   stages.push('cleanse');
-  if (clarify && products.some(p=>isEligible(profile,p,'clarify'))) stages.push('clarify');
+  if (clarify && products.some(p=>p.frCoverage.some(fr=>fr.frId==='FR25')&&isEligible(profile,p,'clarify'))) stages.push('clarify');
   if (needs.includes('FR06') && style!=='locs' && products.some(p=>isEligible(profile,p,'protein_treatment'))) stages.push('protein_treatment');
   stages.push(conditioning);
   const finish = styles[style].finish;
@@ -360,6 +377,7 @@ export function buildCandidateGroups(
   if (finish !== 'locs' && !installed) stages.push('leave_in');
   if (finish === 'heat') stages.push('heat_protect');
   if ((finish === 'define' || ['two_strand_twists','natural_braids_twists','cornrows','roller_set'].includes(style)) && !hasStraightOrUnknownPattern(profile)) stages.push('define');
+  if (!['locs','healthy_recovery'].includes(style) && !installed && needs.some(fr=>['FR14','FR24','FR29','FR23'].includes(fr)) && products.some(p=>isEligible(profile,p,'seal'))) stages.push('seal');
 
   return stages.map((stage) => buildStageGroup(profile, products, style, stage));
 }
@@ -380,7 +398,7 @@ export function buildStageGroup(
   const priority = [
     ...new Set([
       ...(stage === 'heat_protect' ? defaultPriorities[stage] : []),
-      ...routineTargets(profile,style).filter((fr) => stage === 'cleanse' || stage === 'clarify' || !['FR17', 'FR25'].includes(fr)),
+      ...routineTargets(profile,style).filter((fr) => ['cleanse','clarify','pre_poo'].includes(stage) || !['FR17', 'FR25'].includes(fr)),
       ...(stage === 'condition' && patterns.some((pattern) => /^4/.test(pattern))
         ? ['FR09', 'FR10']
         : []),
@@ -407,7 +425,7 @@ export function buildStageGroup(
     ),
   }));
   const candidates = products
-    .filter((product) => isEligible(profile, product, stage))
+    .filter((product) => isEligible(profile, product, stage) && (stage!=='pre_poo'||product.subtype==='mineral_remover') && (stage!=='seal'||product.subtype!=='edge_control'||['laid','occasional'].includes(String(profile.assessment?.answers.edges))))
     .map((product) => {
       const supported = new Set(product.frCoverage.map(({ frId }) => frId));
       const matched = priority.filter((fr) => supported.has(fr));
@@ -450,14 +468,65 @@ export function buildStageGroup(
       top.push(candidate);
     }
   }
+  for (const fr of routineTargets(profile,style)) {
+    if(top.length>=24)break;
+    if(!top.some(c=>c.product.frCoverage.some(f=>f.frId===fr))){const best=candidates.find(c=>c.product.frCoverage.some(f=>f.frId===fr));if(best&&!top.includes(best))top.push(best);}
+  }
   return { stage, candidates: top };
 }
 
+// Core style mechanisms from the original StyleMechanisms worksheet; newer styles are explicit provisional extensions.
+const styleNeeds: Partial<Record<StyleId,string[]>>={
+ blow_dry:['FR15','FR23','FR29'], natural_press:['FR15','FR23','FR13','FR29','FR24'],
+ flat_iron:['FR15','FR23','FR29'], curling_iron:['FR15','FR12','FR29'],
+ wash_and_go:['FR11','FR12','FR29'], defined_curls:['FR11','FR12','FR29'],
+ braid_out:['FR09','FR11','FR10','FR29','FR12'],twist_out:['FR09','FR11','FR10','FR29','FR12'],
+ natural_braids_twists:['FR21','FR09','FR08','FR29'],two_strand_twists:['FR21','FR09','FR08','FR29','FR12'],cornrows:['FR21','FR09','FR08','FR29'],
+ braid_extensions:['FR21','FR08','FR29'],knotless_braids:['FR21','FR08','FR29'],crochet:['FR21','FR08','FR29'],wig:['FR21','FR08','FR29'],sew_in:['FR21','FR08','FR29'],clip_ins:['FR21','FR08','FR29'],bonded_extensions:['FR21','FR08','FR29'],
+ locs:['FR21','FR17','FR25','FR29'], roller_set:['FR12','FR29'],heatless_waves:['FR12','FR29'],maximum_volume:['FR27'],afro:['FR27','FR09'],slick_back:['FR23','FR14','FR29'],low_bun:['FR21','FR29'],high_bun:['FR21','FR29'],loose_bun:['FR08','FR29'],ponytail:['FR21','FR29']
+};
 export function routineTargets(profile: HairProfile, style: StyleId): string[] {
- const finish=styles[style].finish;
- return [...new Set([...priorGoals(profile),...(finish==='heat'?['FR15']:[]),...(finish==='define'||['two_strand_twists','natural_braids_twists','cornrows','roller_set'].includes(style)?['FR12']:[]),...(style==='locs'&&Number(profile.assessment?.answers.wash)>=21?['FR25']:[])])];
+ const base=[...priorGoals(profile),...(styleNeeds[style]??[])];
+ // Curl clumping is only applicable where the requested look uses natural texture.
+ return [...new Set(base.filter(fr=>fr!=='FR11'||!hasStraightOrUnknownPattern(profile)))];
+}
+export const routineCare: Record<string,string> = {
+ FR03:'Give clean sections time to wet and condition; avoid excessive heat.',
+ FR05:'Use gentle handling and avoid forcing wet strands. Elasticity is not a diagnosis or automatic indication for protein.',
+ FR08:'Detangle in small sections, avoid pulling and protect ends from friction. Split ends cannot be permanently repaired.',
+ FR15:'Use a labeled heat protectant as directed, limit temperature and passes; do not use direct heat on damaged hair.',
+ FR16:'Limit prolonged direct sun; use a hat or other suitable physical shade.',
+ FR19:'Persistent, painful or inflamed flaking needs professional evaluation rather than an assumed cosmetic solution.',
+ FR20:'Persistent or sudden shedding warrants professional advice. No product can be assumed to increase growth.',
+ FR21:'Keep styles and attachments comfortable, avoid sustained pulling and remove them gently.',
+ FR26:'After a stripping or clarifying wash, recondition the lengths as appropriate to the style.',
+ FR29:'Preserve the style with gentle nighttime protection and a compatible refresh strategy.',
+};
+function optimizeWholeRoutine(groups:CandidateGroup[],targets:string[]):Selection[]{
+ type State={picks:Selection[];used:Set<string>;covered:Set<string>;penalty:number};
+ const weights=new Map(targets.map((fr,i)=>[fr,Math.max(1,targets.length-i)/targets.length+1]));
+ const score=(s:State)=>s.picks.length*1000+[...s.covered].reduce((n,fr)=>n+(weights.get(fr)??0)*10,0)-s.penalty;
+ let states:State[]=[{picks:[],used:new Set(),covered:new Set(),penalty:0}];
+ for(const group of groups){
+ const next:State[]=[];
+ for(const state of states){
+ const choices=group.candidates.filter(c=>!state.used.has(c.product.id));
+ if(!choices.length){next.push(state);continue;}
+ for(const c of choices){
+ const used=new Set(state.used);used.add(c.product.id);
+ const covered=new Set(state.covered);c.product.frCoverage.forEach(f=>covered.add(f.frId));
+ const repeat=state.picks.filter(p=>groups.find(g=>g.stage===p.stage)?.candidates.find(x=>x.product.id===p.productId)?.product.brand===c.product.brand).length;
+ next.push({picks:[...state.picks,{stage:group.stage,productId:c.product.id,reason:c.reasons[0]}],used,covered,penalty:state.penalty+(c.formulationFit??0)*35+(c.rank??0)*.35+Math.max(0,c.audience??0)*2+repeat*.2-(c.textureSupport??0)*.15});
+ }
+ // Retain a path that skips an optional duplicate candidate, when necessary to cover a later stage.
+ next.push(state);
+ }
+ states=next.sort((a,b)=>score(b)-score(a)).slice(0,128);
+ }
+ return states[0]?.picks??[];
 }
 export function selectByCatalog(groups: CandidateGroup[], targets?: string[]): Selection[] {
+  if(targets?.length)return optimizeWholeRoutine(groups,targets);
   const covered = new Set<string>();
   const used = new Set<string>();
   const brandUse = new Map<string, number>();
@@ -535,6 +604,7 @@ export function describeSelections(
       name: product.name,
       brand: product.brand,
       sourceUrl: product.sourceUrl,
+      supportedFrs: product.frCoverage.map(f=>f.frId),
       ...(product.imageUrl ? { imageUrl: product.imageUrl } : {}),
       explanation: [
         stageReasons[selection.stage],

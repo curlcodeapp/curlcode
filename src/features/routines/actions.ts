@@ -103,7 +103,7 @@ export async function loadRoutinePicks(style: string, stage: WashStage) {
   if (!profile) return [];
   const group = buildStageGroup(profile, products, style, stage);
   return describeSelections(
-    group.candidates.map(({ product, reasons }) => ({
+    group.candidates.slice(0,3).map(({ product, reasons }) => ({
       stage,
       productId: product.id,
       reason: reasons[0],

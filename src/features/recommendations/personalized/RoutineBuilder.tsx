@@ -12,6 +12,7 @@ import { saveOwnedProduct } from '@/features/inventory/actions';
 import type { OwnedProduct } from '@/features/inventory/data';
 import { buildCatalogRoutine, type RoutinePreview } from './actions';
 import { stageLabels, washStages, type PreviewPick, type WashStage } from './plan';
+import {frDefinitions} from '@/config/fr-definitions';
 
 type OwnedChoice = Pick<OwnedProduct, 'id' | 'name' | 'brand' | 'use_for' | 'catalog_product_id'>;
 type StepDraft = {
@@ -93,7 +94,7 @@ function Draft({
     })),
   );
   const [collection, setCollection] = useState(owned);
-  const [view, setView] = useState<'intro' | 'own' | 'picks'>('intro');
+  const [view, setView] = useState<'intro' | 'own' | 'picks'>(preview.manual?'own':'picks');
   const [adding, setAdding] = useState<WashStage | null>(null);
   const [entry, setEntry] = useState<WashStage | null>(null);
   const [error, setError] = useState('');
@@ -127,9 +128,7 @@ function Draft({
         {
           stage,
           options,
-          pick: options.find(
-            (pick) => !collected.some(({ productId }) => productId === pick.productId),
-          ),
+          pick: undefined,
         },
       ]);
     } catch {
@@ -324,7 +323,7 @@ function Draft({
                 ))}
             </select>
           </label>}
-          {preview.coverage && preview.coverage.missing.length>0 && <p className="alerith-muted text-sm" role="status">Some of your care priorities still lack reviewed product evidence in this draft. This is not a complete coverage claim.</p>}
+          {preview.coverage && <details className="alerith-panel grid gap-2"><summary className="cursor-pointer font-semibold">What your routine addresses</summary><p className="alerith-muted text-sm">Each priority is checked against the selected products’ reviewed FR evidence. Care guidance may help, but is not a product coverage claim.</p>{preview.coverage.target.map(fr=>{const covered=steps.some(s=>!s.owned&&s.pick?.supportedFrs?.includes(fr));return <p key={fr} className="text-sm">{covered?'✓':'○'} {frDefinitions.find(d=>d.frId===fr)?.uxLabel??fr}{covered?' — product evidence':' — reviewed product evidence not found'}</p>;})}{preview.careNotes?.map(n=><p key={n.fr} className="alerith-muted text-sm">{n.note}</p>)}</details>}
           {error && (
             <p role="alert" className="alerith-error">
               {error}
@@ -436,13 +435,14 @@ export function RoutineBuilder({
             </optgroup>
           </select>
         </label>
-        <button type="submit" className="alerith-primary" disabled={pending}>
+        <button type="submit" name="mode" value="generated" className="alerith-primary" disabled={pending}>
           {pending
             ? 'Building your routine…'
             : preview.picks
               ? 'Rebuild routine'
-              : 'Build my routine'}
+              : 'Generate my complete routine'}
         </button>
+        <button type="submit" name="mode" value="manual" className="alerith-secondary" disabled={pending}>Build my own from scratch</button>
       </form>
       {pending && (
         <div className="alerith-panel alerith-water alerith-loading" role="status">

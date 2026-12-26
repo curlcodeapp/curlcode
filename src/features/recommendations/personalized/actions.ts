@@ -10,6 +10,7 @@ import {
   describeRoutine,
   planningWarnings,
   routineTargets,
+  routineCare,
   selectByCatalog,
   stageLabels,
 } from './plan';
@@ -20,6 +21,8 @@ export interface RoutinePreview {
   picks?: PreviewPick[];
   summary?: string;
   coverage?: { target: string[]; missing: string[] };
+  careNotes?: {fr:string;note:string}[];
+  manual?: boolean;
   alternatives?: Partial<Record<WashStage, PreviewPick[]>>;
   unavailableStages?: WashStage[];
   plannedStages?: WashStage[];
@@ -40,6 +43,7 @@ export async function buildCatalogRoutine(
 
   const style = formData?.get('style') ?? stylesForProfile(profile)[0];
   if (!isStyleId(style)) return { error: 'Choose a hairstyle.' };
+  if(formData?.get('mode')==='manual')return {style,manual:true,picks:[],plannedStages:[],requestId:crypto.randomUUID()};
   const warnings = planningWarnings(profile, style);
   if (warnings.length) return { error: warnings.join(' ') };
   const products = await listCatalogProducts();
@@ -50,7 +54,7 @@ export async function buildCatalogRoutine(
   const coverage = (picks: typeof catalog) => new Set(picks.flatMap(p=>products.find(x=>x.id===p.productId)?.frCoverage.map(f=>f.frId)??[]));
   const catalogCoverage=coverage(catalog);
   const aiCoverage=ai?coverage(ai):new Set<string>();
-  const useAI=Boolean(ai)&&targets.every(fr=>!catalogCoverage.has(fr)||aiCoverage.has(fr));
+  const useAI=Boolean(ai)&&targets.every(fr=>!catalogCoverage.has(fr)||aiCoverage.has(fr))&&ai?.every(p=>{const group=groups.find(g=>g.stage===p.stage);const selected=group?.candidates.find(c=>c.product.id===p.productId);const fallback=group?.candidates.find(c=>c.product.id===catalog.find(x=>x.stage===p.stage)?.productId);return (selected?.formulationFit??0)<=(fallback?.formulationFit??0);});
   const selections = useAI && ai ? ai : catalog;
   const covered=coverage(selections);
   const selectedStages = new Set(selections.map(({ stage }) => stage));
@@ -61,7 +65,7 @@ export async function buildCatalogRoutine(
     groups.map(({ stage, candidates }) => [
       stage,
       describeSelections(
-        [...candidates.filter(c=>c.product.id===selections.find(s=>s.stage===stage)?.productId),...candidates.filter(c=>c.product.id!==selections.find(s=>s.stage===stage)?.productId)].slice(0,3).map(({ product, reasons }) => ({
+        [...candidates.filter(c=>c.product.id===selections.find(s=>s.stage===stage)?.productId),...candidates.filter(c=>c.product.id!==selections.find(s=>s.stage===stage)?.productId).filter(c=>{const remaining=coverage(selections.filter(s=>s.stage!==stage));c.product.frCoverage.forEach(f=>remaining.add(f.frId));return targets.every(fr=>!covered.has(fr)||remaining.has(fr));})].slice(0,3).map(({ product, reasons }) => ({
           stage,
           productId: product.id,
           reason: reasons[0],
@@ -82,6 +86,7 @@ export async function buildCatalogRoutine(
     style,
     summary: describeRoutine(profile, style),
     coverage:{target:targets,missing:targets.filter(fr=>!covered.has(fr))},
+    careNotes:targets.flatMap(fr=>routineCare[fr]?[{fr,note:routineCare[fr]}]:[]),
     picks: describeSelections(selections, groups, profile),
     alternatives,
     plannedStages: groups.map(({ stage }) => stage),

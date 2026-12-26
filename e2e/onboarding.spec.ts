@@ -35,12 +35,14 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await expect(page.getByRole('heading', { name: /felt lately/ })).toBeVisible();
   await page.getByRole('button', { name: 'Not sure', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /live/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /roots live/ })).toBeVisible();
   await page.getByRole('button', { name: 'Skip for now' }).click();
   await page.getByRole('button', { name: 'Humid', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('heading', { name: /tap water/ })).toBeVisible();
   await page.getByRole('button', { name: 'Skip for now' }).click();
+  await expect(page.getByRole('heading', {name:/do you wash with/})).toBeVisible();
+  await page.getByRole('button',{name:'Skip for now'}).click();
   await expect(page.getByText('Your world complete')).toBeVisible();
   await page.getByRole('button', { name: 'Continue to your nature' }).click();
 

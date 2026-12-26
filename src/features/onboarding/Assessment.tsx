@@ -16,6 +16,7 @@ import {
   type Answers,
 } from './questions';
 import { questionWhy } from './guidance';
+import { ZipCityPicker } from './ZipCityPicker';
 import { cityContext } from './city-context';
 import { resolveCityClimate, type ClimateResult } from './location-action';
 import { suggestedStyles } from './context';
@@ -156,7 +157,7 @@ export function Assessment({
     try {
       const result = await resolveCityClimate(answers.city);
       setClimateResult(result);
-      if (result.suggestions?.length && !answers.climate) setValue(result.suggestions);
+      if (result.suggestions?.length && !answers.climate) setValue(previous=>Array.isArray(previous)&&previous.length?previous:result.suggestions!);
     } catch { setClimateResult({ message: 'Climate lookup is unavailable. Choose the conditions you experience.' }); }
     finally { setClimatePending(false); }
   }
@@ -215,7 +216,7 @@ export function Assessment({
     );
   if (phase && question) {
     return (
-      <section className="alerith-panel alerith-water alerith-step alerith-quiz-screen grid gap-4 text-center">
+      <section className="alerith-panel alerith-water alerith-step alerith-quiz-screen alerith-ceremony grid gap-4 text-center">
         <button type="button" className="alerith-secondary justify-self-start" aria-label="Previous question" onClick={() => {setPhase(null);move(step-1);}}>←</button>
         <div className="alerith-ceremony"><GrowthRings animate /></div>
         <p className="alerith-label">{phase} complete</p>
@@ -334,7 +335,7 @@ export function Assessment({
         <p className="alerith-muted text-sm">Choose all that apply.</p>
       )}
       {['climate', 'goals', 'styles', 'treatments'].includes(question.key) && (
-        <Currents
+        question.key==='styles'?<svg viewBox="0 0 360 142" className="current-art" aria-hidden="true">{Array.from({length:9},(_,i)=><path key={i} d={Array.from({length:81},(_,j)=>{const a=j*Math.PI/40,r=12+(i%3)*7;const v=r*(1+.42*Math.cos(5*a));return (j?'L':'M')+(30+i*38+v*Math.cos(a))+','+(70+30*Math.sin(i*1.1)+v*Math.sin(a));}).join(' ')+'Z'} fill="none" stroke={['#FFB88A','#337B8D','#D9F35B'][i%3]} strokeWidth="1.3"/>)}</svg>:<Currents
           kind={
             question.key === 'treatments' ? 'roots' : 'flow'
           }
@@ -450,7 +451,8 @@ export function Assessment({
           )}
         </>
       )}
-      {(question.type === 'text' || question.type === 'date') && (
+      {question.key === 'city' && <ZipCityPicker value={typeof value==='string'?value:''} onChange={setValue}/>}
+      {question.key !== 'city' && (question.type === 'text' || question.type === 'date') && (
         <input
           aria-labelledby="question-title"
           value={typeof value === 'string' ? value : ''}
@@ -491,7 +493,7 @@ export function Assessment({
           <button type="button" className="alerith-secondary" disabled={climatePending} onClick={() => void lookupClimate()}>{climatePending ? 'Checking local climate…' : 'Suggest my climate'}</button>
           <p className="alerith-muted text-sm">Optional: uses your city and country, not your address.</p>
           {climateResult && <p role="status" className="alerith-muted text-sm">{climateResult.message}</p>}
-          {climateResult?.source && <p className="alerith-muted text-xs">Climate data: NASA POWER. Location: GeoNames / Open-Meteo. Suggestions are editable.</p>}
+          {climateResult?.source && <p className="alerith-muted text-xs">Climate data: NASA POWER. Location: GeoNames / Zippopotam.us or Open-Meteo. Suggestions are editable.</p>}
         </div>
       )}
       {question.key === 'climate' && cityContext(answers.city) && (
@@ -504,15 +506,7 @@ export function Assessment({
       )}
       {question.key === 'water' && cityContext(answers.city) && (
         <p className="alerith-muted text-sm">
-          {cityContext(answers.city)?.water}{' '}
-          <a
-            className="alerith-inline"
-            href={cityContext(answers.city)?.waterSource}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Look up water hardness
-          </a>
+          {cityContext(answers.city)?.water}
         </p>
       )}
       {(question.type === 'single' || question.type === 'multi') && (
