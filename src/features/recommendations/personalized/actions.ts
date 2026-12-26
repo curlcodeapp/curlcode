@@ -9,6 +9,7 @@ import {
   describeSelections,
   describeRoutine,
   planningWarnings,
+  routineTargets,
   selectByCatalog,
   stageLabels,
 } from './plan';
@@ -18,6 +19,7 @@ import { rankWithOpenAI } from './ranker';
 export interface RoutinePreview {
   picks?: PreviewPick[];
   summary?: string;
+  coverage?: { target: string[]; missing: string[] };
   alternatives?: Partial<Record<WashStage, PreviewPick[]>>;
   unavailableStages?: WashStage[];
   plannedStages?: WashStage[];
@@ -43,7 +45,14 @@ export async function buildCatalogRoutine(
   const products = await listCatalogProducts();
   const groups = buildCandidateGroups(profile, products, style);
   const ai = await rankWithOpenAI(profile, groups);
-  const selections = ai ?? selectByCatalog(groups);
+  const targets = routineTargets(profile,style);
+  const catalog = selectByCatalog(groups,targets);
+  const coverage = (picks: typeof catalog) => new Set(picks.flatMap(p=>products.find(x=>x.id===p.productId)?.frCoverage.map(f=>f.frId)??[]));
+  const catalogCoverage=coverage(catalog);
+  const aiCoverage=ai?coverage(ai):new Set<string>();
+  const useAI=Boolean(ai)&&targets.every(fr=>!catalogCoverage.has(fr)||aiCoverage.has(fr));
+  const selections = useAI && ai ? ai : catalog;
+  const covered=coverage(selections);
   const selectedStages = new Set(selections.map(({ stage }) => stage));
   const unavailableStages = groups
     .filter(({ stage }) => !selectedStages.has(stage))
@@ -52,7 +61,7 @@ export async function buildCatalogRoutine(
     groups.map(({ stage, candidates }) => [
       stage,
       describeSelections(
-        candidates.map(({ product, reasons }) => ({
+        [...candidates.filter(c=>c.product.id===selections.find(s=>s.stage===stage)?.productId),...candidates.filter(c=>c.product.id!==selections.find(s=>s.stage===stage)?.productId)].slice(0,3).map(({ product, reasons }) => ({
           stage,
           productId: product.id,
           reason: reasons[0],
@@ -72,6 +81,7 @@ export async function buildCatalogRoutine(
   return {
     style,
     summary: describeRoutine(profile, style),
+    coverage:{target:targets,missing:targets.filter(fr=>!covered.has(fr))},
     picks: describeSelections(selections, groups, profile),
     alternatives,
     plannedStages: groups.map(({ stage }) => stage),
@@ -80,7 +90,7 @@ export async function buildCatalogRoutine(
       !missingRequired &&
       selections.length > 1 &&
       (styles[style].finish !== 'heat' || selectedStages.has('heat_protect')),
-    rankedBy: ai ? 'ai' : 'catalog',
+    rankedBy: useAI ? 'ai' : 'catalog',
     requestId: crypto.randomUUID(),
     ...(missingRequired
       ? {

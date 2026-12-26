@@ -78,7 +78,7 @@ export function GrowthRings({
       aria-hidden="true"
     >
       <defs>
-        <Metal id={metal} />
+        {profile?.assessment?.answers.porosity === 'high' || profile?.assessment?.answers.porosity === 'medium' ? <linearGradient id={metal} x1="0%" y1="90%" x2="100%" y2="10%"><stop stopColor="#0A2833"/><stop offset=".25" stopColor="#337B8D"/><stop offset=".42" stopColor="#A7E4E9"/><stop offset=".5" stopColor="#EAF8F7"/><stop offset=".66" stopColor={profile.assessment.answers.porosity==='medium'?'#D56B42':'#1E5361'}/><stop offset="1" stopColor={profile.assessment.answers.porosity==='medium'?'#FFB88A':'#337B8D'}/></linearGradient> : <Metal id={metal} />}
       </defs>
       {signaturePaths(profile).map(({ d, stroke }, ring) => (
         <path

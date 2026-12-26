@@ -180,8 +180,7 @@ function Draft({
                     eligibleOptions.findIndex((option) => option.productId === pick?.productId)) %
                     eligibleOptions.length
                 ];
-              const otherBrand =
-                pick && eligibleOptions.find((option) => option.brand !== pick.brand);
+
               const ownedOptions = collection.filter(
                 (item) =>
                   item.use_for === stage &&
@@ -231,15 +230,6 @@ function Draft({
                         {pick ? 'Try another recommendation' : 'Get a recommendation'}
                       </button>
                     )}
-                    {otherBrand && otherBrand.productId !== next?.productId && (
-                      <button
-                        type="button"
-                        className="alerith-secondary"
-                        onClick={() => setStep(stage, { pick: otherBrand })}
-                      >
-                        Show another brand
-                      </button>
-                    )}
                     {pick && (
                       <a
                         className="alerith-secondary"
@@ -254,7 +244,7 @@ function Draft({
                         Product website
                       </a>
                     )}
-                    {stage !== 'cleanse' &&
+                    {view === 'own' && stage !== 'cleanse' &&
                       stage !== 'heat_protect' &&
                       stage !== 'condition' &&
                       stage !== 'deep_condition' && (
@@ -269,7 +259,7 @@ function Draft({
                         </button>
                       )}
                   </div>
-                  <details open={view === 'own' || undefined} className="mt-2">
+                  {view==='own' && <details open={true} className="mt-2">
                     <summary className="cursor-pointer">Use one of my products</summary>
                     {!!ownedOptions.length && (
                       <div className="mt-2 flex flex-wrap gap-2">
@@ -305,12 +295,12 @@ function Draft({
                         }}
                       />
                     )}
-                  </details>
+                  </details>}
                 </li>
               );
             })}
           </ol>
-          <label className="alerith-panel">
+          {view==='own' && <label className="alerith-panel">
             Add a routine step
             <select
               className="alerith-input"
@@ -333,7 +323,8 @@ function Draft({
                   </option>
                 ))}
             </select>
-          </label>
+          </label>}
+          {preview.coverage && preview.coverage.missing.length>0 && <p className="alerith-muted text-sm" role="status">Some of your care priorities still lack reviewed product evidence in this draft. This is not a complete coverage claim.</p>}
           {error && (
             <p role="alert" className="alerith-error">
               {error}

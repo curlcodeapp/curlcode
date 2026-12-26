@@ -15,9 +15,11 @@ import {
   textureGroups,
   type Answers,
 } from './questions';
+import { questionWhy } from './guidance';
 import { cityContext } from './city-context';
 import { resolveCityClimate, type ClimateResult } from './location-action';
 import { suggestedStyles } from './context';
+import { SignatureReveal } from './SignatureReveal';
 import { editAssessmentAnswer, saveAssessment } from './actions';
 
 type Family = keyof typeof textureGroups;
@@ -120,6 +122,7 @@ export function Assessment({
     const skipReason = question.key === 'allergies' && Array.isArray(chosen) && chosen.includes('none') && !editing;
     if (skipReason) updated.avoidanceMode = '';
     const finishing = step === questions.length - 1 || skipReason;
+    const started = Date.now();
     setPending(true);
     setError('');
     try {
@@ -136,6 +139,7 @@ export function Assessment({
         router.replace('/profile?saved=answer#hair-answers');
         return;
       }
+      if (finishing && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('alerith-reduce-motion')) await new Promise(resolve => setTimeout(resolve, Math.max(0,4000-(Date.now()-started))));
       const next = questions[step + 1];
       if (next && next.section !== question.section) setPhase(question.section);
       move(skipReason ? questions.length : step + 1, outcome.answers);
@@ -191,7 +195,7 @@ export function Assessment({
 
   if (step < 0)
     return (
-      <section className="alerith-water alerith-quiz-screen alerith-quiz-welcome px-6 py-10 sm:px-8">
+      <section className="alerith-water alerith-quiz-screen alerith-quiz-welcome alerith-ceremony px-6 py-10 sm:px-8">
         {fromProfile && (
           <Link href="/profile" className="alerith-secondary">
             Back to Profile
@@ -212,7 +216,8 @@ export function Assessment({
   if (phase && question) {
     return (
       <section className="alerith-panel alerith-water alerith-step alerith-quiz-screen grid gap-4 text-center">
-        <GrowthRings />
+        <button type="button" className="alerith-secondary justify-self-start" aria-label="Previous question" onClick={() => {setPhase(null);move(step-1);}}>←</button>
+        <div className="alerith-ceremony"><GrowthRings animate /></div>
         <p className="alerith-label">{phase} complete</p>
         <h1 className="alerith-title">{phase === 'Your world' ? 'Good hair days begin with understanding.' : 'Every strand tells a story.'}</h1>
         <p className="alerith-muted">{phase === 'Your world' ? 'From the water you wash with to the world you live in, the little things matter.' : 'Your texture and habits help shape care that fits your life.'}</p>
@@ -230,31 +235,13 @@ export function Assessment({
     const profile = {
       ...initial,
       id: profileId ?? 'your-profile',
+      porosity: answers.porosity,
       density: answers.density,
       thickness: answers.thickness,
       curlPattern: (answers.patterns as string[] | undefined)?.[0],
       assessment: { answers, complete: true },
     } as HairProfile;
-    return (
-      <section
-        className="alerith-panel alerith-water alerith-quiz-screen flex flex-col gap-5 text-center alerith-step"
-        aria-live="polite"
-      >
-        <GrowthRings profile={profile} animate />
-        <h1 className="alerith-title">
-          Your hair growth <em>signature.</em>
-        </h1>
-        <p className="alerith-muted">
-          As individual as your strands. Your texture, density and strand thickness shape these rings, a little piece of your nature.
-        </p>
-        <Link href="/you/insights" className="alerith-primary">
-          Discover my insights
-        </Link>
-        <Link href="/profile#signature" className="alerith-secondary">
-          Edit signature
-        </Link>
-      </section>
-    );
+    return <SignatureReveal profile={profile} />;
   }
 
   const multi = Array.isArray(value) ? value : [];
@@ -304,7 +291,7 @@ export function Assessment({
             aria-label="Profile questions"
           />
         )}
-        {(
+        {!question.guide && (!question.prompt || question.key === 'sport') && questionWhy[question.key] && (
           <button
             type="button"
             className="alerith-secondary !min-w-11 !px-0"
@@ -326,7 +313,7 @@ export function Assessment({
       {showGuide && (
         <QuizDialog title="A little guidance" close={() => setHelp(false)}>
           <p className="alerith-label">Why this matters</p>
-          <p>{question.key === 'allergies' ? 'These choices filter ingredient labels, but cannot certify allergy safety.' : question.key === 'porosity' ? 'Water behavior can help guide conditioning, but product residue and treatments may change it.' : question.key === 'patterns' ? 'Texture helps shape detangling, styling and product weight choices.' : 'This answer helps tailor your hair profile and routine. You can revise it any time.'}</p>
+          <p>{questionWhy[question.key]}</p>
           {question.guide && <p className="alerith-label">How to tell</p>}
           {question.help && <p>{question.help}</p>}
           {question.guide && (
@@ -349,7 +336,7 @@ export function Assessment({
       {['climate', 'goals', 'styles', 'treatments'].includes(question.key) && (
         <Currents
           kind={
-            question.key === 'styles' ? 'canopy' : question.key === 'treatments' ? 'roots' : 'flow'
+            question.key === 'treatments' ? 'roots' : 'flow'
           }
         />
       )}
@@ -513,7 +500,7 @@ export function Assessment({
         </p>
       )}
       {question.key === 'water' && !cityContext(answers.city) && (
-        <p className="alerith-muted text-sm">Hardness varies by supply zone and treatment at home. In the US, consult your <a className="alerith-inline" href="https://www.epa.gov/ccr" target="_blank" rel="noreferrer">local water quality report</a>; elsewhere, check your municipal supplier. If you have a softener, choose the water you actually use.</p>
+        <p className="alerith-muted text-sm">Alerith does not yet have a verified hardness value for your area. It will not guess. If you know your water’s hardness, select it; otherwise choose Not sure.</p>
       )}
       {question.key === 'water' && cityContext(answers.city) && (
         <p className="alerith-muted text-sm">
@@ -565,16 +552,7 @@ export function Assessment({
       {pending && !editing && (step === questions.length - 1 || (question.key === 'allergies' && multi.includes('none'))) && (
         <div className="alerith-final-loading" role="status"><GrowthRings animate /><h2 className="alerith-title">Connecting the little details…</h2><p className="alerith-muted">Understanding your hair and preparing your insights.</p><span className="alerith-loading-line" /></div>
       )}
-      {pending && (editing || (step !== questions.length - 1 && !(question.key === 'allergies' && multi.includes('none')))) && (
-        <div
-          className="alerith-loading"
-          role="status"
-          aria-label={editing ? 'Updating your answer' : 'Preparing the next screen'}
-        >
-          <GrowthRings />
-          <span className="alerith-loading-line" />
-        </div>
-      )}
+      {pending && editing && <p role="status" className="alerith-muted text-sm">Saving your answer…</p>}
       <button
         type="submit"
         className="alerith-primary mt-auto"

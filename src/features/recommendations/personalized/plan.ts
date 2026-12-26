@@ -347,12 +347,19 @@ export function buildCandidateGroups(
     preferDeepConditioning && products.some((p) => isEligible(profile, p, 'deep_condition'))
       ? 'deep_condition'
       : 'condition';
-  const stages: WashStage[] = ['cleanse', conditioning];
+  const needs = priorGoals(profile);
+  const stages: WashStage[] = [];
+  if (needs.includes('FR09') && products.some(p=>isEligible(profile,p,'detangle'))) stages.push('detangle');
+  const clarify = needs.includes('FR25') || (style==='locs' && Number(profile.assessment?.answers.wash)>=21);
+  stages.push('cleanse');
+  if (clarify && products.some(p=>isEligible(profile,p,'clarify'))) stages.push('clarify');
+  if (needs.includes('FR06') && style!=='locs' && products.some(p=>isEligible(profile,p,'protein_treatment'))) stages.push('protein_treatment');
+  stages.push(conditioning);
   const finish = styles[style].finish;
   const installed = extensionCare(profile,style).installed;
   if (finish !== 'locs' && !installed) stages.push('leave_in');
   if (finish === 'heat') stages.push('heat_protect');
-  if (finish === 'define' && !hasStraightOrUnknownPattern(profile)) stages.push('define');
+  if ((finish === 'define' || ['two_strand_twists','natural_braids_twists','cornrows','roller_set'].includes(style)) && !hasStraightOrUnknownPattern(profile)) stages.push('define');
 
   return stages.map((stage) => buildStageGroup(profile, products, style, stage));
 }
@@ -373,7 +380,7 @@ export function buildStageGroup(
   const priority = [
     ...new Set([
       ...(stage === 'heat_protect' ? defaultPriorities[stage] : []),
-      ...priorGoals(profile).filter((fr) => stage === 'cleanse' || !['FR17', 'FR25'].includes(fr)),
+      ...routineTargets(profile,style).filter((fr) => stage === 'cleanse' || stage === 'clarify' || !['FR17', 'FR25'].includes(fr)),
       ...(stage === 'condition' && patterns.some((pattern) => /^4/.test(pattern))
         ? ['FR09', 'FR10']
         : []),
@@ -409,7 +416,7 @@ export function buildStageGroup(
       return {
         product,
         reasons: [...(specific ? ['profile'] : []), ...matched, 'role'],
-        rank: specific ? -2 : matched.length ? priority.indexOf(matched[0]) : priority.length,
+        rank: matched.length ? priority.indexOf(matched[0]) : priority.length,
         relevantCount,
         formulationFit: formulationFit(profile, product, stage),
         textureSupport: textureWeights.reduce(
@@ -426,8 +433,9 @@ export function buildStageGroup(
     })
     .sort(
       (a, b) =>
-        a.rank - b.rank ||
         a.formulationFit - b.formulationFit ||
+        b.relevantCount - a.relevantCount ||
+        a.rank - b.rank ||
         a.audience - b.audience ||
         b.textureSupport - a.textureSupport ||
         b.relevantCount - a.relevantCount ||
@@ -445,11 +453,17 @@ export function buildStageGroup(
   return { stage, candidates: top };
 }
 
-export function selectByCatalog(groups: CandidateGroup[]): Selection[] {
+export function routineTargets(profile: HairProfile, style: StyleId): string[] {
+ const finish=styles[style].finish;
+ return [...new Set([...priorGoals(profile),...(finish==='heat'?['FR15']:[]),...(finish==='define'||['two_strand_twists','natural_braids_twists','cornrows','roller_set'].includes(style)?['FR12']:[]),...(style==='locs'&&Number(profile.assessment?.answers.wash)>=21?['FR25']:[])])];
+}
+export function selectByCatalog(groups: CandidateGroup[], targets?: string[]): Selection[] {
+  const covered = new Set<string>();
   const used = new Set<string>();
   const brandUse = new Map<string, number>();
   return groups.flatMap(({ stage, candidates }) => {
     const available = candidates.filter(({ product }) => !used.has(product.id));
+    if(targets) available.sort((a,b)=>{const gain=(c:Candidate)=>c.product.frCoverage.filter(f=>targets.includes(f.frId)&&!covered.has(f.frId)).length;return (a.formulationFit??0)-(b.formulationFit??0)||gain(b)-gain(a);});
     const top = available[0];
     const first = available.reduce<typeof top | undefined>((best, candidate) => {
       if (!best) return candidate;
@@ -467,6 +481,7 @@ export function selectByCatalog(groups: CandidateGroup[]): Selection[] {
     }, undefined);
     if (first) {
       used.add(first.product.id);
+      first.product.frCoverage.forEach(f=>covered.add(f.frId));
       brandUse.set(first.product.brand, (brandUse.get(first.product.brand) ?? 0) + 1);
     }
     return first ? [{ stage, productId: first.product.id, reason: first.reasons[0] }] : [];
@@ -509,10 +524,10 @@ export function describeSelections(
       .candidates.find(({ product }) => product.id === selection.productId)!;
     const product = candidate.product;
     // Use the same evidence ordering in the reveal and saved routine, regardless of AI tie breaks.
-    const reason = candidate.reasons[0];
+    const reason = candidate.reasons.find(r=>r!=='profile'&&r!=='role') ?? candidate.reasons[0];
     const evidence =
       reason === 'profile'
-        ? 'It’s labeled for hair with your strand thickness.'
+        ? 'The label targets your strand thickness, but the ingredient list alone does not establish product weight.'
         : careBenefits[reason];
     const context = profile ? personalReason(profile, selection.stage, reason) : undefined;
     return {
@@ -525,6 +540,7 @@ export function describeSelections(
         stageReasons[selection.stage],
         evidence,
         context,
+        formulationExplanation(profile, product, selection.stage),
         selection.stage === 'cleanse' && isCurlSpecific(product) && rinseOffShampooFits(product)
           ? 'It’s marketed for curls and rinses out. Its reviewed cleansing base also fits your wash step.'
           : undefined,
@@ -533,6 +549,20 @@ export function describeSelections(
         .join(' '),
     };
   });
+}
+
+function formulationExplanation(profile:HairProfile|undefined, product:CatalogProduct, stage:WashStage){
+ const flags=product.ingredientFlags; if(!flags)return undefined;
+ const evidence=(key:string)=>flags[key]?.slice(0,2).join(' and ');
+ if(stage==='condition'||stage==='deep_condition'||stage==='leave_in'){
+ const conditioning=evidence('conditioning_polymers'); const heavy=flags.occlusive?.some(i=>product.ingredients.slice(0,7).includes(i));
+ if(profile?.thickness==='fine'&&conditioning&&!heavy)return `Its ingredient list includes ${conditioning}, conditioning agents that can help reduce friction, without a detected heavy occlusive among the first seven ingredients. This suggests a potentially lighter option, although concentration and actual feel are unknown.`;
+ if(conditioning)return `The listed ${conditioning} can contribute to slip and easier handling.`;
+ }
+ if(stage==='clarify'&&evidence('chelating_agents'))return `The formula lists ${evidence('chelating_agents')}; these can bind mineral ions, though the label alone does not establish mineral-removal performance.`;
+ if(stage==='define'&&evidence('styling_polymers'))return `The listed ${evidence('styling_polymers')} can contribute to styling hold.`;
+ if(stage==='cleanse'&&evidence('cleansing_surfactant'))return `Its cleansing ingredients include ${evidence('cleansing_surfactant')}.`;
+ return undefined;
 }
 
 function personalReason(profile: HairProfile, stage: WashStage, reason: string): string | undefined {

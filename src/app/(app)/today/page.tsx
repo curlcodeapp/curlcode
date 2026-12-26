@@ -66,9 +66,7 @@ export default async function TodayPage() {
             <Link href="/you/insights" className="alerith-primary">
               Discover your insights
             </Link>
-            <Link href="/profile#signature" className="alerith-secondary">
-              Edit signature
-            </Link>
+
           </div>
         </section>
       )}

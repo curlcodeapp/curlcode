@@ -90,6 +90,8 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
     'sport',
     'climate',
     'water',
+    'waterTreatment',
+    'edges',
     'styles',
     'wash',
   ];

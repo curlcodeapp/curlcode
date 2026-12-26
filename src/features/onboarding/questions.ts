@@ -175,7 +175,7 @@ export const concerns = {
 };
 
 export const goals = {
-  length_retention: 'Longer hair',
+  length_retention: 'Length retention / longer hair',
   shine: 'More shine',
   definition: 'More definition',
   moisture: 'More moisture',
@@ -303,6 +303,12 @@ export const questions: Question[] = [
     optional: true,
   },
   {
+    key: 'waterTreatment', section: 'Your world', topic: 'Water treatment',
+    title: 'What kind of water', accent: 'do you wash with?',
+    type: 'multi', optional: true,
+    options: { filter: 'Shower or whole-house filter', softener: 'Water softener', none: 'Neither', unknown: 'Not sure' },
+  },
+  {
     key: 'patterns',
     section: 'Your nature',
     title: 'What’s your',
@@ -357,9 +363,9 @@ export const questions: Question[] = [
       ...unsure,
     },
     guide: [
-      'Observe a freshly cleansed section before applying oils, butters or styling products. Water behavior is only a clue, not a laboratory porosity test.',
-      'Check two or three sections. If they behave differently, or if you can’t spot a consistent pattern, choose Not sure.',
-      'This is a wash-day observation. Residue and past treatments can affect how hair wets.',
+      'How quickly clean, product-free hair wets can offer a clue to porosity. Wet a small section and notice whether water initially beads on the surface or the hair wets readily.',
+      'Repeat on one or two other sections. Oils, butters and residue can affect how readily water wets the hair, so start with clean hair.',
+      'This is not a definitive porosity measurement. Choose Not sure if results vary.',
     ],
   },
   {
@@ -437,8 +443,10 @@ export const questions: Question[] = [
       ...unsure,
     },
     guide: [
-      'Think back to gently detangling damp hair. You can also observe a shed strand if you have one.',
-      'Does it return to its original length after a gentle stretch? If you can’t tell, choose Not sure.',
+      'Use a naturally shed, damp strand. Hold it gently between your thumbs and forefingers, stretch slowly until you feel resistance, then release. Never force it or pull attached hair.',
+      'Low: little give or snapping with gentle handling; you may notice short broken pieces when detangling.',
+      'Balanced: it gives a little and returns approximately to its original length.',
+      'Excessive stretch: it stays elongated or breaks after stretching; damaged wet hair may feel gummy. This is an observation, not a diagnosis.',
     ],
   },
   {
@@ -490,6 +498,12 @@ export const questions: Question[] = [
     prompt: 'Every style tells a story. Pick yours.',
     type: 'styles',
     help: 'Pick every style you actually wear. A wash-day routine can change depending on the look you’re going for.',
+  },
+  {
+    key: 'edges', section: 'Your nature', topic: 'Edges',
+    title: 'How do you', accent: 'wear your edges?',
+    type: 'single', optional: true,
+    options: { natural: 'I leave them natural', occasional: 'Sometimes laid or slicked', laid: 'Usually laid or slicked', unknown: 'Not sure' },
   },
   {
     key: 'extensionMethod', section: 'Your nature', topic: 'Extensions',
@@ -624,6 +638,7 @@ export function completion(answers: Answers) {
 }
 
 export function relevantQuestion(question: Question, answers: Answers) {
+  if (question.key === 'edges') return Array.isArray(answers.patterns) && answers.patterns.some(p => /^[34]/.test(p));
   const treatments = Array.isArray(answers.treatments) ? answers.treatments : [];
   const active = treatments.some((t) => !['none', 'unknown'].includes(t));
   if (['treatedLength', 'treatmentWhen'].includes(question.key)) return active;
