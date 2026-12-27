@@ -11,6 +11,9 @@ interface HairProfileRow {
   goal: string;
   goal_focus: HairProfile['goalFocus'];
   avoid_added_fragrance: boolean;
+  updated_at?: string;
+  avatar_path?: string | null;
+  assessment?: HairProfile['assessment'];
 }
 
 function rowToHairProfile(row: HairProfileRow): HairProfile {
@@ -23,7 +26,10 @@ function rowToHairProfile(row: HairProfileRow): HairProfile {
     scalpType: row.scalp_type as HairProfile['scalpType'],
     goal: row.goal,
     goalFocus: row.goal_focus,
+    updatedAt: row.updated_at,
+    avatarPath: row.avatar_path,
     avoidAddedFragrance: row.avoid_added_fragrance,
+    ...(row.assessment?.answers ? { assessment: row.assessment } : {}),
   };
 }
 

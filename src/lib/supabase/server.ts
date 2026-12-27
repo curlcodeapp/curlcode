@@ -4,8 +4,8 @@ import { cookies } from 'next/headers';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 
 export async function createClient() {
-  const { url, anonKey } = getSupabaseEnv();
   const cookieStore = await cookies();
+  const { url, anonKey } = getSupabaseEnv();
 
   return createServerClient(url, anonKey, {
     cookies: {

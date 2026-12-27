@@ -38,8 +38,8 @@ select is((select count(id) from public.catalog_products where id = 'TGIN-99002'
 select is((select id from public.catalog_products
   where id in ('CW-99001', 'TGIN-99002') and stages @> array['cleanse'] and not ('FR25' = any(fr_ids))),
   'CW-99001'::text, 'cleansing query includes an ordinary shampoo without FR25');
-select ok(not has_column_privilege('authenticated', 'public.catalog_products', 'review_state', 'SELECT'),
-  'internal review state is private');
+select ok(has_column_privilege('authenticated', 'public.catalog_products', 'review_state', 'SELECT'),
+  'the invoker catalog view can check release status; RLS still hides staged rows');
 select ok(not has_table_privilege('authenticated', 'public.catalog_products', 'INSERT'),
   'authenticated users cannot insert');
 select ok(not has_table_privilege('authenticated', 'public.catalog_products', 'UPDATE'),

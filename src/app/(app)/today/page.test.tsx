@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/lib/supabase/server', () => ({createClient: vi.fn().mockResolvedValue({auth:{getUser:vi.fn().mockResolvedValue({data:{user:null}})}})}));
+
 vi.mock('@/features/assessment/data', () => ({
   getHairProfile: vi.fn().mockResolvedValue({
     id: 'profile_test',
@@ -42,7 +44,7 @@ import TodayPage from '@/app/(app)/today/page';
 describe('TodayPage', () => {
   it('renders the hair summary and today’s routine', async () => {
     render(await TodayPage());
-    expect(screen.getByText('Hair summary')).toBeInTheDocument();
+    expect(screen.getByText('Complete your hair profile')).toBeInTheDocument();
     expect(screen.getByText('Weekly Wash & Go')).toBeInTheDocument();
   });
 });

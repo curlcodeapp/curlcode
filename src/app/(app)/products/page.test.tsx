@@ -4,10 +4,18 @@ import { describe, expect, it, vi } from 'vitest';
 import ProductsPage from '@/app/(app)/products/page';
 import { listCatalogProducts } from '@/features/catalog/data';
 
+vi.mock('@/features/inventory/data', () => ({
+  listOwnedProducts: async () => [],
+  routineProductSources: async () => sources,
+}));
+vi.mock('@/features/assessment/data', () => ({ getHairProfile: async () => null }));
+let sources = new Map<string, string[]>();
+
 vi.mock('@/features/catalog/data', () => ({ listCatalogProducts: vi.fn() }));
 
 describe('ProductsPage', () => {
   it('renders the available database products with their source links', async () => {
+    sources = new Map([['TGIN-036', ['Wash & go']]]);
     vi.mocked(listCatalogProducts).mockResolvedValue([
       {
         id: 'TGIN-036',
@@ -22,18 +30,20 @@ describe('ProductsPage', () => {
       },
     ]);
     render(await ProductsPage());
-    expect(
-      screen.getByRole('link', { name: 'Moisture Rich Sulfate Free Shampoo' }),
-    ).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View product details' })).toHaveAttribute(
       'href',
       'https://tginatural.com/products/moisture-rich-sulfate-free-shampoo-13oz',
     );
-    expect(screen.getByText('TGIN')).toBeInTheDocument();
+    expect(screen.getByText(/TGIN · shampoo/)).toBeInTheDocument();
   });
 
   it('explains an empty catalog', async () => {
+    sources = new Map([['TGIN-036', ['Wash & go']]]);
+    sources = new Map();
     vi.mocked(listCatalogProducts).mockResolvedValue([]);
     render(await ProductsPage());
-    expect(screen.getByText('No catalog products are available yet.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Products from your routines and products you add appear here.'),
+    ).toBeInTheDocument();
   });
 });

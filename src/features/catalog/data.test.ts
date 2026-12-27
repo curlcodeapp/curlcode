@@ -26,6 +26,7 @@ const query = {
   contains: vi.fn(),
   in: vi.fn(),
   order: vi.fn(),
+  range: vi.fn(),
   then: (resolve: (value: { data: (typeof cleaner)[]; error: null }) => unknown) =>
     resolve({ data: resultRows, error: null }),
 };
@@ -33,7 +34,7 @@ const query = {
 beforeEach(() => {
   vi.clearAllMocks();
   resultRows = [cleaner];
-  for (const method of [query.from, query.select, query.contains, query.in, query.order]) {
+  for (const method of [query.from, query.select, query.contains, query.in, query.order, query.range]) {
     method.mockReturnValue(query);
   }
   vi.mocked(createClient).mockResolvedValue({ from: query.from } as unknown as Awaited<
@@ -44,7 +45,7 @@ beforeEach(() => {
 describe('catalog database reads', () => {
   it('finds an ordinary shampoo by stage with no FR25 assumption', async () => {
     const [product] = await listCatalogProducts('cleanse');
-    expect(query.from).toHaveBeenCalledWith('catalog_products');
+    expect(query.from).toHaveBeenCalledWith('preview_catalog_products');
     expect(query.contains).toHaveBeenCalledWith('stages', ['cleanse']);
     expect(product).toMatchObject({
       id: 'CW-028',
