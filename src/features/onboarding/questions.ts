@@ -653,7 +653,8 @@ export function relevantQuestion(question: Question, answers: Answers) {
   if (question.key === 'edges') return Array.isArray(answers.patterns) && answers.patterns.some(p => /^[34]/.test(p));
   const treatments = Array.isArray(answers.treatments) ? answers.treatments : [];
   const active = treatments.some((t) => !['none', 'unknown'].includes(t));
-  if (['treatedLength', 'treatmentWhen'].includes(question.key)) return active;
+  if (question.key==='treatedLength') return active;
+  if(question.key==='treatmentWhen')return active&&!['none','na'].includes(String(answers.treatedLength));
   if (question.key === 'currentTexture') return treatments.some((t) => ['relaxed','permed','smoothing'].includes(t)) && !['none','na'].includes(String(answers.treatedLength));
   if (['extensionMethod','extensionFiber','extensionInstalled'].includes(question.key)) {
     const selected=Array.isArray(answers.styles)&&answers.styles.some(s=>extensionStyles.includes(s));
@@ -715,7 +716,7 @@ export const styleCategories: {label:string;ids:StyleId[]}[]=[
  {label:'Tension & gathered styles',ids:['ponytail','half_up','claw_clip','updo','low_bun','high_bun','loose_bun','slick_back']},
  {label:'Manipulation & setting',ids:['natural_braids_twists','two_strand_twists','cornrows','twist_out','braid_out','roller_set','heatless_waves','locs']},
 ];
-const dependents:Record<string,string[]>={allergies:['avoidanceMode'],treatments:['treatedLength','treatmentWhen','currentTexture'],treatedLength:['currentTexture'],styles:['extensionInstalled','extensionMethod','extensionFiber'],extensionInstalled:['extensionMethod','extensionFiber'],patterns:['edges']};
+const dependents:Record<string,string[]>={city:['climate','water'],allergies:['avoidanceMode'],treatments:['treatedLength','treatmentWhen','currentTexture'],treatedLength:['treatmentWhen','currentTexture'],styles:['extensionInstalled','extensionMethod','extensionFiber'],extensionInstalled:['extensionMethod','extensionFiber'],patterns:['edges']};
 export function dependentQuestions(key:string,answers:Answers){return (dependents[key]??[]).filter(k=>questions.some(q=>q.key===k&&relevantQuestion(q,answers)));}
 export function normalizeConditionalAnswers(input:Answers,changed?:string):Answers{
  const result={...input};

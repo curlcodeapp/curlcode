@@ -47,7 +47,7 @@ export default async function GrovePage({
   const usernames = (suggestions?.data ?? []) as string[];
   const matches = (directory?.data ?? []) as GroveMatch[];
   const result = await searchParams;
-  const view=['explore','activity','compose','twins'].includes(result.view??'')?result.view:'feed';
+  const view=result.view==='explore'||result.view==='activity'||result.view==='compose'||result.view==='twins'?result.view:'feed';
   const twins = matches.filter((match) => match.score !== null && match.score >= 85);
   const first = twins[0];
   const firstProfile = result.joined && first ? await supabase.rpc('read_grove_profile', { p_username: first.display_name }).maybeSingle<{member_id: string; texture: HairProfile['curlPattern']; patterns: string[] | null; density: HairProfile['density']; thickness: HairProfile['thickness']}>() : null;

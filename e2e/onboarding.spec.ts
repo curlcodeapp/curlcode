@@ -10,6 +10,7 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await page.getByLabel('Password', { exact: true }).fill('password123');
   await page.getByRole('button', { name: 'Create Account' }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByRole('button', { name: 'Start the journey' }).click();
   await page.getByRole('button', { name: 'Start hair profile' }).click();
 
   const name = page.getByRole('textbox', { name: 'What’s your name?' });
@@ -70,13 +71,16 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await expect(page).toHaveURL(/\/onboarding\?edit=name$/);
   await page.getByRole('textbox', { name: 'What’s your name?' }).fill('Renée');
   await page.getByRole('button', { name: 'Save answer' }).click();
-  await expect(page).toHaveURL(/\/profile\?saved=answer#hair-answers$/);
+  await expect(page).toHaveURL(/\/profile\?saved=answer#answer-name$/);
   await expect(page.getByText('Renée', { exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Your growth signature' })).toBeVisible();
   await page.getByRole('link', { name: 'Edit Ingredients to avoid', exact: true }).click();
   await page.getByRole('button', { name: 'Dyes / colorants', exact: true }).click();
   await page.getByRole('button', { name: 'Save answer' }).click();
   await page.getByRole('dialog', { name: 'Update your hair profile?' }).getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('heading',{name:/ingredient choices/})).toBeVisible();
+  await page.getByRole('button',{name:'Personal preference'}).click();
+  await page.getByRole('button',{name:'Save answer'}).click();
   await expect(page.getByText('Dyes / colorants', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Edit Ingredients to avoid', exact: true }).click();
   await page.getByRole('button', { name: 'None that I know of', exact: true }).click();

@@ -388,7 +388,7 @@ export function RoutineBuilder({
     {},
   );
   const [selectedStyle, setSelectedStyle] = useState<StyleId>(
-    initialStyle==='straight_down'?'air_dry':initialStyle ?? preferredStyles[0] ?? 'wash_and_go',
+    initialStyle==='straight_down'?'air_dry':initialStyle ?? (preferredStyles[0]==='straight_down'?'air_dry':preferredStyles[0]) ?? 'wash_and_go',
   );
   const visiblePreferred=preferredStyles.filter(s=>s!=='straight_down');
   const additional = (Object.keys(styles) as StyleId[]).filter(

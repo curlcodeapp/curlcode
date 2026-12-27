@@ -143,13 +143,13 @@ export function Assessment({
       setProfileId(outcome.profileId);
       if (editing) {
         setVersion(outcome.updatedAt);
-        const nextKeys=[...new Set([...dependentQuestions(question.key,outcome.answers),...followups.filter(k=>k!==question.key)])].filter(k=>questions.some(q=>q.key===k&&relevantQuestion(q,outcome.answers)));
+        const nextKeys=[...new Set([...followups.filter(k=>k!==question.key),...dependentQuestions(question.key,outcome.answers)])].filter(k=>questions.some(q=>q.key===k&&relevantQuestion(q,outcome.answers)));
         if(nextKeys.length){setFollowups(nextKeys);move(questions.findIndex(q=>q.key===nextKeys[0]),outcome.answers);return;}
         router.replace('/profile?saved=answer#answer-'+encodeURIComponent(savedParent||question.key),{scroll:false});
         return;
       }
       if(finishing){router.replace('/onboarding?reveal=1');return;}
-      const next = questions[step + 1];
+      const next = questions.slice(step+1).find(q=>relevantQuestion(q,outcome.answers));
       if (next && next.section !== question.section) setPhase(question.section);
       move(skipReason ? questions.length : step + 1, outcome.answers);
     } catch {

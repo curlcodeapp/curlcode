@@ -45,7 +45,7 @@ export const stageLabels: Record<WashStage, string> = {
 
 const stageReasons: Record<WashStage, string> = {
   pre_poo: 'Use before shampoo only as the label directs when mineral removal is needed; not necessarily every wash.',
-  detangle: 'Use only as directed for a separate detangling step; otherwise detangle gently with your conditioner for slip.'
+  detangle: 'Use only as directed for a separate detangling step; otherwise detangle gently with your conditioner for slip.',
   cleanse: 'Start wash day by working this through your scalp and rinsing it out.',
   clarify:
     'Use instead of your regular cleanser when buildup calls for it, not automatically as a second shampoo. Recondition as needed.',
