@@ -585,6 +585,8 @@ export function validateSelections(raw: unknown, groups: CandidateGroup[]): Sele
   return eligible.map(({ stage }) => picks.get(stage)!);
 }
 
+function conciseExplanation(value:string){return value.length<=400?value:value.slice(0,397).replace(/\s+\S*$/,'')+'…';}
+
 export function describeSelections(
   selections: Selection[],
   groups: CandidateGroup[],
@@ -610,7 +612,7 @@ export function describeSelections(
       sourceUrl: product.sourceUrl,
       supportedFrs: product.frCoverage.map(f=>f.frId),
       ...(product.imageUrl ? { imageUrl: product.imageUrl } : {}),
-      explanation: [
+      explanation: conciseExplanation([
         evidence,
         context,
         formulationExplanation(profile, product, selection.stage),
@@ -620,7 +622,7 @@ export function describeSelections(
           : undefined,
       ]
         .filter(Boolean)
-        .join(' '),
+        .join(' ')),
     };
   });
 }

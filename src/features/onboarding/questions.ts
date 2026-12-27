@@ -714,7 +714,8 @@ export const styleCategories: {label:string;ids:StyleId[]}[]=[
  {label:'Heat tools',ids:['blow_dry','natural_press','flat_iron','curling_iron']},
  {label:'Extensions & wigs',ids:['braid_extensions','knotless_braids','crochet','sew_in','wig','clip_ins','bonded_extensions']},
  {label:'Tension & gathered styles',ids:['ponytail','half_up','claw_clip','updo','low_bun','high_bun','loose_bun','slick_back']},
- {label:'Manipulation & setting',ids:['natural_braids_twists','two_strand_twists','cornrows','twist_out','braid_out','roller_set','heatless_waves','locs']},
+ {label:'Manipulation & sustained tension',ids:['natural_braids_twists','two_strand_twists','cornrows','locs']},
+ {label:'Temporary tension & setting',ids:['twist_out','braid_out','roller_set','heatless_waves']},
 ];
 const dependents:Record<string,string[]>={city:['climate','water'],allergies:['avoidanceMode'],treatments:['treatedLength','treatmentWhen','currentTexture'],treatedLength:['treatmentWhen','currentTexture'],styles:['extensionInstalled','extensionMethod','extensionFiber'],extensionInstalled:['extensionMethod','extensionFiber'],patterns:['edges']};
 export function dependentQuestions(key:string,answers:Answers){return (dependents[key]??[]).filter(k=>questions.some(q=>q.key===k&&relevantQuestion(q,answers)));}

@@ -134,7 +134,7 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
         .eq('user_id', userId)
         .eq('updated_at', expectedVersion)
     : supabase.from('hair_profiles').upsert(row, { onConflict: 'user_id' });
-  const { error, data: saved } = await write.select('id').maybeSingle();
+  const { error, data: saved } = await write.select('id,updated_at').maybeSingle();
   if (error || !saved) return { error: 'Your answer couldn’t be saved. Try again.' };
 
   if ((complete || expectedVersion) && fitChanged) {
@@ -150,5 +150,5 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
     revalidatePath('/grove');
     // Do not revalidate the active quiz route mid-save; it can unmount the result reveal.
   }
-  return { error: null, profileId: saved.id, answers, updatedAt:time };
+  return { error: null, profileId: saved.id, answers, updatedAt:saved.updated_at };
 }

@@ -107,9 +107,7 @@ export default async function RoutinesPage({
         <ActionToast message="Progress photo uploaded." param="photo"/>
       )}
       {params?.saved && (
-        <p role="status" className="alerith-panel alerith-olive">
-          Saved. You can find your routines here.
-        </p>
+        <ActionToast message="Routine saved." param="saved"/>
       )}
       {params?.error && (
         <p role="alert" className="alerith-error">

@@ -81,6 +81,7 @@ test('guides a new profile and retains distinct texture choices after reload', a
   await expect(page.getByRole('heading',{name:/ingredient choices/})).toBeVisible();
   await page.getByRole('button',{name:'Personal preference'}).click();
   await page.getByRole('button',{name:'Save answer'}).click();
+  await expect(page).toHaveURL(/\/profile\?saved=answer#answer-allergies$/);
   await expect(page.getByText('Dyes / colorants', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Edit Ingredients to avoid', exact: true }).click();
   await page.getByRole('button', { name: 'None that I know of', exact: true }).click();

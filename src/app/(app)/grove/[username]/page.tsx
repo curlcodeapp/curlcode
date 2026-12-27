@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { GrowthRings } from '@/components/BrandArt';
 import { actOnMember } from '@/features/grove/actions';
 import { connectMember } from '@/features/grove/social-actions';
+import { GroveConnections } from '@/features/grove/GroveConnections';
 import { EnlargedPhoto } from '@/features/grove/GroveInteractions';
 import { createClient } from '@/lib/supabase/server';
 import { signedPhoto } from '@/lib/supabase/media';
@@ -62,14 +63,15 @@ export default async function GroveMemberPage({
           <GrowthRings profile={profile} />
         </div>
         <p className="alerith-label">Growth signature</p>
-        {summary && <div className="grid grid-cols-3 text-center gap-2">{[['Followers',summary.followers],['Following',summary.following],['Hair twins',summary.twins]].map(([label,count])=><div key={label}>{own?<a href={'#connections-'+String(label).toLowerCase().replaceAll(' ','-')} className="block"><p className="text-xl font-semibold">{count}</p><p className="alerith-muted text-xs">{label}</p></a>:<><p className="text-xl font-semibold">{count}</p><p className="alerith-muted text-xs">{label}</p></>}</div>)}</div>}
+        {summary&&<GroveConnections groups={[
+ {label:'Followers',count:summary.followers,users:own?(connections??[]).filter(c=>c.followed_id===user?.id).map(c=>names.get(c.follower_id)).filter((v):v is string=>Boolean(v)):undefined},
+ {label:'Following',count:summary.following,users:own?(connections??[]).filter(c=>c.follower_id===user?.id).map(c=>names.get(c.followed_id)).filter((v):v is string=>Boolean(v)):undefined},
+ {label:'Hair twins',count:summary.twins,users:own?(savedTwins??[]).map(c=>names.get(c.member_id)).filter((v):v is string=>Boolean(v)):undefined}
+ ]}/>}
         {!own && summary && <div className="flex flex-wrap gap-2"><form action={connectMember.bind(null,data.member_id,summary.following_state==='following'||summary.following_state==='pending'?'unfollow':'follow')}><button className="alerith-primary" type="submit">{summary.following_state==='following'?'Unfollow':summary.following_state==='pending'?'Cancel request':'Follow'}</button></form>{summary.is_twin && <form action={connectMember.bind(null,data.member_id,'remove_twin')}><button className="alerith-secondary" type="submit">Remove from my twins</button></form>}</div>}
         <p className="alerith-muted text-sm">{[...(data.patterns ?? [data.texture]), `${data.density} density`, `${data.thickness} strands`].join(' · ')}</p>
         {own ? <Link className="alerith-secondary" href="/settings#grove">Grove settings</Link> : <details><summary className="alerith-secondary cursor-pointer" aria-label="More profile options">···</summary><div className="grid gap-2 mt-2"><form action={actOnMember.bind(null,'report',data.member_id)}><button type="submit" className="alerith-secondary">Report profile</button></form><form action={actOnMember.bind(null,'block',data.member_id)}><button type="submit" className="alerith-secondary">Block</button></form></div></details>}
       </section>
-      {own && <section className="alerith-panel grid gap-3"><h2 className="font-semibold">Your connections</h2>
-      {[['Followers',(connections??[]).filter(c=>c.followed_id===user?.id).map(c=>c.follower_id)],['Following',(connections??[]).filter(c=>c.follower_id===user?.id).map(c=>c.followed_id)],['Saved hair twins',(savedTwins??[]).map(c=>c.member_id)]] .map(([title,ids])=><details id={'connections-'+String(title).toLowerCase().replace('saved ','').replaceAll(' ','-')} key={String(title)}><summary className="cursor-pointer">{String(title)} · {(ids as string[]).length}</summary><div className="grid gap-2 mt-2">{(ids as string[]).map(id=>names.has(id)?<Link key={id} href={`/grove/${encodeURIComponent(names.get(id)!)}`} className="alerith-inline">@{names.get(id)}</Link>:<p key={id} className="alerith-muted text-sm">Private or unavailable connection</p>)}</div></details>)}
-      </section>}
       {photos.some(Boolean) && (
         <section className="alerith-panel grid gap-3">
           <h2 className="text-xl font-semibold">Shared routine photos</h2>

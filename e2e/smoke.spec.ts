@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('sign up, save profile, and activate catalog recommendations', async ({ page }) => {
+  test.setTimeout(90000);
   const requireAi = process.env.CURLCODE_REQUIRE_AI_RANKING === '1';
   const email = 'test-' + crypto.randomUUID() + '@example.com';
 
@@ -10,6 +11,7 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Create Account' }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByRole('button', { name: 'Start the journey' }).click();
   await page.getByRole('button', { name: 'Start hair profile' }).click();
   await page.getByRole('link', { name: 'Finish later' }).click();
   await expect(page).toHaveURL(/\/today\?later=1$/);
@@ -44,9 +46,15 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   await expect(page).toHaveURL(/\/routines$/);
   await page.getByRole('link', { name: 'Build a routine' }).click();
   await expect(page).toHaveURL(/\/recommendations$/);
-  await page.getByRole('button', { name: 'Build my routine' }).click();
+  const style=page.getByRole('combobox',{name:'How are you wearing your hair?'});
+  await style.selectOption('two_strand_twists');
+  await expect(style).toHaveValue('two_strand_twists');
+  await style.selectOption('wash_and_go');
+  await page.getByRole('button', { name: 'Generate my complete routine' }).click();
+  await expect(style).toHaveValue('wash_and_go');
   await expect(page.getByRole('heading', { name: /Your wash & go routine/i })).toBeVisible();
-  await page.getByRole('button', { name: 'Show me suggestions' }).click();
+  await page.getByRole('button', { name: 'Discover my steps' }).click();
+  for(let i=0;i<8;i++){const finish=page.getByRole('button',{name:'Go to my routine'});if(await finish.isVisible()){await finish.click();break;}await page.getByRole('button',{name:'Next step'}).click();}
   await expect(page.locator('[data-ranking]')).toHaveAttribute(
     'data-ranking',
     requireAi ? 'ai' : 'catalog',

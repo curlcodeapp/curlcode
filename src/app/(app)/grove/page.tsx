@@ -49,6 +49,7 @@ export default async function GrovePage({
   const result = await searchParams;
   const view=result.view==='explore'||result.view==='activity'||result.view==='compose'||result.view==='twins'?result.view:'feed';
   const twins = matches.filter((match) => match.score !== null && match.score >= 85);
+  const explored=view==='explore'?await Promise.all(matches.slice(0,30).map(async match=>{const {data}=await supabase.rpc('read_grove_profile',{p_username:match.display_name}).maybeSingle<{texture:string;patterns:string[]|null;density:string;thickness:string}>();return {match,traits:data};})):[];
   const first = twins[0];
   const firstProfile = result.joined && first ? await supabase.rpc('read_grove_profile', { p_username: first.display_name }).maybeSingle<{member_id: string; texture: HairProfile['curlPattern']; patterns: string[] | null; density: HairProfile['density']; thickness: HairProfile['thickness']}>() : null;
   const signature = (p: { id: string; curlPattern: HairProfile['curlPattern']; density: HairProfile['density']; thickness: HairProfile['thickness']; patterns?: string[] }): HairProfile => ({id:p.id,curlPattern:p.curlPattern,density:p.density,thickness:p.thickness,goal:'',goalFocus:'general',porosity:'medium',scalpType:'balanced',avoidAddedFragrance:false,assessment:{complete:true,answers:{patterns:p.patterns ?? [p.curlPattern]}}});
@@ -103,8 +104,8 @@ export default async function GrovePage({
             <p role="alert">Matches couldn’t load. Try again shortly.</p>
           ) : (
             <>
-              <details open={view==='twins'} className="alerith-panel alerith-water grid gap-3" id="twins">
-                <summary className="cursor-pointer font-semibold">Hair twin matches · {twins.length}</summary>
+              {view==='twins'&&<section className="alerith-panel alerith-water grid gap-3" id="twins">
+                <h2 className="font-semibold">Hair twin matches · {twins.length}</h2>
                 {!twins.length && <><GrowthRings /><p>Your kindred strands are still out there.</p><p className="alerith-muted text-sm">No matches above 85% just yet. Check back as The Grove grows.</p></>}
                 {twins.map((match) => (
                   <article key={match.member_id} className="border-t border-[#476571] pt-3 grid gap-2">
@@ -114,17 +115,9 @@ export default async function GrovePage({
                     <Link className="alerith-primary justify-self-start" href={`/grove/${encodeURIComponent(match.display_name)}`}>Meet your hair twin</Link><form action={connectMember.bind(null,match.member_id,'twin')}><button className="alerith-secondary" type="submit">Accept hair twin</button></form>
                   </article>
                 ))}
-              </details>
-              <details open={view==='explore'} className="alerith-panel grid gap-3">
-                <summary className="cursor-pointer font-semibold">Explore The Grove</summary>
-                {!matches.filter((m) => !twins.includes(m)).length && <p className="alerith-muted">More connections will appear as members join.</p>}
-                {matches.filter((m) => !twins.includes(m)).map((match) => (
-                  <article key={match.member_id} className="border-t border-[#594036] pt-3 grid gap-2">
-                    <Link className="font-semibold" href={`/grove/${encodeURIComponent(match.display_name)}`}>@{match.display_name}</Link>
-                    <Link className="alerith-secondary justify-self-start" href={`/grove/${encodeURIComponent(match.display_name)}`}>View profile</Link>
-                  </article>
-                ))}
-              </details>
+              </section>}
+              {view==='explore'&&<section className="alerith-panel grid gap-3"><h2 className="font-semibold">Explore The Grove</h2>{!explored.length&&<p className="alerith-muted">More connections will appear as members join.</p>}{explored.map(({match,traits})=><article key={match.member_id} className="border-t border-[#594036] pt-3 grid gap-2"><Link className="font-semibold" href={'/grove/'+encodeURIComponent(match.display_name)}>@{match.display_name}</Link>{traits&&<p className="alerith-muted text-sm">{[...(traits.patterns??[traits.texture]),traits.density+' density',traits.thickness+' strands'].join(' · ')}</p>}<Link className="alerith-secondary justify-self-start" href={'/grove/'+encodeURIComponent(match.display_name)}>View profile</Link></article>)}</section>}
+
             </>
           ))}
         </>

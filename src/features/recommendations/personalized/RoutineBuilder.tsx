@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState, type FormEvent } from 'react';
+import { startTransition, useActionState, useState, type FormEvent } from 'react';
 import { Currents, GrowthRings, RoutineSprout } from '@/components/BrandArt';
 import { CatalogPhoto } from '@/components/CatalogPhoto';
 import { styles, type StyleId } from '@/features/onboarding/questions';
@@ -403,7 +403,7 @@ export function RoutineBuilder({
           talk with a healthcare professional.
         </p>
       )}
-      <form action={build} className="alerith-panel alerith-water flex flex-col gap-4"><input type="hidden" name="style" value={selectedStyle}/>
+      <form onSubmit={event=>{event.preventDefault();const submitter=(event.nativeEvent as SubmitEvent).submitter;const fd=new FormData(event.currentTarget);fd.set('style',selectedStyle);fd.set('mode',submitter instanceof HTMLButtonElement?submitter.value:'generated');startTransition(()=>build(fd));}} className="alerith-panel alerith-water flex flex-col gap-4"><input type="hidden" name="style" value={selectedStyle}/>
         <label>
           How are you wearing your hair?
           <select
