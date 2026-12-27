@@ -21,7 +21,7 @@ const tier = (score: number) =>
 export default async function GrovePage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; reported?: string; joined?: string; notice?: string }>;
+  searchParams: Promise<{ error?: string; reported?: string; joined?: string; notice?: string; view?: string }>;
 }) {
   const supabase = await createClient();
   const {
@@ -47,6 +47,7 @@ export default async function GrovePage({
   const usernames = (suggestions?.data ?? []) as string[];
   const matches = (directory?.data ?? []) as GroveMatch[];
   const result = await searchParams;
+  const view=['explore','activity','compose','twins'].includes(result.view??'')?result.view:'feed';
   const twins = matches.filter((match) => match.score !== null && match.score >= 85);
   const first = twins[0];
   const firstProfile = result.joined && first ? await supabase.rpc('read_grove_profile', { p_username: first.display_name }).maybeSingle<{member_id: string; texture: HairProfile['curlPattern']; patterns: string[] | null; density: HairProfile['density']; thickness: HairProfile['thickness']}>() : null;
@@ -93,15 +94,16 @@ export default async function GrovePage({
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
-            <h1 className="alerith-title">The <em>Grove.</em></h1><div className="flex gap-2"><Link className="alerith-secondary" aria-label="My Grove profile" href={`/grove/${encodeURIComponent(membership.username)}`}>◎</Link><Link className="alerith-secondary" aria-label="Grove settings" href="/settings#grove">⚙</Link></div>
+            <h1 className="alerith-title">The <em>Grove.</em></h1><div className="flex gap-2 flex-wrap justify-end"><Link className="alerith-secondary" aria-label="My Grove profile" href={`/grove/${encodeURIComponent(membership.username)}`}>◎</Link><Link className="alerith-secondary" aria-label="Grove settings" href="/settings#grove">⚙</Link></div>
           </div>
+          <nav className="flex gap-2 flex-wrap" aria-label="Grove navigation">{[['feed','⌂','Feed'],['explore','⌕','Explore'],['compose','＋','Create post'],['activity','♡','Activity'],['twins','◎','Hair twins']].map(([id,icon,label])=><Link key={id} href={id==='feed'?'/grove':'/grove?view='+id} aria-label={label} aria-current={view===id?'page':undefined} className="alerith-secondary" title={label}>{icon}<span className="sr-only">{label}</span></Link>)}</nav>
           {result.joined && !directory?.error && <GroveMatchReveal own={ownSignature} other={otherSignature} match={first} />}
-          {user && <GroveSocial userId={user.id} />}
-          {directory?.error ? (
+          {user && (view==='feed'||view==='activity'||view==='compose') && <GroveSocial userId={user.id} view={view}/>}
+          {(view==='explore'||view==='twins')&&(directory?.error ? (
             <p role="alert">Matches couldn’t load. Try again shortly.</p>
           ) : (
             <>
-              <details className="alerith-panel alerith-water grid gap-3" id="twins">
+              <details open={view==='twins'} className="alerith-panel alerith-water grid gap-3" id="twins">
                 <summary className="cursor-pointer font-semibold">Hair twin matches · {twins.length}</summary>
                 {!twins.length && <><GrowthRings /><p>Your kindred strands are still out there.</p><p className="alerith-muted text-sm">No matches above 85% just yet. Check back as The Grove grows.</p></>}
                 {twins.map((match) => (
@@ -113,7 +115,7 @@ export default async function GrovePage({
                   </article>
                 ))}
               </details>
-              <details className="alerith-panel grid gap-3">
+              <details open={view==='explore'} className="alerith-panel grid gap-3">
                 <summary className="cursor-pointer font-semibold">Explore The Grove</summary>
                 {!matches.filter((m) => !twins.includes(m)).length && <p className="alerith-muted">More connections will appear as members join.</p>}
                 {matches.filter((m) => !twins.includes(m)).map((match) => (
@@ -124,7 +126,7 @@ export default async function GrovePage({
                 ))}
               </details>
             </>
-          )}
+          ))}
         </>
       )}
     </div>

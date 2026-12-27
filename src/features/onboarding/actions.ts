@@ -51,7 +51,7 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
   if (expectedVersion) {
     if (!preserve.data?.assessment || preserve.data.updated_at !== expectedVersion)
       return { error: 'Your profile changed. Reopen this answer and try again.' };
-    answers = { ...editableAnswers(preserve.data.assessment.answers ?? {}), ...answers };
+    answers = normalizeConditionalAnswers({ ...editableAnswers(preserve.data.assessment.answers ?? {}), ...answers },Object.keys(answers)[0]);
   }
   if (
     typeof answers.name === 'string' &&

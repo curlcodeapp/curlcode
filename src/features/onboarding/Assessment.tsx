@@ -20,6 +20,7 @@ import {
 } from './questions';
 import { questionWhy } from './guidance';
 import { ZipCityPicker } from './ZipCityPicker';
+import { WaterHardnessNotice } from './WaterHardnessNotice';
 import { cityContext } from './city-context';
 import { resolveCityClimate, type ClimateResult } from './location-action';
 import { SignatureReveal } from './SignatureReveal';
@@ -78,10 +79,10 @@ export function Assessment({
     (question) => relevantQuestion(question, prior) && !acceptsAnswer(question, prior[question.key]),
   );
   const firstQuestion = editing ? editIndex : initial?.assessment?.complete ? -2 : unanswered;
-  const [step, setStep] = useState(editing || (Object.keys(prior).length && !initial?.assessment?.complete) ? firstQuestion : -2);
+  const [step, setStep] = useState(editing || (initial?.assessment && Object.keys(prior).length && !initial?.assessment?.complete) ? firstQuestion : -2);
   const [version,setVersion]=useState(initial?.updatedAt);
   const [followups,setFollowups]=useState<string[]>([]);
-  const [savedParent,setSavedParent]=useState(edit??'');
+  const savedParent=edit??'';
   const [answers, setAnswers] = useState<Answers>(prior);
   const [profileId, setProfileId] = useState(initial?.id);
   const [value, setValue] = useState<string | string[]>(
@@ -116,11 +117,11 @@ export function Assessment({
 
   async function advance(chosen: string | string[] = value, confirmed = false) {
     if (!question || pending || !acceptsAnswer(question, chosen)) return;
-    if (editing && !followups.length && JSON.stringify(chosen) === JSON.stringify(prior[question.key])) {
+    if (editing && !followups.length && !dependentQuestions(question.key,answers).some(k=>!answers[k]||answers[k]==='na') && JSON.stringify(chosen) === JSON.stringify(prior[question.key])) {
       router.push('/profile#answer-'+encodeURIComponent(savedParent||question.key),{scroll:false});
       return;
     }
-    if (editing && !confirmed && !['name', 'birthday', 'gender'].includes(question.key)) {
+    if (editing && !confirmed && !followups.includes(question.key) && !['name', 'birthday', 'gender'].includes(question.key)) {
       setConfirmChoice(chosen);
       return;
     }
@@ -143,7 +144,7 @@ export function Assessment({
       if (editing) {
         setVersion(outcome.updatedAt);
         const nextKeys=[...new Set([...dependentQuestions(question.key,outcome.answers),...followups.filter(k=>k!==question.key)])].filter(k=>questions.some(q=>q.key===k&&relevantQuestion(q,outcome.answers)));
-        if(nextKeys.length){setSavedParent(savedParent||question.key);setFollowups(nextKeys);move(questions.findIndex(q=>q.key===nextKeys[0]),outcome.answers);return;}
+        if(nextKeys.length){setFollowups(nextKeys);move(questions.findIndex(q=>q.key===nextKeys[0]),outcome.answers);return;}
         router.replace('/profile?saved=answer#answer-'+encodeURIComponent(savedParent||question.key),{scroll:false});
         return;
       }
@@ -489,7 +490,7 @@ export function Assessment({
           <button type="button" className="alerith-secondary" disabled={climatePending} onClick={() => void lookupClimate()}>{climatePending ? 'Checking local climate…' : 'Suggest my climate'}</button>
           <p className="alerith-muted text-sm">Optional: uses your city and country, not your address.</p>
           {climateResult && <p role="status" className="alerith-muted text-sm">{climateResult.message}</p>}
-          {climateResult?.source && <p className="alerith-muted text-xs">Climate data: NASA POWER. Location: GeoNames / Zippopotam.us or Open-Meteo. Suggestions are editable.</p>}
+          {climateResult?.source && <details className="alerith-muted text-xs"><summary className="cursor-pointer">About these estimates</summary><p>Climate: NASA POWER. Location: GeoNames / Zippopotam.us or Open-Meteo. These are regional averages, not a reading inside your home. Suggestions are editable.</p></details>}
         </div>
       )}
       {question.key === 'climate' && cityContext(answers.city) && (
@@ -497,14 +498,7 @@ export function Assessment({
           {cityContext(answers.city)?.climate} Suggested answers can be changed.
         </p>
       )}
-      {question.key === 'water' && !cityContext(answers.city) && (
-        <p className="alerith-muted text-sm">Alerith does not yet have a verified hardness value for your area. It will not guess. If you know your water’s hardness, select it; otherwise choose Not sure.</p>
-      )}
-      {question.key === 'water' && cityContext(answers.city) && (
-        <p className="alerith-muted text-sm">
-          {cityContext(answers.city)?.water}
-        </p>
-      )}
+      {question.key==='water'&&<WaterHardnessNotice city={typeof answers.city==='string'?answers.city:''} onChoose={setValue}/>}
       {(question.type === 'single' || question.type === 'multi') && (
         <div className="alerith-options">
           {Object.entries(question.options ?? {}).map(([option, label]) => (

@@ -68,8 +68,8 @@ export const styles = {
     finish: 'heat',
   },
   natural_braids_twists: {
-    label: 'Braids & twists',
-    description: 'Prep your own hair before braiding or twisting.',
+    label: 'Braids (without extensions)',
+    description: 'Prepare and braid your own hair.',
     finish: 'prep',
   },
   braid_extensions: {
@@ -668,7 +668,8 @@ export function editableAnswers(stored: Answers): Answers {
     const known = ['dyed', 'henna'].filter((value) => color.includes(value));
     if (known.length) answers.treatments = known;
   }
-  return normalizeConditionalAnswers(answers);
+  if(Array.isArray(answers.styles))answers.styles=[...new Set(answers.styles.map(s=>s==='straight_down'?'air_dry':s))];
+  return Object.keys(answers).length?normalizeConditionalAnswers(answers):answers;
 }
 
 export function questionTopic(question: Question) {
@@ -724,6 +725,6 @@ export function normalizeConditionalAnswers(input:Answers,changed?:string):Answe
  if(!relevantQuestion(q,result))result[k]='na';
  else if(result[k]==='na')delete result[k];
  }
- if(!questions.find(q=>q.key==='edges')||!Array.isArray(result.patterns)||!result.patterns.some(p=>/^[34]/.test(p)))delete result.edges;
+ if(!Array.isArray(result.patterns)||!result.patterns.some(p=>/^[34]/.test(p)))delete result.edges;
  return result;
 }

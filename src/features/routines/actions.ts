@@ -74,7 +74,9 @@ export async function saveCatalogRoutine(
         ? describeSelections([{ stage, productId, reason: candidate.reasons[0] }], [group], profile)[0]
             ?.explanation
         : null;
-    return { stage, product_id: productId, note };
+    // The existing database accepts at most 400 characters for recommendation_note.
+    const bounded=note&&note.length>400?note.slice(0,397).replace(/\s+\S*$/,'')+'…':note;
+    return { stage, product_id: productId, note:bounded };
   });
   const invalid=selections.find(({note})=>!note);
   if(invalid)return {error:'The product selected for '+stageLabels[invalid.stage]+' is no longer eligible. Rebuild that step and try again.'};
@@ -142,6 +144,7 @@ export async function editRoutineAssignment(
       .explanation;
   }
   const supabase = await createClient();
+  if(note.length>400)note=note.slice(0,397).replace(/\s+\S*$/,'')+'…';
   const { error } = await supabase.rpc('edit_routine_assignment', {
     p_routine: id,
     p_step: stepId,

@@ -64,12 +64,12 @@ const stageReasons: Record<WashStage, string> = {
 export const careBenefits: Record<string, string> = {
   FR01: 'Adds moisture when strands feel dry.',
   FR02: 'Helps strands hold on to moisture between washes.',
-  FR04: 'Helps smooth the surface of the hair for a sleeker feel.',
+  FR04: 'Helps rough-feeling strands glide more smoothly past one another.',
   FR06: 'Offers temporary strengthening support for chemically treated or weakened strands.',
   FR07: 'Helps improve the feel of damaged areas of the hair surface.',
   FR13: 'Helps resist humidity that can disturb a finished style.',
   FR22: 'Helps limit moisture-related swelling of the hair fiber.',
-  FR08: 'Supports fragile strands that are prone to breakage.',
+  FR08: 'Helps reduce the stress of brushing and styling fragile lengths.',
   FR09: 'Adds slip for easier detangling.',
   FR10: 'Helps soften strands that feel rough or stiff.',
   FR11: 'Helps natural waves, curls or coils keep their shape.',
@@ -596,7 +596,8 @@ export function describeSelections(
       .candidates.find(({ product }) => product.id === selection.productId)!;
     const product = candidate.product;
     // Use the same evidence ordering in the reveal and saved routine, regardless of AI tie breaks.
-    const reason = candidate.reasons.find(r=>r!=='profile'&&r!=='role') ?? candidate.reasons[0];
+    const preferred=profile?priorGoals(profile):[];
+    const reason = candidate.reasons.find(r=>preferred.includes(r)&&!['FR09','FR10'].includes(r))??candidate.reasons.find(r=>r!=='profile'&&r!=='role') ?? candidate.reasons[0];
     const evidence =
       reason === 'profile'
         ? 'The label targets your strand thickness, but the ingredient list alone does not establish product weight.'
@@ -610,10 +611,10 @@ export function describeSelections(
       supportedFrs: product.frCoverage.map(f=>f.frId),
       ...(product.imageUrl ? { imageUrl: product.imageUrl } : {}),
       explanation: [
-        stageReasons[selection.stage],
         evidence,
         context,
         formulationExplanation(profile, product, selection.stage),
+        stageReasons[selection.stage],
         selection.stage === 'cleanse' && isCurlSpecific(product) && rinseOffShampooFits(product)
           ? 'It’s marketed for curls and rinses out. Its reviewed cleansing base also fits your wash step.'
           : undefined,

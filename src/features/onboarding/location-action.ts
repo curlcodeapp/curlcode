@@ -57,7 +57,9 @@ export async function resolveCityClimate(input: string): Promise<ClimateResult> 
   if(Math.min(...temps)<10)suggestions.push('cold');
   if(Math.max(...temps)-Math.min(...temps)>15||Math.max(...humidity)-Math.min(...humidity)>25)suggestions.push('variable');
   const winds=months.map(m=>params?.WS10M?.[m]).filter((n):n is number=>typeof n==='number'&&n>=0&&n<100);
-  const wind=winds.length===12?' Average regional wind speed is '+(winds.reduce((a,b)=>a+b,0)/12).toFixed(1)+' m/s.':'';
-  return {message:city.name+(city.country?', '+city.country:'')+' has '+(mean>=65?'generally humid':mean<=40?'generally dry':'moderately humid')+' air in this regional climate dataset.'+wind+' Your home, season and routine can differ.',suggestions,source:'NASA POWER / GeoNames'};
+  const averageWind=winds.length===12?winds.reduce((a,b)=>a+b,0)/12:null;
+  const wind=averageWind===null?'':averageWind<3?', with mild winds':averageWind<6?', with moderate winds':', with stronger winds';
+  const cold=Math.min(...temps)<10?' and gets cold in the cooler months':'';
+  return {message:'It’s generally '+(mean>=65?'humid':mean<=40?'dry':'moderately humid')+' where you live'+cold+wind+'. UV and pollution estimates are not available here yet.',suggestions,source:'NASA POWER / GeoNames'};
  } catch {return fallback;}
 }

@@ -52,7 +52,7 @@ export function signaturePaths(profile?: HairProfile | null) {
       const texture=effectivePatterns[Math.floor(sector)];
       const type=Number(texture[0])||3;
       const subtype=texture[1]==='A'?0:texture[1]==='C'?2:1;
-      const blend=Math.min(1,(sector%1)*14,(1-sector%1)*14);
+      const blend=effectivePatterns.length===1?1:Math.min(1,(sector%1)*14,(1-sector%1)*14);
       const radius =
         (4 + (ring * 91) / (count - 1)) *
         (1 +

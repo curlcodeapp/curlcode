@@ -315,7 +315,7 @@ function Draft({
                 ))}
             </select>
           </label>}
-          {preview.coverage && <details className="alerith-panel grid gap-2"><summary className="cursor-pointer font-semibold">What your routine addresses</summary><p className="alerith-muted text-sm">Each priority is checked against the selected products’ reviewed FR evidence. Care guidance may help, but is not a product coverage claim.</p>{preview.coverage.target.map(fr=>{const covered=steps.some(s=>!s.owned&&s.pick?.supportedFrs?.includes(fr));return <p key={fr} className="text-sm">{covered?'✓':'○'} {frDefinitions.find(d=>d.frId===fr)?.uxLabel??fr}{covered?' — product evidence':' — reviewed product evidence not found'}</p>;})}{preview.careNotes?.map(n=><p key={n.fr} className="alerith-muted text-sm">{n.note}</p>)}</details>}
+          {preview.coverage && <details className="alerith-panel grid gap-2"><summary className="cursor-pointer font-semibold">What your routine addresses</summary><p className="alerith-muted text-sm">Each priority is checked against the selected products’ reviewed FR evidence. Care guidance may help, but is not a product coverage claim.</p>{preview.coverage.target.map(fr=>{const covered=steps.some(s=>!s.owned&&s.pick?.supportedFrs?.includes(fr));return <p key={fr} className="text-sm">{covered?'✓':'○'} {frDefinitions.find(d=>d.frId===fr)?.uxLabel??fr}{covered?' — product evidence':' — care priority to review'}</p>;})}{preview.careNotes?.map(n=><p key={n.fr} className="alerith-muted text-sm">{n.note}</p>)}</details>}
           {error && (
             <p role="alert" className="alerith-error">
               {error}
@@ -388,10 +388,11 @@ export function RoutineBuilder({
     {},
   );
   const [selectedStyle, setSelectedStyle] = useState<StyleId>(
-    initialStyle ?? preferredStyles[0] ?? 'wash_and_go',
+    initialStyle==='straight_down'?'air_dry':initialStyle ?? preferredStyles[0] ?? 'wash_and_go',
   );
+  const visiblePreferred=preferredStyles.filter(s=>s!=='straight_down');
   const additional = (Object.keys(styles) as StyleId[]).filter(
-    (style) => !preferredStyles.includes(style),
+    (style) => style!=='straight_down'&&!visiblePreferred.includes(style),
   );
   return (
     <section className="flex flex-col gap-4">
@@ -411,7 +412,7 @@ export function RoutineBuilder({
             onChange={(event) => setSelectedStyle(event.target.value as StyleId)}
           >
             <optgroup label="Your styles">
-              {preferredStyles.map((style) => (
+              {visiblePreferred.map((style) => (
                 <option key={style} value={style}>
                   {styles[style].label}
                 </option>
