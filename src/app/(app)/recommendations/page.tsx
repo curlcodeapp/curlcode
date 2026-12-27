@@ -24,7 +24,7 @@ export default async function RecommendationsPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-zinc-900">Build your routine</h1>
+      <h1 className="alerith-title">Build your <em>routine.</em></h1>
       {profile && profile.assessment?.complete !== false ? (
         <RoutineBuilder
           initialStyle={isStyleId(params?.style) ? params.style : undefined}

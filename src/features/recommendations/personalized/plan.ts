@@ -45,7 +45,7 @@ export const stageLabels: Record<WashStage, string> = {
 
 const stageReasons: Record<WashStage, string> = {
   pre_poo: 'Use before shampoo only as the label directs when mineral removal is needed; not necessarily every wash.',
-  detangle: 'Work it through before detangling. Follow the label for when to rinse.',
+  detangle: 'Use only as directed for a separate detangling step; otherwise detangle gently with your conditioner for slip.'
   cleanse: 'Start wash day by working this through your scalp and rinsing it out.',
   clarify:
     'Use instead of your regular cleanser when buildup calls for it, not automatically as a second shampoo. Recondition as needed.',
@@ -217,6 +217,8 @@ export function priorGoals(profile: HairProfile) {
     ...(answerList(profile,'sport').some(s=>s==='outdoor'||s==='indoor')?['FR17']:[]),
     ...(Number(profile.assessment?.answers.wash)>=21?['FR17','FR25']:[]),
     ...(concerns.includes('frizz') ? ['FR14', 'FR04'] : []),
+    ...(concerns.includes('roughness')?['FR04','FR10']:[]),
+    ...(answerList(profile,'scalpSymptoms').includes('flakes')?['FR19']:[]),
     ...(answerList(profile, 'climate').includes('humid') ? ['FR13', 'FR22'] : []),
     ...((profile.assessment?.answers.water === 'hard' && !answerList(profile,'waterTreatment').includes('softener')) || answerList(profile,'sport').some(s => s === 'pool' || s === 'ocean') ? ['FR25'] : []),
     ...growth.flatMap(
@@ -366,12 +368,13 @@ export function buildCandidateGroups(
   const stages: WashStage[] = [];
   const mineral=profile.assessment?.answers.water==='hard'&&!answerList(profile,'waterTreatment').includes('softener');
   if (mineral && products.some(p=>p.subtype==='mineral_remover'&&isEligible(profile,p,'pre_poo'))) stages.push('pre_poo');
-  if (needs.includes('FR09') && style!=='locs' && !extensionCare(profile,style).installed && products.some(p=>isEligible(profile,p,'detangle'))) stages.push('detangle');
+
   const clarify = needs.includes('FR25') || (style==='locs' && Number(profile.assessment?.answers.wash)>=21);
   stages.push('cleanse');
   if (clarify && products.some(p=>p.frCoverage.some(fr=>fr.frId==='FR25')&&isEligible(profile,p,'clarify'))) stages.push('clarify');
   if (needs.includes('FR06') && style!=='locs' && products.some(p=>isEligible(profile,p,'protein_treatment'))) stages.push('protein_treatment');
   stages.push(conditioning);
+  // Conditioning supplies slip; avoid adding a duplicate detangler by default.
   const finish = styles[style].finish;
   const installed = extensionCare(profile,style).installed;
   if (finish !== 'locs' && !installed) stages.push('leave_in');

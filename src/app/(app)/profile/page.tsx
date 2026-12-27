@@ -11,9 +11,10 @@ import {
   editableAnswers,
   questions,
   questionTopic,
+  relevantQuestion,
 } from '@/features/onboarding/questions';
 
-const ringKeys = new Set(['patterns', 'density', 'thickness']);
+const ringKeys = new Set(['patterns', 'density', 'thickness','porosity']);
 const groups = [...new Set(questions.map((question) => question.section))];
 
 export default async function ProfilePage({
@@ -45,7 +46,7 @@ export default async function ProfilePage({
           <section id="signature" className="alerith-panel alerith-water grid gap-3">
             <h2 className="text-xl font-semibold">Growth signature</h2>
             <p className="alerith-muted text-sm">
-              Texture, density and strand thickness shape your rings.
+              Texture shapes the ring contours, density the number of rings, strand thickness the line width, and porosity the metallic color.
             </p>
             <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <div role="img" aria-label="Your growth signature">
@@ -55,46 +56,34 @@ export default async function ProfilePage({
                 {questions
                   .filter(({ key }) => ringKeys.has(key))
                   .map((question) => (
-                    <div key={question.key} className="flex items-center justify-between gap-3">
+                    <div id={'answer-'+question.key} key={question.key} className="flex items-center justify-between gap-3 scroll-mt-24">
                       <div>
                         <dt className="font-medium">{questionTopic(question)}</dt>
                         <dd className="alerith-muted text-sm">
                           {answerLabel(question, answers[question.key])}
                         </dd>
                       </div>
-                      <Link
-                        className="alerith-secondary"
-                        href={`/onboarding?edit=${question.key}`}
-                        aria-label={`Edit ${questionTopic(question)}`}
-                      >
-                        Edit
-                      </Link>
+                      {relevantQuestion(question,answers)?<Link className="alerith-secondary" href={'/onboarding?edit='+question.key} aria-label={'Edit '+questionTopic(question)}>Edit</Link>:<span className="alerith-muted text-xs">Not applicable</span>}
                     </div>
                   ))}
               </dl>
             </div>
           </section>
           {groups.map((group) => (
-            <section key={group} className="alerith-panel grid gap-3">
+            <section key={group} className={'alerith-panel grid gap-3 '+(group==='Your nature'?'alerith-water':group==='Your growth'?'alerith-olive':'alerith-world')}>
               <h2 className="text-xl font-semibold">{group}</h2>
               <dl className="grid gap-3">
                 {questions
                   .filter(({ key, section }) => section === group && !ringKeys.has(key))
                   .map((question) => (
-                    <div key={question.key} className="flex items-center justify-between gap-3">
+                    <div id={'answer-'+question.key} key={question.key} className="flex items-center justify-between gap-3 scroll-mt-24">
                       <div className="min-w-0 wrap-break-word">
                         <dt className="font-medium">{questionTopic(question)}</dt>
                         <dd className="alerith-muted text-sm">
                           {answerLabel(question, answers[question.key])}
                         </dd>
                       </div>
-                      <Link
-                        className="alerith-secondary"
-                        href={`/onboarding?edit=${question.key}`}
-                        aria-label={`Edit ${questionTopic(question)}`}
-                      >
-                        Edit
-                      </Link>
+                      {relevantQuestion(question,answers)?<Link className="alerith-secondary" href={'/onboarding?edit='+question.key} aria-label={'Edit '+questionTopic(question)}>Edit</Link>:<span className="alerith-muted text-xs">Not applicable</span>}
                     </div>
                   ))}
               </dl>

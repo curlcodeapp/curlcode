@@ -61,7 +61,7 @@ export const styles = {
     description: 'Unravel set braids for a textured finish.',
     finish: 'define',
   },
-  blow_dry: { label: 'Blowout', description: 'Shape your hair with a blow-dryer.', finish: 'heat' },
+  blow_dry: { label: 'Blow-dried hair', description: 'Dry or stretch your hair with a blow-dryer, without flat-ironing it.', finish: 'heat' },
   natural_press: {
     label: 'Silk press',
     description: 'A smooth finish created with direct heat.',
@@ -170,6 +170,7 @@ export const concerns = {
   breakage: 'Breakage',
   excessive_shedding: 'Excessive shedding',
   frizz: 'Frizz',
+  roughness: 'Rough-feeling hair',
   scalp_buildup: 'Scalp buildup or residue',
   none: 'None of these',
 };
@@ -331,9 +332,9 @@ export const questions: Question[] = [
     type: 'single',
     options: { fine: 'Fine', medium: 'Medium', coarse: 'Coarse', ...unsure },
     guide: [
-      'Look at a single shed strand in good light against a contrasting surface.',
+      'Look at a naturally shed strand in good light against a contrasting surface. A fine strand may be difficult to see, while a coarse strand is usually easier to see.',
       'Try rolling it gently between your fingers. A barely noticeable strand may be fine. A clearly felt strand may be coarse.',
-      'Look at a few strands because they can vary. Choose Not sure if you can’t tell.',
+      'It is normal to have different strand thicknesses on the same head. Check a few and choose the thickness most characteristic of your hair. Choose Not sure if you can’t tell.',
     ],
   },
   {
@@ -345,8 +346,8 @@ export const questions: Question[] = [
     options: levels,
     guide: [
       'Look at your dry hair in good light and part it in a few places without pulling it tight.',
-      'More visible scalp between strands may indicate lower density. Less visible scalp may indicate higher density.',
-      'Check more than one area because density can vary.',
+      'If you can see your scalp without moving your hair, your density may be lower. If you need to move the hair slightly, it may be medium. If your scalp is difficult to see, density may be high.',
+      'Density varies across the scalp and styling can change visibility. Check several areas and select the option most characteristic of your head.',
     ],
   },
   {
@@ -413,21 +414,21 @@ export const questions: Question[] = [
     title: 'How much of your hair', accent: 'is still treated?',
     prompt: 'Think of the hair still on your head, not just how recently you visited the salon.',
     type: 'single', optional: true,
-    options: { most: 'Most of my lengths', some: 'Some lengths, with natural new growth', none: 'It has grown out or been cut off', unknown: 'Not sure' },
+    options: { na:'Not applicable', most: 'Most of my lengths', some: 'Some lengths, with natural new growth', none: 'It has grown out or been cut off', unknown: 'Not sure' },
   },
   {
     key: 'treatmentWhen', section: 'Your nature', topic: 'Treatment timing',
     title: 'When was your', accent: 'last treatment?',
     prompt: 'A treatment can remain in your lengths well beyond two years.',
     type: 'single', optional: true,
-    options: { recent: 'Within 3 months', six: '3–6 months ago', year: '6–12 months ago', two: '1–2 years ago', older: 'More than 2 years ago', unknown: 'Not sure' },
+    options: { na:'Not applicable', recent: 'Within 3 months', six: '3–6 months ago', year: '6–12 months ago', two: '1–2 years ago', older: 'More than 2 years ago', unknown: 'Not sure' },
   },
   {
     key: 'currentTexture', section: 'Your nature', topic: 'Current texture',
     title: 'What shape do your', accent: 'treated lengths take?',
     prompt: 'Think about the texture after the treatment, without hot tools or styling products. Your natural growth signature stays separate.',
     type: 'single', optional: true,
-    options: { '1': 'Straight', '2': 'Wavy', '3': 'Curly', '4': 'Coily', unknown: 'Not sure' },
+    options: { na:'Not applicable', '1': 'Straight', '2': 'Wavy', '3': 'Curly', '4': 'Coily', unknown: 'Not sure' },
   },
   {
     key: 'elasticity',
@@ -491,6 +492,12 @@ export const questions: Question[] = [
     optional: true,
   },
   {
+    key: 'scalpSymptoms', section: 'Your nature', topic: 'Scalp concerns',
+    title: 'What do you notice', accent: 'on your scalp?', type: 'multi', optional:true,
+    options:{flakes:'Flaking',itch:'Itching',redness:'Redness or irritation',tender:'Tenderness',none:'None of these',unknown:'Not sure'},
+    prompt:'Choose what you experience, rather than a diagnosis. Persistent or painful symptoms deserve professional care.',
+  },
+  {
     key: 'styles',
     section: 'Your nature',
     title: 'How do you',
@@ -506,22 +513,26 @@ export const questions: Question[] = [
     options: { natural: 'I leave them natural', occasional: 'Sometimes laid or slicked', laid: 'Usually laid or slicked', unknown: 'Not sure' },
   },
   {
+    key: 'extensionInstalled', section: 'Your nature', topic: 'Extension wear',
+    title: 'Are your extensions', accent: 'currently installed?',
+    type: 'single', optional: true,
+    options: { yes: 'Yes, I’m maintaining them', no: 'No, I’m preparing to install them', occasional: 'Not installed, and no plans to install soon', removable: 'I take them out regularly', unknown: 'Not sure', na:'Not applicable' },
+  },
+  {
     key: 'extensionMethod', section: 'Your nature', topic: 'Extensions',
     title: 'How are your', accent: 'extensions attached?',
     type: 'single', optional: true,
-    options: { braided: 'Braided in / crochet', sewn: 'Sew-in', bonded: 'Tape-in / bonded / fusion', clip: 'Clip-ins or removable pieces', wig: 'Wig', unknown: 'Not sure' },
+    options: { na:'Not applicable', braided: 'Braided in / crochet', sewn: 'Sew-in', bonded: 'Tape-in / bonded / fusion', clip: 'Clip-ins or removable pieces', wig: 'Wig', unknown: 'Not sure' },
   },
   {
     key: 'extensionFiber', section: 'Your nature', topic: 'Extension fiber',
     title: 'What are your', accent: 'extensions made of?',
     type: 'single', optional: true,
-    options: { human: 'Human hair', synthetic: 'Synthetic fiber', mixed: 'A blend', unknown: 'Not sure' },
+    options: { na:'Not applicable', human: 'Human hair', synthetic: 'Synthetic fiber', mixed: 'A blend', unknown: 'Not sure' },
   },
   {
-    key: 'extensionInstalled', section: 'Your nature', topic: 'Extension wear',
-    title: 'Are your extensions', accent: 'currently installed?',
-    type: 'single', optional: true,
-    options: { yes: 'Yes, I’m maintaining them', no: 'No, I’m preparing to install them', removable: 'I take them out regularly', unknown: 'Not sure' },
+    key:'washLocation',section:'Your nature',topic:'Wash-day location',title:'Where do you',accent:'usually wash your hair?',type:'single',optional:true,
+    options:{home:'At home',salon:'At a salon',both:'A mixture of both',unknown:'Not sure'},
   },
   {
     key: 'wash',
@@ -585,7 +596,7 @@ export const questions: Question[] = [
     accent: 'your ingredient choices?',
     prompt: 'Preferences filter declared ingredients. Known allergies need a more specific ingredient check; no app can guarantee an allergy-safe formula.',
     type: 'single',
-    options: { preference: 'Personal preference', allergy: 'Known allergy or sensitivity', unknown: 'Not sure / not applicable' },
+    options: { preference: 'Personal preference', allergy: 'Known allergy or sensitivity', unknown: 'Not sure', na: 'Not applicable' },
     optional: true,
   },
 ];
@@ -638,13 +649,16 @@ export function completion(answers: Answers) {
 }
 
 export function relevantQuestion(question: Question, answers: Answers) {
+  if(question.key==='avoidanceMode')return Array.isArray(answers.allergies)&&answers.allergies.some(v=>v!=='none');
   if (question.key === 'edges') return Array.isArray(answers.patterns) && answers.patterns.some(p => /^[34]/.test(p));
   const treatments = Array.isArray(answers.treatments) ? answers.treatments : [];
   const active = treatments.some((t) => !['none', 'unknown'].includes(t));
   if (['treatedLength', 'treatmentWhen'].includes(question.key)) return active;
-  if (question.key === 'currentTexture') return treatments.some((t) => ['relaxed','permed','smoothing'].includes(t)) && answers.treatedLength !== 'none';
-  if (['extensionMethod','extensionFiber','extensionInstalled'].includes(question.key))
-    return Array.isArray(answers.styles) && answers.styles.some((s) => ['braid_extensions','knotless_braids','crochet','sew_in','wig','clip_ins','bonded_extensions'].includes(s));
+  if (question.key === 'currentTexture') return treatments.some((t) => ['relaxed','permed','smoothing'].includes(t)) && !['none','na'].includes(String(answers.treatedLength));
+  if (['extensionMethod','extensionFiber','extensionInstalled'].includes(question.key)) {
+    const selected=Array.isArray(answers.styles)&&answers.styles.some(s=>extensionStyles.includes(s));
+    return selected&&(question.key==='extensionInstalled'||!['occasional','na'].includes(String(answers.extensionInstalled)));
+  }
   return true;
 }
 
@@ -654,7 +668,7 @@ export function editableAnswers(stored: Answers): Answers {
     const known = ['dyed', 'henna'].filter((value) => color.includes(value));
     if (known.length) answers.treatments = known;
   }
-  return answers;
+  return normalizeConditionalAnswers(answers);
 }
 
 export function questionTopic(question: Question) {
@@ -690,4 +704,26 @@ export function answerLabel(question: Question, answer: Answers[string] | undefi
         ? styles[value].label
         : (question.options?.[value] ?? (value === 'unknown' ? 'Not sure' : value));
   return Array.isArray(answer) ? answer.map(label).join(', ') : label(answer);
+}
+
+export const extensionStyles=['braid_extensions','knotless_braids','crochet','sew_in','wig','clip_ins','bonded_extensions'];
+export const styleCategories: {label:string;ids:StyleId[]}[]=[
+ {label:'Air-dried & natural',ids:['air_dry','wash_and_go','defined_curls','afro','maximum_volume','healthy_recovery']},
+ {label:'Heat tools',ids:['blow_dry','natural_press','flat_iron','curling_iron']},
+ {label:'Extensions & wigs',ids:['braid_extensions','knotless_braids','crochet','sew_in','wig','clip_ins','bonded_extensions']},
+ {label:'Tension & gathered styles',ids:['ponytail','half_up','claw_clip','updo','low_bun','high_bun','loose_bun','slick_back']},
+ {label:'Manipulation & setting',ids:['natural_braids_twists','two_strand_twists','cornrows','twist_out','braid_out','roller_set','heatless_waves','locs']},
+];
+const dependents:Record<string,string[]>={allergies:['avoidanceMode'],treatments:['treatedLength','treatmentWhen','currentTexture'],treatedLength:['currentTexture'],styles:['extensionInstalled','extensionMethod','extensionFiber'],extensionInstalled:['extensionMethod','extensionFiber'],patterns:['edges']};
+export function dependentQuestions(key:string,answers:Answers){return (dependents[key]??[]).filter(k=>questions.some(q=>q.key===k&&relevantQuestion(q,answers)));}
+export function normalizeConditionalAnswers(input:Answers,changed?:string):Answers{
+ const result={...input};
+ if(changed)for(const k of dependents[changed]??[])delete result[k];
+ for(const k of ['avoidanceMode','treatedLength','treatmentWhen','currentTexture','extensionInstalled','extensionMethod','extensionFiber']){
+ const q=questions.find(q=>q.key===k)!;
+ if(!relevantQuestion(q,result))result[k]='na';
+ else if(result[k]==='na')delete result[k];
+ }
+ if(!questions.find(q=>q.key==='edges')||!Array.isArray(result.patterns)||!result.patterns.some(p=>/^[34]/.test(p)))delete result.edges;
+ return result;
 }

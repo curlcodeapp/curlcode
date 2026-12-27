@@ -94,7 +94,8 @@ function Draft({
     })),
   );
   const [collection, setCollection] = useState(owned);
-  const [view, setView] = useState<'intro' | 'own' | 'picks'>(preview.manual?'own':'picks');
+  const [view, setView] = useState<'intro' | 'own' | 'picks'>(preview.manual?'own':'intro');
+  const [slide,setSlide]=useState(-1);
   const [adding, setAdding] = useState<WashStage | null>(null);
   const [entry, setEntry] = useState<WashStage | null>(null);
   const [error, setError] = useState('');
@@ -147,18 +148,9 @@ function Draft({
         {preview.summary && <p className="alerith-routine-story">{preview.summary}</p>}
       </div>
       {view === 'intro' ? (
-        <section className="alerith-panel alerith-water grid gap-3">
-          <p>
-            Choose how you want to build this routine.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="alerith-primary" onClick={() => setView('own')}>
-              Customize with my products
-            </button>
-            <button type="button" className="alerith-secondary" onClick={() => setView('picks')}>
-              Generate my complete routine
-            </button>
-          </div>
+        <section className="alerith-panel alerith-water alerith-ceremony grid gap-3" key={slide}>
+          {slide<0?<><h3 className="alerith-title">Find your <em>flow.</em></h3><p>Here is how we’ll take your hair from wash day to your chosen look. Discover the steps, the products and why they belong.</p></>:<><p className="alerith-label">Step {slide+1} of {steps.length} · {stageLabels[steps[slide].stage]}</p>{steps[slide].pick?<><CatalogPhoto src={steps[slide].pick?.imageUrl} alt={steps[slide].pick?.name??''}/><h3 className="font-semibold">{steps[slide].pick?.brand} {steps[slide].pick?.name}</h3><p className="alerith-muted">{steps[slide].pick?.explanation}</p></>:<p>A reviewed match for this step is not available yet.</p>}</>}
+          <div className="flex gap-2">{slide>=0&&<button type="button" className="alerith-secondary" onClick={()=>setSlide(slide-1)}>Back</button>}<button type="button" className="alerith-primary" onClick={()=>slide+1>=steps.length?setView('picks'):setSlide(slide+1)}>{slide<0?'Discover my steps':slide+1>=steps.length?'Go to my routine':'Next step'}</button></div>
         </section>
       ) : (
         <>
@@ -403,19 +395,18 @@ export function RoutineBuilder({
   );
   return (
     <section className="flex flex-col gap-4">
-      <Currents />
+      <Link href="/routines" className="alerith-secondary self-start">← Exit routine builder</Link><Currents />
       {shedding && (
         <p className="alerith-panel text-sm">
           These picks cover everyday wash care. For concerns about shedding, thinning or hair loss,
           talk with a healthcare professional.
         </p>
       )}
-      <form action={build} className="alerith-panel alerith-water flex flex-col gap-4">
+      <form action={build} className="alerith-panel alerith-water flex flex-col gap-4"><input type="hidden" name="style" value={selectedStyle}/>
         <label>
           How are you wearing your hair?
           <select
             className="alerith-input"
-            name="style"
             value={selectedStyle}
             onChange={(event) => setSelectedStyle(event.target.value as StyleId)}
           >

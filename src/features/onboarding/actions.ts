@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { acceptsAnswer, completion, editableAnswers, questions, type Answers } from './questions';
+import { acceptsAnswer, completion, editableAnswers, normalizeConditionalAnswers, questions, type Answers } from './questions';
 import type { GoalFocus } from '@/features/assessment/fields';
 import { checkPrivateName } from './name';
 
@@ -61,6 +61,7 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
     if (checked.error) return { error: checked.error };
     answers = { ...answers, name: checked.name };
   }
+  answers=normalizeConditionalAnswers(answers);
   const goals = Array.isArray(answers.goals) ? answers.goals : [];
   const concerns = Array.isArray(answers.concerns) ? answers.concerns : [];
   const pattern = Array.isArray(answers.patterns) ? answers.patterns[0] : 'unknown';
@@ -76,6 +77,8 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
     'scalp',
     'oiliness',
     'scalpBuildup',
+    'scalpSymptoms',
+    'washLocation',
     'allergies',
     'avoidanceMode',
     'concerns',
@@ -143,7 +146,7 @@ async function persistAssessment(answers: Answers, complete: boolean, expectedVe
     revalidatePath('/recommendations');
     revalidatePath('/routines');
     revalidatePath('/grove');
-    revalidatePath('/onboarding');
+    // Do not revalidate the active quiz route mid-save; it can unmount the result reveal.
   }
-  return { error: null, profileId: saved.id, answers };
+  return { error: null, profileId: saved.id, answers, updatedAt:time };
 }

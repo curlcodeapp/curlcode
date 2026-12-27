@@ -11,6 +11,9 @@ import {
   questionTopic,
   questions,
   relevantQuestion,
+  dependentQuestions,
+  normalizeConditionalAnswers,
+  styleCategories,
   styles,
   textureGroups,
   type Answers,
@@ -19,7 +22,6 @@ import { questionWhy } from './guidance';
 import { ZipCityPicker } from './ZipCityPicker';
 import { cityContext } from './city-context';
 import { resolveCityClimate, type ClimateResult } from './location-action';
-import { suggestedStyles } from './context';
 import { SignatureReveal } from './SignatureReveal';
 import { editAssessmentAnswer, saveAssessment } from './actions';
 
@@ -75,8 +77,11 @@ export function Assessment({
   const unanswered = questions.findIndex(
     (question) => relevantQuestion(question, prior) && !acceptsAnswer(question, prior[question.key]),
   );
-  const firstQuestion = editing ? editIndex : initial?.assessment?.complete ? 0 : unanswered;
-  const [step, setStep] = useState(editing || Object.keys(prior).length ? firstQuestion : -1);
+  const firstQuestion = editing ? editIndex : initial?.assessment?.complete ? -2 : unanswered;
+  const [step, setStep] = useState(editing || (Object.keys(prior).length && !initial?.assessment?.complete) ? firstQuestion : -2);
+  const [version,setVersion]=useState(initial?.updatedAt);
+  const [followups,setFollowups]=useState<string[]>([]);
+  const [savedParent,setSavedParent]=useState(edit??'');
   const [answers, setAnswers] = useState<Answers>(prior);
   const [profileId, setProfileId] = useState(initial?.id);
   const [value, setValue] = useState<string | string[]>(
@@ -111,24 +116,23 @@ export function Assessment({
 
   async function advance(chosen: string | string[] = value, confirmed = false) {
     if (!question || pending || !acceptsAnswer(question, chosen)) return;
-    if (editing && JSON.stringify(chosen) === JSON.stringify(prior[question.key])) {
-      router.push('/profile#hair-answers');
+    if (editing && !followups.length && JSON.stringify(chosen) === JSON.stringify(prior[question.key])) {
+      router.push('/profile#answer-'+encodeURIComponent(savedParent||question.key),{scroll:false});
       return;
     }
     if (editing && !confirmed && !['name', 'birthday', 'gender'].includes(question.key)) {
       setConfirmChoice(chosen);
       return;
     }
-    const updated = { ...answers, [question.key]: chosen };
+    const updated = normalizeConditionalAnswers({...answers,[question.key]:chosen},JSON.stringify(answers[question.key])!==JSON.stringify(chosen)?question.key:undefined);
     const skipReason = question.key === 'allergies' && Array.isArray(chosen) && chosen.includes('none') && !editing;
-    if (skipReason) updated.avoidanceMode = '';
+    if (skipReason) updated.avoidanceMode = 'na';
     const finishing = step === questions.length - 1 || skipReason;
-    const started = Date.now();
     setPending(true);
     setError('');
     try {
       const outcome = editing
-        ? await editAssessmentAnswer(question.key, chosen, initial?.updatedAt)
+        ? await editAssessmentAnswer(question.key, chosen, version)
         : await saveAssessment(updated, finishing);
       if (outcome.error !== null) {
         setError(outcome.error);
@@ -137,10 +141,13 @@ export function Assessment({
       setAnswers(outcome.answers);
       setProfileId(outcome.profileId);
       if (editing) {
-        router.replace('/profile?saved=answer#hair-answers');
+        setVersion(outcome.updatedAt);
+        const nextKeys=[...new Set([...dependentQuestions(question.key,outcome.answers),...followups.filter(k=>k!==question.key)])].filter(k=>questions.some(q=>q.key===k&&relevantQuestion(q,outcome.answers)));
+        if(nextKeys.length){setSavedParent(savedParent||question.key);setFollowups(nextKeys);move(questions.findIndex(q=>q.key===nextKeys[0]),outcome.answers);return;}
+        router.replace('/profile?saved=answer#answer-'+encodeURIComponent(savedParent||question.key),{scroll:false});
         return;
       }
-      if (finishing && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('alerith-reduce-motion')) await new Promise(resolve => setTimeout(resolve, Math.max(0,4000-(Date.now()-started))));
+      if(finishing){router.replace('/onboarding?reveal=1');return;}
       const next = questions[step + 1];
       if (next && next.section !== question.section) setPhase(question.section);
       move(skipReason ? questions.length : step + 1, outcome.answers);
@@ -194,6 +201,7 @@ export function Assessment({
     if (origin && Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > 10) clearPress();
   }
 
+  if(step===-2)return <section className="alerith-quiz-screen alerith-water alerith-ceremony flex flex-col gap-5 text-center"><GrowthRings animate/><p className="alerith-label">alerith · rooted in you.</p><h1 className="alerith-title">Hair care, <em>made for you.</em></h1><p className="alerith-muted">Understand what makes your hair yours. Tell us about your world, your strands and the way you love to wear them. We’ll turn those details into personal insights and a routine shaped around your goals.</p><button className="alerith-primary mt-auto" type="button" onClick={()=>move(-1)}>Start the journey</button></section>;
   if (step < 0)
     return (
       <section className="alerith-water alerith-quiz-screen alerith-quiz-welcome alerith-ceremony px-6 py-10 sm:px-8">
@@ -202,7 +210,7 @@ export function Assessment({
             Back to Profile
           </Link>
         )}
-        <Currents kind="roots" />
+        <button type="button" className="alerith-secondary self-start" onClick={()=>move(-2)}>←</button><Currents kind="roots" />
         <h1 className="alerith-title mt-5">
           Let’s get to <em>your roots.</em>
         </h1>
@@ -246,19 +254,7 @@ export function Assessment({
   }
 
   const multi = Array.isArray(value) ? value : [];
-  const startingPatterns = ['most','some'].includes(String(answers.treatedLength)) && typeof answers.currentTexture === 'string' && /^[1-4]$/.test(answers.currentTexture) ? [answers.currentTexture] : answers.patterns ?? initial?.curlPattern;
-  const recommendedStyles = suggestedStyles(
-    Array.isArray(startingPatterns) ? startingPatterns : [startingPatterns ?? 'unknown'],
-  );
-  const orderedStyles = [
-    { label: 'Some places to start', ids: recommendedStyles },
-    {
-      label: 'More ways to wear it',
-      ids: (Object.keys(styles) as Array<keyof typeof styles>).filter(
-        (id) => !recommendedStyles.includes(id),
-      ),
-    },
-  ];
+  const orderedStyles=styleCategories;
   const showGuide = help;
   return (
     <form
@@ -270,7 +266,7 @@ export function Assessment({
     >
       <div className="flex items-center gap-3">
         {editing || (fromProfile && step === 0) ? (
-          <Link href="/profile#hair-answers" className="alerith-secondary shrink-0">
+          <Link href={'/profile#answer-'+encodeURIComponent(savedParent||question.key)} scroll={false} className="alerith-secondary shrink-0">
             Back to Profile
           </Link>
         ) : (
@@ -366,7 +362,7 @@ export function Assessment({
                   aria-pressed={multi.includes(pattern)}
                   onClick={() => setValue(toggleTexture(multi, pattern))}
                 >
-                  {pattern.length > 1 ? <HairSwatch pattern={pattern} /> : <span aria-hidden="true">{pattern}</span>}
+                  {pattern.length > 1 && !/^[34]/.test(pattern) ? <HairSwatch pattern={pattern} /> : <span aria-hidden="true">{pattern}</span>}
                   <span>
                     <strong>{pattern}</strong>
                     <span className="alerith-muted block text-sm">{label}</span>
@@ -391,8 +387,8 @@ export function Assessment({
       {question.type === 'styles' && (
         <>
           {orderedStyles.map(({ label, ids }) => (
-            <section key={label} className="grid gap-2">
-              <h2 className="alerith-muted text-sm">{label}</h2>
+            <details key={label} className="alerith-panel grid gap-2">
+              <summary className="cursor-pointer font-semibold">{label}{ids.some(id=>multi.includes(id))?' · '+ids.filter(id=>multi.includes(id)).length+' selected':''}</summary>
               <div className="alerith-options" aria-label={label}>
                 {ids.map((id) => (
                   <button
@@ -418,12 +414,12 @@ export function Assessment({
                   </button>
                 ))}
               </div>
-            </section>
+            </details>
           ))}
           <details className="alerith-muted text-sm">
             <summary className="cursor-pointer">Explore hairstyle descriptions</summary>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {Object.entries(styles).map(([id, style]) => (
+              {Object.entries(styles).filter(([id])=>id!=='straight_down').map(([id, style]) => (
                 <button
                   type="button"
                   key={id}

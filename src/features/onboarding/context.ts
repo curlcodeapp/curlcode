@@ -8,7 +8,7 @@ export function answerList(profile: HairProfile, key: string): string[] {
 
 export function suggestedStyles(patterns: string[]): StyleId[] {
   return patterns.some((item) => item.startsWith('1'))
-    ? ['straight_down', 'air_dry', 'ponytail', 'half_up', 'claw_clip', 'blow_dry', 'heatless_waves', 'low_bun', 'high_bun']
+    ? ['air_dry', 'ponytail', 'half_up', 'claw_clip', 'blow_dry', 'heatless_waves', 'low_bun', 'high_bun']
     : patterns.some((item) => /^[34]/.test(item))
       ? [
           'wash_and_go',
@@ -27,7 +27,7 @@ export function suggestedStyles(patterns: string[]): StyleId[] {
 export function stylesForProfile(profile: HairProfile): StyleId[] {
   const selected = answerList(profile, 'styles').filter(isStyleId);
   return selected.length
-    ? selected
+    ? [...new Set(selected.map(s=>s==='straight_down'?'air_dry':s))]
     : [
         hasStraightOrUnknownPattern(profile)
           ? 'air_dry'

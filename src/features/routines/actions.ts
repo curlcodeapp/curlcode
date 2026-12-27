@@ -8,6 +8,8 @@ import { styleFromRoutine, stylesForProfile, washCycleDays } from '@/features/on
 import { isStyleId, styles } from '@/features/onboarding/questions';
 import {
   buildStageGroup,
+  isEligible,
+  stageLabels,
   describeSelections,
   washStages,
   type WashStage,
@@ -61,8 +63,11 @@ export async function saveCatalogRoutine(
   );
   const products = await listCatalogProducts(undefined, ids);
   const selections = requested.map(({ stage, productId }) => {
-    const group = buildStageGroup(profile, products, style, stage);
+    // Validate the actual selection, not its position in a truncated ranking.
+    const selected=products.find(product=>product.id===productId);
+    const group = buildStageGroup(profile, selected?[selected]:[], style, stage);
     const candidate = group.candidates.find(({ product }) => product.id === productId);
+    if(selected&&!isEligible(profile,selected,stage))return {stage,product_id:productId,note:null};
     const note = productId.startsWith('owned:')
       ? 'You added this step from your own collection.'
       : candidate
@@ -71,8 +76,8 @@ export async function saveCatalogRoutine(
         : null;
     return { stage, product_id: productId, note };
   });
-  if (selections.some(({ note }) => !note))
-    return { error: 'One of those picks changed. Try another for that step.' };
+  const invalid=selections.find(({note})=>!note);
+  if(invalid)return {error:'The product selected for '+stageLabels[invalid.stage]+' is no longer eligible. Rebuild that step and try again.'};
 
   const supabase = await createClient();
   const { data: id, error } = await supabase.rpc('save_composed_routine', {
@@ -87,7 +92,7 @@ export async function saveCatalogRoutine(
     return {
       error:
         error?.code === '22023'
-          ? error.message
+          ? error.message+' Your choices are still here.'
           : 'That didn’t save. Your picks are still here, so you can try again.',
     };
   for (const path of ['/routines', '/today', '/recommendations', '/products']) revalidatePath(path);

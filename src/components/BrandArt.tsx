@@ -46,15 +46,17 @@ export function signaturePaths(profile?: HairProfile | null) {
       100
     : 0;
   return Array.from({ length: count }, (_, ring) => {
-    const texture = effectivePatterns[ring % effectivePatterns.length];
-    const type = Number(texture[0]) || 3;
-    const subtype = texture[1] === 'A' ? 0 : texture[1] === 'C' ? 2 : 1;
-    const points = Array.from({ length: 121 }, (_, point) => {
-      const angle = (point / 120) * Math.PI * 2;
+    const points = Array.from({ length: 241 }, (_, point) => {
+      const angle = (point / 240) * Math.PI * 2;
+      const sector=(point%240)/240*effectivePatterns.length;
+      const texture=effectivePatterns[Math.floor(sector)];
+      const type=Number(texture[0])||3;
+      const subtype=texture[1]==='A'?0:texture[1]==='C'?2:1;
+      const blend=Math.min(1,(sector%1)*14,(1-sector%1)*14);
       const radius =
         (4 + (ring * 91) / (count - 1)) *
         (1 +
-          (0.024 + type * 0.015 + subtype * 0.006) *
+          blend * (0.024 + type * 0.015 + subtype * 0.006) *
             Math.sin((type * 2 + subtype) * angle + ring * 0.08 + variation) +
           0.048 * Math.cos(3 * angle - ring * 0.04));
       return `${point === 0 ? 'M' : 'L'}${(110 + radius * Math.cos(angle)).toFixed(2)},${(110 + radius * Math.sin(angle)).toFixed(2)}`;
@@ -78,7 +80,7 @@ export function GrowthRings({
       aria-hidden="true"
     >
       <defs>
-        {profile?.assessment?.answers.porosity === 'high' || profile?.assessment?.answers.porosity === 'medium' ? <linearGradient id={metal} x1="0%" y1="90%" x2="100%" y2="10%"><stop stopColor="#0A2833"/><stop offset=".25" stopColor="#337B8D"/><stop offset=".42" stopColor="#A7E4E9"/><stop offset=".5" stopColor="#EAF8F7"/><stop offset=".66" stopColor={profile.assessment.answers.porosity==='medium'?'#D56B42':'#1E5361'}/><stop offset="1" stopColor={profile.assessment.answers.porosity==='medium'?'#FFB88A':'#337B8D'}/></linearGradient> : <Metal id={metal} />}
+        {profile?.assessment?.answers.porosity === 'high' || profile?.assessment?.answers.porosity === 'medium' ? <linearGradient id={metal} x1="0%" y1="90%" x2="100%" y2="10%"><stop stopColor="#34381F"/><stop offset=".25" stopColor="#858E51"/><stop offset=".42" stopColor="#C4CC91"/><stop offset=".5" stopColor="#F4E9D7"/><stop offset=".66" stopColor={profile.assessment.answers.porosity==='medium'?'#D56B42':'#4C5931'}/><stop offset="1" stopColor={profile.assessment.answers.porosity==='medium'?'#FFB88A':'#A8B477'}/></linearGradient> : <Metal id={metal} />}
       </defs>
       {signaturePaths(profile).map(({ d, stroke }, ring) => (
         <path

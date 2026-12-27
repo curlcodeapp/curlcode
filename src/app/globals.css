@@ -421,3 +421,5 @@ select:not(:disabled) {
 
 .alerith-toast { position:fixed; bottom:calc(86px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:60; max-width:90vw; width:max-content; background:#F4E9D7; color:#100B09; padding:12px 20px; border-radius:999px; box-shadow:0 6px 25px #0006; }
 .alerith-reduce-motion *, .alerith-reduce-motion *::before, .alerith-reduce-motion *::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; scroll-behavior:auto!important; }
+
+.alerith-world {background:#241710;border-color:#594036;} .alerith-panel details[open]>summary {margin-bottom:12px;}
