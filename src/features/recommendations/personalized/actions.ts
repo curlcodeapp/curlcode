@@ -15,7 +15,6 @@ import {
   stageLabels,
 } from './plan';
 import type { PreviewPick, WashStage } from './plan';
-import { rankWithOpenAI } from './ranker';
 
 export interface RoutinePreview {
   picks?: PreviewPick[];
@@ -48,14 +47,10 @@ export async function buildCatalogRoutine(
   if (warnings.length) return { error: warnings.join(' ') };
   const products = await listCatalogProducts();
   const groups = buildCandidateGroups(profile, products, style);
-  const ai = await rankWithOpenAI(profile, groups);
   const targets = routineTargets(profile,style);
   const catalog = selectByCatalog(groups,targets);
   const coverage = (picks: typeof catalog) => new Set(picks.flatMap(p=>products.find(x=>x.id===p.productId)?.frCoverage.map(f=>f.frId)??[]));
-  const catalogCoverage=coverage(catalog);
-  const aiCoverage=ai?coverage(ai):new Set<string>();
-  const useAI=Boolean(ai)&&targets.every(fr=>!catalogCoverage.has(fr)||aiCoverage.has(fr))&&ai?.every(p=>{const group=groups.find(g=>g.stage===p.stage);const selected=group?.candidates.find(c=>c.product.id===p.productId);const fallback=group?.candidates.find(c=>c.product.id===catalog.find(x=>x.stage===p.stage)?.productId);return (selected?.formulationFit??0)<=(fallback?.formulationFit??0);});
-  const selections = useAI && ai ? ai : catalog;
+  const selections = catalog;
   const covered=coverage(selections);
   const selectedStages = new Set(selections.map(({ stage }) => stage));
   const unavailableStages = groups
@@ -95,7 +90,7 @@ export async function buildCatalogRoutine(
       !missingRequired &&
       selections.length > 1 &&
       (styles[style].finish !== 'heat' || selectedStages.has('heat_protect')),
-    rankedBy: useAI ? 'ai' : 'catalog',
+    rankedBy: 'catalog',
     requestId: crypto.randomUUID(),
     ...(missingRequired
       ? {
