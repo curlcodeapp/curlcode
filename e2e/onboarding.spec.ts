@@ -8,6 +8,7 @@ test('guides a new profile and retains distinct texture choices after reload', a
     .getByLabel('Email', { exact: true })
     .fill(`profile-${crypto.randomUUID()}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('password123');
+  await page.getByLabel('Confirm password', { exact: true }).fill('password123');
   await page.getByRole('button', { name: 'Create Account' }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByRole('button', { name: 'Start the journey' }).click();
