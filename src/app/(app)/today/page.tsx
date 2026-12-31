@@ -8,6 +8,7 @@ import { Currents, GrowthRings } from '@/components/BrandArt';
 import { completion } from '@/features/onboarding/questions';
 import { needsRoutineReview } from '@/features/routines/review';
 import { signatureStory } from '@/features/onboarding/signature';
+import { IngredientStrategy } from '@/features/onboarding/IngredientStrategy';
 
 export default async function TodayPage() {
   const supabase = await createClient();
@@ -70,6 +71,7 @@ export default async function TodayPage() {
           </div>
         </section>
       )}
+      {complete && profile && <IngredientStrategy profile={profile} compact />}
       <section className="alerith-panel grid gap-3">
         <h2 className="font-semibold">
           {routine ? 'Your current routine' : 'A routine for the way you wear your hair'}
