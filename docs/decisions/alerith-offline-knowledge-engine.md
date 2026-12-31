@@ -30,3 +30,30 @@ Generate candidate rules for singles and deliberately selected clusters, not Car
 - Product explanations cite verified ingredients, role and supported FRs, not presumed formulation performance.
 - Unapproved products excluded from catalog ranking.
 - Runtime outputs deterministic and work without OpenAI or Claude keys.
+
+## Product philosophy and observed outcomes
+Understand your hair before buying another product. Hair is a form of self-expression; support chosen styles without shaming texture or aesthetic choices. Explain risks honestly and prioritize safer execution, not a mandated appearance. Preserve successful routines. Check immediate application outcomes after a wash, maintenance before the next wash, repeated outcomes after several completed washes, and longer-term changes over appropriate observation periods. Do not equate elapsed calendar days with completed washes. Address adverse reactions promptly. Adjustment hierarchy: application amount and placement; order/rinsing/frequency; maintenance and handling; remove redundant steps; only then justified product replacement. Explicit incompatibility or adverse reactions may require immediate discontinuation rather than prolonged testing. Track one change at a time when practical.
+
+## Priority cluster backlog
+- Thickness x porosity x product deposition
+- Thickness x density x volume
+- Oiliness x wash frequency x dry lengths
+- Natural texture x heat styling x damage
+- Natural texture x heat styling x climate
+- Humidity x porosity x observed frizz
+- Humectants x routine stage x climate
+- Definition x hold x volume
+- Layering x buildup x cleansing
+- Density x wash frequency x oiliness
+- Thickness x wash frequency x oiliness
+- Protective styles x tension x extension weight
+- Hard water x mineral buildup x cleansing
+- Elasticity x damage x handling
+- Mixed textures x regional care
+- Longevity x refresh technique
+- Quantity x density x thickness
+- Treatment history x remaining treated length
+- Application wetness x film formation x hold
+- Seasonal climate x style selection
+
+Prioritize depth and validation over additional broad research for MVP. Public discussion findings are hypotheses and problem discovery, not scientific evidence. Do not assume a missing concern is absent or that a user must have misclassified hair when their observed outcomes contradict a tendency.
