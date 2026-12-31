@@ -263,11 +263,6 @@ export function planningWarnings(profile: HairProfile, style: StyleId): string[]
       'Routine paused for this style because you selected traction alopecia. Choose another style to review wash-day care.',
     );
   }
-  if (concerns.includes('heat_damage') && styles[style].finish === 'heat') {
-    warnings.push(
-      'Routine paused for this heat-styled look because you selected heat damage. Try an air-dried style.',
-    );
-  }
   return warnings;
 }
 
@@ -694,7 +689,8 @@ export function describeRoutine(profile: HairProfile, style: StyleId): string {
     : finish === 'locs' ? ' With locs, keeping residue in mind matters; follow your loctician’s care advice.'
     : finish === 'prep' ? ' Start with the hair underneath; this plan is wash-day preparation, not installation or extension maintenance.'
     : ' Keep the finish flexible so your hair can move naturally.';
+  const heatDamageNote = finish === 'heat' && concerns.includes('heat_damage') ? ' You reported heat damage: avoiding further direct heat is the safer option while damaged lengths grow out. If you choose heat, limit frequency, temperature and passes; protection cannot eliminate damage.' : '';
   const treatedNote = hasTreatedLengths(profile) ? ' Your treated lengths and new growth may behave differently, so the routine prioritizes gentle handling and care for the texture you wear now.' : '';
   const extensions = extensionCare(profile,style).notes;
-  return `Your ${knownTexture} has a flow of its own. For ${styles[style].label.toLowerCase()}, the focus is ${priority}.${extensions.length ? '' : styleNote}${treatedNote}${extensions.length ? ' ' + extensions.join(' ') : ''}`;
+  return `Your ${knownTexture} has a flow of its own. For ${styles[style].label.toLowerCase()}, the focus is ${priority}.${extensions.length ? '' : styleNote}${treatedNote}${heatDamageNote}${extensions.length ? ' ' + extensions.join(' ') : ''}`;
 }
