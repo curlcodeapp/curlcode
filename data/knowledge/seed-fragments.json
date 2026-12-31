@@ -1,0 +1,674 @@
+[
+  {
+    "id": "fine",
+    "schema_version": 1,
+    "layer": "individual",
+    "conditions": {
+      "all": {
+        "thickness": "fine"
+      }
+    },
+    "fr_targets": [
+      "FR09",
+      "FR08"
+    ],
+    "interpretation": "Fine strands can be sensitive to coating weight and mechanical handling. Start with gentle detangling and adjust product amounts to how your hair feels.",
+    "stage_actions": [
+      {
+        "stage": "condition",
+        "action": "Use enough rinse-out conditioner for slip; avoid unnecessary styling layers."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "fine",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "low_porosity",
+    "schema_version": 1,
+    "layer": "individual",
+    "conditions": {
+      "all": {
+        "porosity": "low"
+      }
+    },
+    "fr_targets": [
+      "FR02"
+    ],
+    "interpretation": "Water beading can suggest slower wetting, but residue can also cause it. Observe clean hair before treating porosity as certain.",
+    "stage_actions": [
+      {
+        "stage": "condition",
+        "action": "Allow time for even wetting and rinse thoroughly."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "low_porosity",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "fine_volume",
+    "schema_version": 1,
+    "layer": "interaction",
+    "conditions": {
+      "all": {
+        "thickness": "fine",
+        "goals": [
+          "volume"
+        ]
+      }
+    },
+    "fr_targets": [
+      "FR27",
+      "FR09"
+    ],
+    "interpretation": "Your volume goal favors controlled product deposition without sacrificing detangling.",
+    "stage_actions": [
+      {
+        "stage": "style",
+        "action": "Apply lightweight styling products sparingly; lift at roots."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "fine_volume",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "fine_low",
+    "schema_version": 1,
+    "layer": "interaction",
+    "conditions": {
+      "all": {
+        "thickness": "fine",
+        "porosity": "low"
+      }
+    },
+    "fr_targets": [
+      "FR02",
+      "FR09"
+    ],
+    "interpretation": "Balance conditioning with avoiding excess deposits. Your answers suggest starting with rinse-off care rather than multiple leave-on layers.",
+    "stage_actions": [
+      {
+        "stage": "condition",
+        "action": "Adjust rinse-out amount first."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "fine_low",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "humid",
+    "schema_version": 1,
+    "layer": "individual",
+    "conditions": {
+      "all": {
+        "climate": [
+          "humid"
+        ]
+      }
+    },
+    "fr_targets": [
+      "FR13"
+    ],
+    "interpretation": "Humidity can change a finished style, but its effect depends on your hair, formulation and exposure.",
+    "stage_actions": [
+      {
+        "stage": "style",
+        "action": "Observe style retention before adding humidity protection."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "humid",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "heat",
+    "schema_version": 1,
+    "layer": "strategy",
+    "conditions": {
+      "all": {
+        "style_finish": "heat"
+      }
+    },
+    "fr_targets": [
+      "FR15"
+    ],
+    "interpretation": "Your chosen heat-styled look is a form of expression. Protect your strands while achieving it.",
+    "stage_actions": [
+      {
+        "stage": "heat_protect",
+        "action": "Use product-level verified heat protection as directed; avoid unnecessary repeat passes."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 80,
+    "topic": "heat",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "fine_volume_heat",
+    "schema_version": 1,
+    "layer": "conflict",
+    "conditions": {
+      "all": {
+        "thickness": "fine",
+        "goals": [
+          "volume"
+        ],
+        "style_finish": "heat"
+      }
+    },
+    "fr_targets": [
+      "FR15",
+      "FR27",
+      "FR09"
+    ],
+    "interpretation": "Keep thermal protection even when reducing styling weight; prioritize conditioning during washing and root lift during styling.",
+    "stage_actions": [
+      {
+        "stage": "style",
+        "action": "Reduce redundant styling layers, not heat protection."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 90,
+    "topic": "fine_volume_heat",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "humid_no_frizz",
+    "schema_version": 1,
+    "layer": "protective",
+    "conditions": {
+      "all": {
+        "climate": [
+          "humid"
+        ],
+        "concerns": [
+          "none"
+        ]
+      }
+    },
+    "fr_targets": [],
+    "interpretation": "You report no current concerns despite humid conditions. Maintain what works rather than adding products for hypothetical problems.",
+    "stage_actions": [
+      {
+        "stage": "maintenance",
+        "action": "Monitor style changes across weather and washes."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "humid_no_frizz",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "oily_dry",
+    "schema_version": 1,
+    "layer": "interaction",
+    "conditions": {
+      "all": {
+        "oiliness": "yes",
+        "concerns": [
+          "dryness"
+        ]
+      }
+    },
+    "fr_targets": [
+      "FR17",
+      "FR02",
+      "FR09"
+    ],
+    "interpretation": "Your roots and lengths can have different needs. Cleansing the scalp need not mean neglecting dry ends.",
+    "stage_actions": [
+      {
+        "stage": "cleanse",
+        "action": "Focus cleanser on scalp and conditioner on lengths; adjust based on actual response."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "oily_dry",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "fine_oily",
+    "schema_version": 1,
+    "layer": "interaction",
+    "conditions": {
+      "all": {
+        "thickness": "fine",
+        "oiliness": "yes"
+      }
+    },
+    "fr_targets": [
+      "FR17",
+      "FR27"
+    ],
+    "interpretation": "Oil at the roots and product deposition may reduce visible lift on fine hair.",
+    "stage_actions": [
+      {
+        "stage": "cleanse",
+        "action": "Adjust wash timing based on scalp comfort and oil return, not a universal schedule."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "fine_oily",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "dense_oily",
+    "schema_version": 1,
+    "layer": "interaction",
+    "conditions": {
+      "all": {
+        "density": "high",
+        "oiliness": "yes"
+      }
+    },
+    "fr_targets": [
+      "FR17"
+    ],
+    "interpretation": "With dense hair, distributing cleanser and rinsing at the scalp may take more attention.",
+    "stage_actions": [
+      {
+        "stage": "cleanse",
+        "action": "Part hair into manageable sections as needed."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "dense_oily",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "heat_damage",
+    "schema_version": 1,
+    "layer": "conflict",
+    "conditions": {
+      "all": {
+        "style_finish": "heat",
+        "concerns": [
+          "heat_damage"
+        ]
+      }
+    },
+    "fr_targets": [
+      "FR15",
+      "FR08",
+      "FR07"
+    ],
+    "interpretation": "Your preferred finish and reported damage need to be balanced. Existing damage cannot be undone by a styling product.",
+    "stage_actions": [
+      {
+        "stage": "heat_protect",
+        "action": "Reduce heat exposure and repeated passes; consider gentler ways to achieve the desired look."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 90,
+    "topic": "heat_damage",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "humid_heat",
+    "schema_version": 1,
+    "layer": "interaction",
+    "conditions": {
+      "all": {
+        "style_finish": "heat",
+        "climate": [
+          "humid"
+        ]
+      }
+    },
+    "fr_targets": [
+      "FR13",
+      "FR15",
+      "FR29"
+    ],
+    "interpretation": "Humid conditions may shorten the life of a heat-shaped style. The aim is to preserve the finish without repeated heat.",
+    "stage_actions": [
+      {
+        "stage": "maintenance",
+        "action": "Protect from moisture exposure where practical; consider heat-free refresh."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "humid_heat",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "breakage_slip",
+    "schema_version": 1,
+    "layer": "strategy",
+    "conditions": {
+      "all": {
+        "concerns": [
+          "breakage"
+        ]
+      }
+    },
+    "fr_targets": [
+      "FR08",
+      "FR09"
+    ],
+    "interpretation": "Reducing friction and tension during handling is a useful starting point for breakage concerns.",
+    "stage_actions": [
+      {
+        "stage": "condition",
+        "action": "Detangle gently in sections with adequate slip."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 80,
+    "topic": "breakage_slip",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "hard_water",
+    "schema_version": 1,
+    "layer": "interaction",
+    "conditions": {
+      "all": {
+        "water": "hard",
+        "scalpBuildup": "yes"
+      }
+    },
+    "fr_targets": [
+      "FR25",
+      "FR26"
+    ],
+    "interpretation": "Mineral deposits and styling residue can feel similar; hard water is a clue, not proof of the cause.",
+    "stage_actions": [
+      {
+        "stage": "cleanse",
+        "action": "Consider verified mineral-removal capability if deposits persist; recondition afterward."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "hard_water",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "definition_volume",
+    "schema_version": 1,
+    "layer": "conflict",
+    "conditions": {
+      "all": {
+        "goals": [
+          "definition",
+          "volume"
+        ]
+      }
+    },
+    "fr_targets": [
+      "FR11",
+      "FR12",
+      "FR27"
+    ],
+    "interpretation": "Definition and fullness can coexist, but heavy clumping or coating may reduce lift.",
+    "stage_actions": [
+      {
+        "stage": "style",
+        "action": "Adjust application amount and drying technique before replacing products."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 90,
+    "topic": "definition_volume",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "extensions",
+    "schema_version": 1,
+    "layer": "strategy",
+    "conditions": {
+      "all": {
+        "extensionInstalled": "yes",
+        "extensionMethod": "braided"
+      }
+    },
+    "fr_targets": [
+      "FR21",
+      "FR08"
+    ],
+    "interpretation": "Added hair can change tension and scalp access. A protective style should feel comfortable and permit maintenance.",
+    "stage_actions": [
+      {
+        "stage": "maintenance",
+        "action": "Avoid painful tension and prioritize gentle scalp access and takedown."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 80,
+    "topic": "extensions",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "treated_mixed",
+    "schema_version": 1,
+    "layer": "interaction",
+    "conditions": {
+      "all": {
+        "treatedLength": "some"
+      }
+    },
+    "fr_targets": [
+      "FR08",
+      "FR09",
+      "FR07"
+    ],
+    "interpretation": "New growth and treated lengths may respond differently to the same routine.",
+    "stage_actions": [
+      {
+        "stage": "condition",
+        "action": "Distribute care according to the needs of each section."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "treated_mixed",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "buildup",
+    "schema_version": 1,
+    "layer": "individual",
+    "conditions": {
+      "all": {
+        "scalpBuildup": "yes"
+      }
+    },
+    "fr_targets": [
+      "FR25",
+      "FR26"
+    ],
+    "interpretation": "Residue can persist even when roots do not look oily. Its source is not necessarily a single ingredient.",
+    "stage_actions": [
+      {
+        "stage": "cleanse",
+        "action": "Review application and rinsing before escalating cleansing strength."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "buildup",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  },
+  {
+    "id": "low_elasticity",
+    "schema_version": 1,
+    "layer": "individual",
+    "conditions": {
+      "all": {
+        "elasticity": "low"
+      }
+    },
+    "fr_targets": [
+      "FR08",
+      "FR09"
+    ],
+    "interpretation": "Snapping during gentle handling suggests a need to reduce mechanical stress; it does not diagnose a protein deficiency.",
+    "stage_actions": [
+      {
+        "stage": "condition",
+        "action": "Prioritize slip and gentle handling; avoid forceful stretching."
+      }
+    ],
+    "review_status": "pending",
+    "source_refs": [],
+    "confidence": "unreviewed",
+    "priority": 60,
+    "topic": "low_elasticity",
+    "suppresses": [],
+    "ingredient_evidence_requirements": [],
+    "cautions": [
+      "Candidate guidance only; evidence review required."
+    ],
+    "revision": 1
+  }
+]
