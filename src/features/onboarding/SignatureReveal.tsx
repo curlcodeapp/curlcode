@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {GrowthRings,Currents} from '@/components/BrandArt';
 import type {HairProfile} from '@/types/domain';
 import {answerList} from './context';
+import { IngredientStrategy } from './IngredientStrategy';
 export function SignatureReveal({profile,loading=false}:{profile:HairProfile;loading?:boolean}){
  const [step,setStep]=useState(loading?-1:0);
  useEffect(()=>{if(!loading)return;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('alerith-reduce-motion');const timer=setTimeout(()=>setStep(0),reduced?0:4000);return()=>clearTimeout(timer);},[loading]);
@@ -16,9 +17,9 @@ export function SignatureReveal({profile,loading=false}:{profile:HairProfile;loa
  const chapter=chapters[step-2];
  if(step<0)return <section role="status" className="alerith-quiz-screen alerith-water alerith-ceremony grid gap-4 place-content-center text-center"><GrowthRings animate/><h1 className="alerith-title">Connecting the little details…</h1><p className="alerith-muted">Your story is taking shape.</p></section>;
  return <section key={step} className="alerith-quiz-screen alerith-water alerith-ceremony flex flex-col gap-5 text-center">
- <div className="flex gap-1" aria-label={`Story ${step+1} of 5`}>{Array.from({length:5},(_,i)=><span key={i} className={`h-1 flex-1 rounded ${i<=step?'bg-[var(--citron)]':'bg-white/20'}`}/>)}</div>
+ <div className="flex gap-1" aria-label={`Story ${step+1} of 6`}>{Array.from({length:6},(_,i)=><span key={i} className={`h-1 flex-1 rounded ${i<=step?'bg-[var(--citron)]':'bg-white/20'}`}/>)}</div>
  {step>0&&<button type="button" className="alerith-secondary self-start" onClick={()=>setStep(step-1)} aria-label="Previous story">←</button>}
- {step===0?<><Currents kind="roots"/><h1 className="alerith-title">Nature has a pattern. <em>So do you.</em></h1><p className="alerith-muted">Every detail tells a little of your story.</p></>:step===1?<><GrowthRings profile={profile} animate/><h1 className="alerith-title">Your hair growth <em>signature.</em></h1><p className="alerith-muted">Each sector follows one of your natural textures. The number of rings reflects density, their width reflects strand thickness, and the metallic color reflects porosity. This is your personal artwork, not a medical assessment.</p></>:<><Currents kind="flow"/><p className="alerith-label">Your insights</p><h1 className="alerith-title">{chapter.title}.</h1><p className="alerith-muted text-lg">{chapter.body}</p></>}
- {step<4?<button className="alerith-primary mt-auto" type="button" onClick={()=>setStep(step+1)}>{step===0?'Reveal my signature':step===1?'Discover my insights':'Continue'}</button>:<Link className="alerith-primary mt-auto" href="/today">Go to my space</Link>}
+ {step===0?<><Currents kind="roots"/><h1 className="alerith-title">Nature has a pattern. <em>So do you.</em></h1><p className="alerith-muted">Every detail tells a little of your story.</p></>:step===1?<><GrowthRings profile={profile} animate/><h1 className="alerith-title">Your hair growth <em>signature.</em></h1><p className="alerith-muted">Each sector follows one of your natural textures. The number of rings reflects density, their width reflects strand thickness, and the metallic color reflects porosity. This is your personal artwork, not a medical assessment.</p></>:step===5?<IngredientStrategy profile={profile}/>:<><Currents kind="flow"/><p className="alerith-label">Your insights</p><h1 className="alerith-title">{chapter.title}.</h1><p className="alerith-muted text-lg">{chapter.body}</p></>}
+ {step<5?<button className="alerith-primary mt-auto" type="button" onClick={()=>setStep(step+1)}>{step===0?'Reveal my signature':step===1?'Discover my insights':'Continue'}</button>:<Link className="alerith-primary mt-auto" href="/today">Go to my space</Link>}
  </section>;
 }
