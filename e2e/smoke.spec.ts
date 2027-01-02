@@ -8,7 +8,13 @@ test('sign up, save profile, and activate catalog recommendations', async ({ pag
   await page.goto('/login');
   await page.getByRole('button', { name: 'Get started' }).click();
   await page.getByPlaceholder('Email').fill(email);
-  await page.getByPlaceholder('Password').fill('password123');
+  await page.getByPlaceholder('Password', { exact: true }).fill('password123');
+  await page.getByLabel('Confirm password', { exact: true }).fill('not-matching123');
+  await page.getByRole('button', { name: 'Create Account' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Passwords do not match.');
+  await page.getByPlaceholder('Email').fill(email);
+  await page.getByPlaceholder('Password', { exact: true }).fill('password123');
+  await page.getByLabel('Confirm password', { exact: true }).fill('password123');
   await page.getByRole('button', { name: 'Create Account' }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByRole('button', { name: 'Start the journey' }).click();

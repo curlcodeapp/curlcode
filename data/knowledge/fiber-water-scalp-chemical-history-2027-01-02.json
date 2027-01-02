@@ -1,0 +1,99 @@
+{
+  "version": "2027-01-02",
+  "status": "research_reviewed_not_runtime_integrated",
+  "rules": [
+    {
+      "id": "scalp-wash-2026",
+      "sources": [
+        "https://doi.org/10.1111/ics.70114",
+        "https://pubmed.ncbi.nlm.nih.gov/42971787/"
+      ],
+      "conditions": "reported scalp accumulation, scaling or itch plus wash interval and style constraints",
+      "guidance": "Consider earlier or accessible scalp cleansing, reduce unnecessary scalp leave-ons, reassess symptoms. Do not prescribe every-other-day washing universally or infer higher sebum production from curl type.",
+      "limits": "One week, four washes, Suave US/Revlon Flex SA; no heat, scarves, wigs, braids or additional products; no chemical treatment in previous six months. Concurrent changes confound attribution.",
+      "fr": [
+        "FR17",
+        "FR25",
+        "FR21"
+      ],
+      "referral": "Persistent scaling, pain, hairline loss or inflammation warrants dermatology assessment."
+    },
+    {
+      "id": "fiber-water",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/33022199/",
+        "https://pubmed.ncbi.nlm.nih.gov/39528912/",
+        "https://www.triprinceton.org/hair-fiber-tests/hair-water-absorption-and-desorption"
+      ],
+      "guidance": "Separate perceived dryness from measured water content. FR01 requires water-content evidence; do not infer from softness, humectant presence or low porosity. FR02 requires retention evidence. No universal target moisture level.",
+      "fr": [
+        "FR01",
+        "FR02",
+        "FR03"
+      ]
+    },
+    {
+      "id": "fatigue-2026",
+      "sources": [
+        "https://doi.org/10.1111/ics.70142"
+      ],
+      "guidance": "Repeated mechanical loading and grooming forces matter; reduce friction and manipulation first. 10% glycerol soak decreased cycles to failure in study; no general ban on glycerin or commercial leave-ins.",
+      "fr": [
+        "FR05",
+        "FR08",
+        "FR09",
+        "FR10",
+        "FR21"
+      ]
+    },
+    {
+      "id": "relaxer-protein",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7820954/",
+        "https://pubmed.ncbi.nlm.nih.gov/40905518/"
+      ],
+      "guidance": "Specific medium/high molecular weight hydrolyzed keratin treatments and panthenol have mechanical evidence; do not transfer quantitative efficacy or infer recovery from stiffness. No universal protein avoidance. Review dose, molecular weight, format and user response.",
+      "fr": [
+        "FR05",
+        "FR06",
+        "FR08"
+      ]
+    },
+    {
+      "id": "chemical-history",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8280444/",
+        "https://pubmed.ncbi.nlm.nih.gov/26177865/",
+        "https://www.fda.gov/cosmetics/cosmetic-products/hair-smoothing-products-release-formaldehyde-when-heated"
+      ],
+      "guidance": "Track chemistry and treated lengths; avoid overlapping incompatible hydroxide/thioglycolate processes; refer unknown smoothing chemistry and further chemical processing to qualified professional. Do not confuse ordinary protein conditioner with chemical processing agent.",
+      "fr": [
+        "FR06",
+        "FR07",
+        "FR08"
+      ]
+    }
+  ],
+  "research_queue": [
+    {
+      "fr": "FR01",
+      "source": "https://www.longdom.org/open-access/hyaluronic-acid-elucidating-its-penetration-and-effect-through-the-hair-fibre-using-confocal-raman-spectroscopy-and-biom-105894.html",
+      "hold": "specific 3% HA blend, evaporation proxy, no commercial equivalence established"
+    },
+    {
+      "fr": "FR05",
+      "products": [
+        "Kerasilk Recovery Mask",
+        "Kerasilk Restorative Balm",
+        "Kerasilk Repairing Conditioner"
+      ],
+      "hold": "verify recovery endpoint versus strength or resilience, formula and directions"
+    },
+    {
+      "fr": "FR06",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/40905518/",
+      "hold": "panthenol tensile and cortical interaction evidence; formula concentration and treatment equivalence needed"
+    }
+  ],
+  "launch_target": "7 distinct eligible formulas per product-addressable FR; technique FRs separately; no arbitrary promotion"
+}

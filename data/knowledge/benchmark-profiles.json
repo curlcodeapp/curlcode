@@ -1,0 +1,2134 @@
+[
+  {
+    "id": "P01",
+    "answers": {
+      "name": "Synthetic P01",
+      "birthday": "1980-06-15",
+      "gender": "woman",
+      "sport": [
+        "indoor"
+      ],
+      "stress": "low",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "soft",
+      "waterTreatment": [
+        "none"
+      ],
+      "patterns": [
+        "1A"
+      ],
+      "thickness": "fine",
+      "density": "low",
+      "porosity": "low",
+      "length": "shoulder",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "sometimes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "air_dry"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "both",
+      "wash": "1",
+      "concerns": [
+        "none"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P01-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P01-N",
+        "style": "air_dry"
+      }
+    ]
+  },
+  {
+    "id": "P02",
+    "answers": {
+      "name": "Synthetic P02",
+      "birthday": "1981-06-15",
+      "gender": "man",
+      "sport": [
+        "outdoor"
+      ],
+      "stress": "medium",
+      "city": "Phoenix, United States",
+      "climate": [
+        "dry"
+      ],
+      "water": "moderate",
+      "waterTreatment": [
+        "filter"
+      ],
+      "patterns": [
+        "1B"
+      ],
+      "thickness": "fine",
+      "density": "medium",
+      "porosity": "high",
+      "length": "apl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "low",
+      "luster": "shiny",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "curling_iron",
+        "heatless_waves"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "3",
+      "concerns": [
+        "breakage"
+      ],
+      "goals": [
+        "length_retention"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P02-H",
+        "style": "curling_iron"
+      },
+      {
+        "id": "P02-N",
+        "style": "heatless_waves"
+      }
+    ]
+  },
+  {
+    "id": "P03",
+    "answers": {
+      "name": "Synthetic P03",
+      "birthday": "1982-06-15",
+      "gender": "nonbinary",
+      "sport": [
+        "pool"
+      ],
+      "stress": "high",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "hard",
+      "waterTreatment": [
+        "softener"
+      ],
+      "patterns": [
+        "1C"
+      ],
+      "thickness": "coarse",
+      "density": "high",
+      "porosity": "medium",
+      "length": "bsl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "unknown",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "flat_iron",
+        "low_bun"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "7",
+      "concerns": [
+        "frizz"
+      ],
+      "goals": [
+        "smoothing"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P03-H",
+        "style": "flat_iron"
+      },
+      {
+        "id": "P03-N",
+        "style": "low_bun"
+      }
+    ]
+  },
+  {
+    "id": "P04",
+    "answers": {
+      "name": "Synthetic P04",
+      "birthday": "1983-06-15",
+      "gender": "skip",
+      "sport": [
+        "none"
+      ],
+      "stress": "unknown",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "unknown",
+      "waterTreatment": [
+        "unknown"
+      ],
+      "patterns": [
+        "2A"
+      ],
+      "thickness": "fine",
+      "density": "low",
+      "porosity": "low",
+      "length": "neck",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "sometimes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "heatless_waves"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "1",
+      "concerns": [
+        "none"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P04-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P04-N",
+        "style": "heatless_waves"
+      }
+    ]
+  },
+  {
+    "id": "P05",
+    "answers": {
+      "name": "Synthetic P05",
+      "birthday": "1984-06-15",
+      "gender": "woman",
+      "sport": [
+        "ocean"
+      ],
+      "stress": "low",
+      "city": "Chicago, United States",
+      "climate": [
+        "variable"
+      ],
+      "water": "soft",
+      "waterTreatment": [
+        "none"
+      ],
+      "patterns": [
+        "2B"
+      ],
+      "thickness": "medium",
+      "density": "medium",
+      "porosity": "medium",
+      "length": "mid_back",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "shiny",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "curling_iron",
+        "wash_and_go"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "both",
+      "wash": "3",
+      "concerns": [
+        "frizz"
+      ],
+      "goals": [
+        "definition"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P05-H",
+        "style": "curling_iron"
+      },
+      {
+        "id": "P05-N",
+        "style": "wash_and_go"
+      }
+    ]
+  },
+  {
+    "id": "P06",
+    "answers": {
+      "name": "Synthetic P06",
+      "birthday": "1985-06-15",
+      "gender": "man",
+      "sport": [
+        "indoor"
+      ],
+      "stress": "medium",
+      "city": "Phoenix, United States",
+      "climate": [
+        "dry"
+      ],
+      "water": "moderate",
+      "waterTreatment": [
+        "filter"
+      ],
+      "patterns": [
+        "2C"
+      ],
+      "thickness": "coarse",
+      "density": "high",
+      "porosity": "high",
+      "length": "waist",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "unknown",
+      "scalp": "dry",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "braid_out"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "7",
+      "concerns": [
+        "dryness"
+      ],
+      "goals": [
+        "moisture"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P06-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P06-N",
+        "style": "braid_out"
+      }
+    ]
+  },
+  {
+    "id": "P07",
+    "answers": {
+      "name": "Synthetic P07",
+      "birthday": "1986-06-15",
+      "gender": "nonbinary",
+      "sport": [
+        "outdoor"
+      ],
+      "stress": "high",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "hard",
+      "waterTreatment": [
+        "softener"
+      ],
+      "patterns": [
+        "3A"
+      ],
+      "thickness": "fine",
+      "density": "high",
+      "porosity": "low",
+      "length": "shoulder",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "low",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "sometimes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "defined_curls"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "3",
+      "concerns": [
+        "breakage"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P07-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P07-N",
+        "style": "defined_curls"
+      }
+    ]
+  },
+  {
+    "id": "P08",
+    "answers": {
+      "name": "Synthetic P08",
+      "birthday": "1987-06-15",
+      "gender": "skip",
+      "sport": [
+        "pool"
+      ],
+      "stress": "unknown",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "unknown",
+      "waterTreatment": [
+        "unknown"
+      ],
+      "patterns": [
+        "3B"
+      ],
+      "thickness": "medium",
+      "density": "medium",
+      "porosity": "medium",
+      "length": "apl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "shiny",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "flat_iron",
+        "wash_and_go"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "7",
+      "concerns": [
+        "frizz"
+      ],
+      "goals": [
+        "longevity"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P08-H",
+        "style": "flat_iron"
+      },
+      {
+        "id": "P08-N",
+        "style": "wash_and_go"
+      }
+    ]
+  },
+  {
+    "id": "P09",
+    "answers": {
+      "name": "Synthetic P09",
+      "birthday": "1988-06-15",
+      "gender": "woman",
+      "sport": [
+        "none"
+      ],
+      "stress": "low",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "soft",
+      "waterTreatment": [
+        "none"
+      ],
+      "patterns": [
+        "3B",
+        "3C"
+      ],
+      "thickness": "fine",
+      "density": "high",
+      "porosity": "low",
+      "length": "bsl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "low",
+      "luster": "unknown",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "twist_out"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "both",
+      "wash": "7",
+      "concerns": [
+        "breakage"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P09-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P09-N",
+        "style": "twist_out"
+      }
+    ]
+  },
+  {
+    "id": "P10",
+    "answers": {
+      "name": "Synthetic P10",
+      "birthday": "1989-06-15",
+      "gender": "man",
+      "sport": [
+        "ocean"
+      ],
+      "stress": "medium",
+      "city": "Phoenix, United States",
+      "climate": [
+        "dry"
+      ],
+      "water": "moderate",
+      "waterTreatment": [
+        "filter"
+      ],
+      "patterns": [
+        "4A"
+      ],
+      "thickness": "medium",
+      "density": "high",
+      "porosity": "high",
+      "length": "neck",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "dry",
+      "oiliness": "no",
+      "scalpBuildup": "sometimes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "twist_out"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "14",
+      "concerns": [
+        "dryness"
+      ],
+      "goals": [
+        "moisture"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P10-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P10-N",
+        "style": "twist_out"
+      }
+    ]
+  },
+  {
+    "id": "P11",
+    "answers": {
+      "name": "Synthetic P11",
+      "birthday": "1990-06-15",
+      "gender": "nonbinary",
+      "sport": [
+        "indoor"
+      ],
+      "stress": "high",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "hard",
+      "waterTreatment": [
+        "softener"
+      ],
+      "patterns": [
+        "4B"
+      ],
+      "thickness": "fine",
+      "density": "high",
+      "porosity": "medium",
+      "length": "mid_back",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "low",
+      "luster": "shiny",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "two_strand_twists"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "21",
+      "concerns": [
+        "breakage"
+      ],
+      "goals": [
+        "length_retention"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P11-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P11-N",
+        "style": "two_strand_twists"
+      }
+    ]
+  },
+  {
+    "id": "P12",
+    "answers": {
+      "name": "Synthetic P12",
+      "birthday": "1991-06-15",
+      "gender": "skip",
+      "sport": [
+        "outdoor"
+      ],
+      "stress": "unknown",
+      "city": "Phoenix, United States",
+      "climate": [
+        "dry"
+      ],
+      "water": "unknown",
+      "waterTreatment": [
+        "unknown"
+      ],
+      "patterns": [
+        "4C"
+      ],
+      "thickness": "coarse",
+      "density": "high",
+      "porosity": "low",
+      "length": "waist",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "unknown",
+      "scalp": "dry",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "afro"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "14",
+      "concerns": [
+        "dryness"
+      ],
+      "goals": [
+        "moisture"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P12-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P12-N",
+        "style": "afro"
+      }
+    ]
+  },
+  {
+    "id": "P13",
+    "answers": {
+      "name": "Synthetic P13",
+      "birthday": "1992-06-15",
+      "gender": "woman",
+      "sport": [
+        "pool"
+      ],
+      "stress": "low",
+      "city": "Chicago, United States",
+      "climate": [
+        "variable"
+      ],
+      "water": "soft",
+      "waterTreatment": [
+        "none"
+      ],
+      "patterns": [
+        "1A"
+      ],
+      "thickness": "fine",
+      "density": "medium",
+      "porosity": "medium",
+      "length": "shoulder",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "yes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "air_dry"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "both",
+      "wash": "1",
+      "concerns": [
+        "scalp_buildup"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P13-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P13-N",
+        "style": "air_dry"
+      }
+    ]
+  },
+  {
+    "id": "P14",
+    "answers": {
+      "name": "Synthetic P14",
+      "birthday": "1993-06-15",
+      "gender": "man",
+      "sport": [
+        "none"
+      ],
+      "stress": "medium",
+      "city": "San Diego, United States",
+      "climate": [
+        "sunny"
+      ],
+      "water": "moderate",
+      "waterTreatment": [
+        "filter"
+      ],
+      "patterns": [
+        "1B"
+      ],
+      "thickness": "medium",
+      "density": "high",
+      "porosity": "high",
+      "length": "apl",
+      "treatments": [
+        "bleached"
+      ],
+      "treatedLength": "some",
+      "treatmentWhen": "year",
+      "currentTexture": "na",
+      "elasticity": "stays_stretched",
+      "luster": "shiny",
+      "scalp": "dry",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "flat_iron",
+        "heatless_waves"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "3",
+      "concerns": [
+        "chemical_damage"
+      ],
+      "goals": [
+        "shine"
+      ],
+      "allergies": [
+        "fragrance"
+      ],
+      "avoidanceMode": "preference"
+    },
+    "routines": [
+      {
+        "id": "P14-H",
+        "style": "flat_iron"
+      },
+      {
+        "id": "P14-N",
+        "style": "heatless_waves"
+      }
+    ]
+  },
+  {
+    "id": "P15",
+    "answers": {
+      "name": "Synthetic P15",
+      "birthday": "1994-06-15",
+      "gender": "nonbinary",
+      "sport": [
+        "ocean"
+      ],
+      "stress": "high",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "hard",
+      "waterTreatment": [
+        "softener"
+      ],
+      "patterns": [
+        "2A"
+      ],
+      "thickness": "fine",
+      "density": "medium",
+      "porosity": "high",
+      "length": "bsl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "unknown",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "curling_iron",
+        "defined_curls"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "3",
+      "concerns": [
+        "heat_damage"
+      ],
+      "goals": [
+        "definition"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P15-H",
+        "style": "curling_iron"
+      },
+      {
+        "id": "P15-N",
+        "style": "defined_curls"
+      }
+    ]
+  },
+  {
+    "id": "P16",
+    "answers": {
+      "name": "Synthetic P16",
+      "birthday": "1995-06-15",
+      "gender": "skip",
+      "sport": [
+        "indoor"
+      ],
+      "stress": "unknown",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "unknown",
+      "waterTreatment": [
+        "unknown"
+      ],
+      "patterns": [
+        "2B"
+      ],
+      "thickness": "fine",
+      "density": "high",
+      "porosity": "low",
+      "length": "neck",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "sometimes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "wash_and_go"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "7",
+      "concerns": [
+        "frizz"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P16-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P16-N",
+        "style": "wash_and_go"
+      }
+    ]
+  },
+  {
+    "id": "P17",
+    "answers": {
+      "name": "Synthetic P17",
+      "birthday": "1996-06-15",
+      "gender": "woman",
+      "sport": [
+        "outdoor"
+      ],
+      "stress": "low",
+      "city": "Oslo, Norway",
+      "climate": [
+        "cold"
+      ],
+      "water": "soft",
+      "waterTreatment": [
+        "none"
+      ],
+      "patterns": [
+        "2C"
+      ],
+      "thickness": "medium",
+      "density": "low",
+      "porosity": "high",
+      "length": "mid_back",
+      "treatments": [
+        "dyed"
+      ],
+      "treatedLength": "some",
+      "treatmentWhen": "year",
+      "currentTexture": "na",
+      "elasticity": "low",
+      "luster": "shiny",
+      "scalp": "dry",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "flat_iron",
+        "braid_out"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "both",
+      "wash": "7",
+      "concerns": [
+        "breakage"
+      ],
+      "goals": [
+        "softness"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P17-H",
+        "style": "flat_iron"
+      },
+      {
+        "id": "P17-N",
+        "style": "braid_out"
+      }
+    ]
+  },
+  {
+    "id": "P18",
+    "answers": {
+      "name": "Synthetic P18",
+      "birthday": "1997-06-15",
+      "gender": "man",
+      "sport": [
+        "pool"
+      ],
+      "stress": "medium",
+      "city": "San Diego, United States",
+      "climate": [
+        "sunny"
+      ],
+      "water": "moderate",
+      "waterTreatment": [
+        "filter"
+      ],
+      "patterns": [
+        "3A"
+      ],
+      "thickness": "medium",
+      "density": "high",
+      "porosity": "high",
+      "length": "waist",
+      "treatments": [
+        "bleached"
+      ],
+      "treatedLength": "some",
+      "treatmentWhen": "year",
+      "currentTexture": "na",
+      "elasticity": "stays_stretched",
+      "luster": "unknown",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "defined_curls"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "7",
+      "concerns": [
+        "chemical_damage"
+      ],
+      "goals": [
+        "definition"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P18-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P18-N",
+        "style": "defined_curls"
+      }
+    ]
+  },
+  {
+    "id": "P19",
+    "answers": {
+      "name": "Synthetic P19",
+      "birthday": "1998-06-15",
+      "gender": "nonbinary",
+      "sport": [
+        "none"
+      ],
+      "stress": "high",
+      "city": "Phoenix, United States",
+      "climate": [
+        "dry"
+      ],
+      "water": "hard",
+      "waterTreatment": [
+        "softener"
+      ],
+      "patterns": [
+        "3B"
+      ],
+      "thickness": "fine",
+      "density": "low",
+      "porosity": "medium",
+      "length": "shoulder",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "sometimes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "wash_and_go"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "3",
+      "concerns": [
+        "dryness"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P19-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P19-N",
+        "style": "wash_and_go"
+      }
+    ]
+  },
+  {
+    "id": "P20",
+    "answers": {
+      "name": "Synthetic P20",
+      "birthday": "1999-06-15",
+      "gender": "skip",
+      "sport": [
+        "ocean"
+      ],
+      "stress": "unknown",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "unknown",
+      "waterTreatment": [
+        "unknown"
+      ],
+      "patterns": [
+        "3C"
+      ],
+      "thickness": "coarse",
+      "density": "high",
+      "porosity": "high",
+      "length": "apl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "shiny",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "twist_out"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "14",
+      "concerns": [
+        "heat_damage"
+      ],
+      "goals": [
+        "longevity"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P20-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P20-N",
+        "style": "twist_out"
+      }
+    ]
+  },
+  {
+    "id": "P21",
+    "answers": {
+      "name": "Synthetic P21",
+      "birthday": "1980-06-15",
+      "gender": "woman",
+      "sport": [
+        "indoor"
+      ],
+      "stress": "low",
+      "city": "Chicago, United States",
+      "climate": [
+        "variable"
+      ],
+      "water": "soft",
+      "waterTreatment": [
+        "none"
+      ],
+      "patterns": [
+        "4A"
+      ],
+      "thickness": "fine",
+      "density": "low",
+      "porosity": "high",
+      "length": "bsl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "low",
+      "luster": "unknown",
+      "scalp": "dry",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "loose_bun"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "both",
+      "wash": "7",
+      "concerns": [
+        "breakage"
+      ],
+      "goals": [
+        "length_retention"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P21-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P21-N",
+        "style": "loose_bun"
+      }
+    ]
+  },
+  {
+    "id": "P22",
+    "answers": {
+      "name": "Synthetic P22",
+      "birthday": "1981-06-15",
+      "gender": "man",
+      "sport": [
+        "outdoor"
+      ],
+      "stress": "medium",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "moderate",
+      "waterTreatment": [
+        "filter"
+      ],
+      "patterns": [
+        "4B"
+      ],
+      "thickness": "medium",
+      "density": "high",
+      "porosity": "low",
+      "length": "neck",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "yes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "cornrows"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "14",
+      "concerns": [
+        "scalp_buildup"
+      ],
+      "goals": [
+        "longevity"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P22-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P22-N",
+        "style": "cornrows"
+      }
+    ]
+  },
+  {
+    "id": "P23",
+    "answers": {
+      "name": "Synthetic P23",
+      "birthday": "1982-06-15",
+      "gender": "nonbinary",
+      "sport": [
+        "pool"
+      ],
+      "stress": "high",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "hard",
+      "waterTreatment": [
+        "softener"
+      ],
+      "patterns": [
+        "4B",
+        "4C"
+      ],
+      "thickness": "fine",
+      "density": "high",
+      "porosity": "low",
+      "length": "mid_back",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "low",
+      "luster": "shiny",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "two_strand_twists"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "21",
+      "concerns": [
+        "breakage"
+      ],
+      "goals": [
+        "length_retention"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P23-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P23-N",
+        "style": "two_strand_twists"
+      }
+    ]
+  },
+  {
+    "id": "P24",
+    "answers": {
+      "name": "Synthetic P24",
+      "birthday": "1983-06-15",
+      "gender": "skip",
+      "sport": [
+        "none"
+      ],
+      "stress": "unknown",
+      "city": "Phoenix, United States",
+      "climate": [
+        "dry"
+      ],
+      "water": "unknown",
+      "waterTreatment": [
+        "unknown"
+      ],
+      "patterns": [
+        "4C"
+      ],
+      "thickness": "coarse",
+      "density": "medium",
+      "porosity": "high",
+      "length": "waist",
+      "treatments": [
+        "bleached"
+      ],
+      "treatedLength": "some",
+      "treatmentWhen": "year",
+      "currentTexture": "na",
+      "elasticity": "stays_stretched",
+      "luster": "unknown",
+      "scalp": "dry",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "braid_out"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "30",
+      "concerns": [
+        "chemical_damage"
+      ],
+      "goals": [
+        "moisture"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P24-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P24-N",
+        "style": "braid_out"
+      }
+    ]
+  },
+  {
+    "id": "P25",
+    "answers": {
+      "name": "Synthetic P25",
+      "birthday": "1984-06-15",
+      "gender": "woman",
+      "sport": [
+        "ocean"
+      ],
+      "stress": "low",
+      "city": "Oslo, Norway",
+      "climate": [
+        "cold"
+      ],
+      "water": "soft",
+      "waterTreatment": [
+        "none"
+      ],
+      "patterns": [
+        "1C"
+      ],
+      "thickness": "medium",
+      "density": "low",
+      "porosity": "medium",
+      "length": "shoulder",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "sometimes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "curling_iron",
+        "air_dry"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "both",
+      "wash": "3",
+      "concerns": [
+        "none"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P25-H",
+        "style": "curling_iron"
+      },
+      {
+        "id": "P25-N",
+        "style": "air_dry"
+      }
+    ]
+  },
+  {
+    "id": "P26",
+    "answers": {
+      "name": "Synthetic P26",
+      "birthday": "1985-06-15",
+      "gender": "man",
+      "sport": [
+        "indoor"
+      ],
+      "stress": "medium",
+      "city": "San Diego, United States",
+      "climate": [
+        "sunny"
+      ],
+      "water": "moderate",
+      "waterTreatment": [
+        "filter"
+      ],
+      "patterns": [
+        "2B"
+      ],
+      "thickness": "coarse",
+      "density": "high",
+      "porosity": "medium",
+      "length": "apl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "shiny",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "flat_iron",
+        "low_bun"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "7",
+      "concerns": [
+        "roughness"
+      ],
+      "goals": [
+        "smoothing"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P26-H",
+        "style": "flat_iron"
+      },
+      {
+        "id": "P26-N",
+        "style": "low_bun"
+      }
+    ]
+  },
+  {
+    "id": "P27",
+    "answers": {
+      "name": "Synthetic P27",
+      "birthday": "1986-06-15",
+      "gender": "nonbinary",
+      "sport": [
+        "outdoor"
+      ],
+      "stress": "high",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "hard",
+      "waterTreatment": [
+        "softener"
+      ],
+      "patterns": [
+        "3B"
+      ],
+      "thickness": "medium",
+      "density": "medium",
+      "porosity": "low",
+      "length": "bsl",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "unknown",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "wash_and_go"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "7",
+      "concerns": [
+        "none"
+      ],
+      "goals": [
+        "definition"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P27-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P27-N",
+        "style": "wash_and_go"
+      }
+    ]
+  },
+  {
+    "id": "P28",
+    "answers": {
+      "name": "Synthetic P28",
+      "birthday": "1987-06-15",
+      "gender": "skip",
+      "sport": [
+        "pool"
+      ],
+      "stress": "unknown",
+      "city": "Chicago, United States",
+      "climate": [
+        "variable"
+      ],
+      "water": "unknown",
+      "waterTreatment": [
+        "unknown"
+      ],
+      "patterns": [
+        "4A"
+      ],
+      "thickness": "coarse",
+      "density": "high",
+      "porosity": "medium",
+      "length": "neck",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "high",
+      "luster": "matte",
+      "scalp": "oily",
+      "oiliness": "yes",
+      "scalpBuildup": "yes",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "blow_dry",
+        "afro"
+      ],
+      "edges": "occasional",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "7",
+      "concerns": [
+        "scalp_buildup"
+      ],
+      "goals": [
+        "shine"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P28-H",
+        "style": "blow_dry"
+      },
+      {
+        "id": "P28-N",
+        "style": "afro"
+      }
+    ]
+  },
+  {
+    "id": "P29",
+    "answers": {
+      "name": "Synthetic P29",
+      "birthday": "1988-06-15",
+      "gender": "woman",
+      "sport": [
+        "none"
+      ],
+      "stress": "low",
+      "city": "Phoenix, United States",
+      "climate": [
+        "dry"
+      ],
+      "water": "soft",
+      "waterTreatment": [
+        "none"
+      ],
+      "patterns": [
+        "3C"
+      ],
+      "thickness": "fine",
+      "density": "medium",
+      "porosity": "high",
+      "length": "mid_back",
+      "treatments": [
+        "relaxed"
+      ],
+      "treatedLength": "some",
+      "treatmentWhen": "year",
+      "currentTexture": "1",
+      "elasticity": "stays_stretched",
+      "luster": "shiny",
+      "scalp": "dry",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "braid_out"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "both",
+      "wash": "14",
+      "concerns": [
+        "chemical_damage"
+      ],
+      "goals": [
+        "length_retention"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P29-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P29-N",
+        "style": "braid_out"
+      }
+    ]
+  },
+  {
+    "id": "P30",
+    "answers": {
+      "name": "Synthetic P30",
+      "birthday": "1989-06-15",
+      "gender": "man",
+      "sport": [
+        "ocean"
+      ],
+      "stress": "medium",
+      "city": "Miami, United States",
+      "climate": [
+        "humid"
+      ],
+      "water": "moderate",
+      "waterTreatment": [
+        "filter"
+      ],
+      "patterns": [
+        "4B"
+      ],
+      "thickness": "fine",
+      "density": "low",
+      "porosity": "low",
+      "length": "waist",
+      "treatments": [
+        "none"
+      ],
+      "treatedLength": "na",
+      "treatmentWhen": "na",
+      "currentTexture": "na",
+      "elasticity": "low",
+      "luster": "unknown",
+      "scalp": "balanced",
+      "oiliness": "no",
+      "scalpBuildup": "no",
+      "scalpSymptoms": [
+        "none"
+      ],
+      "styles": [
+        "natural_press",
+        "twist_out"
+      ],
+      "edges": "natural",
+      "extensionInstalled": "na",
+      "extensionMethod": "na",
+      "extensionFiber": "na",
+      "washLocation": "home",
+      "wash": "45",
+      "concerns": [
+        "breakage"
+      ],
+      "goals": [
+        "volume"
+      ],
+      "allergies": [
+        "none"
+      ],
+      "avoidanceMode": "na"
+    },
+    "routines": [
+      {
+        "id": "P30-H",
+        "style": "natural_press"
+      },
+      {
+        "id": "P30-N",
+        "style": "twist_out"
+      }
+    ]
+  }
+]

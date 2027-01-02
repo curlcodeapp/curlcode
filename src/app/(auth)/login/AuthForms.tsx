@@ -75,6 +75,17 @@ export function AuthForms({ expired = false }: { expired?: boolean }) {
       </section>
     );
 
+  if (mode === 'reset' && resetState.recoveryRequested && !confirmDismissed)
+    return (
+      <section className="alerith-panel alerith-water flex flex-col gap-4">
+        <h1 className="alerith-title">Recovery link <em>requested.</em></h1>
+        <p role="status">If an account exists for <strong>{resetState.email}</strong>, a recovery link has been sent. Check your inbox and spam folder.</p>
+        <p className="alerith-muted text-sm">Only the most recent recovery link will work. If you request another link, use the newest email.</p>
+        <button type="button" className="alerith-secondary" onClick={() => switchMode('reset')}>Request another link</button>
+        <button type="button" className="alerith-secondary" onClick={() => switchMode('login')}>Back to log in</button>
+      </section>
+    );
+
   if (state.confirm && !confirmDismissed)
     return (
       <section className="alerith-panel alerith-water flex flex-col gap-4">
@@ -153,6 +164,12 @@ export function AuthForms({ expired = false }: { expired?: boolean }) {
             />
           </label>
         )}
+        {mode === 'signup' && (
+          <label>
+            Confirm password
+            <input className="alerith-input" name="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Re-enter password" minLength={6} required />
+          </label>
+        )}
         {mode !== 'reset' && (
           <button
             className="alerith-inline justify-self-start text-sm"
@@ -196,33 +213,27 @@ export function AuthForms({ expired = false }: { expired?: boolean }) {
 
 export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(setPassword, initial);
+  if (state.passwordUpdated)
+    return (
+      <section className="alerith-panel alerith-water flex flex-col gap-4">
+        <h2 className="alerith-title">A fresh <em>start.</em></h2>
+        <p role="status">{state.message}</p>
+        <Link href="/login" className="alerith-primary">Log in with your new password</Link>
+      </section>
+    );
   return (
     <form action={action} className="flex flex-col gap-4">
       <label>
-        New password{' '}
-        <input
-          type="password"
-          name="password"
-          className="alerith-input"
-          autoComplete="new-password"
-          minLength={6}
-          required
-        />
+        New password
+        <input type="password" name="password" className="alerith-input" autoComplete="new-password" minLength={6} required disabled={pending} />
       </label>
-      {state.error && (
-        <p role="alert" className="alerith-error">
-          {state.error}
-        </p>
-      )}
-      {state.message && <p role="status">{state.message}</p>}
-      {!state.message && (
-        <button type="submit" className="alerith-primary" disabled={pending}>
-          Save password
-        </button>
-      )}
-      <Link href={state.message ? '/today' : '/login'} className="alerith-secondary">
-        {state.message ? 'Continue to You' : 'Back to log in'}
-      </Link>
+      <label>
+        Confirm new password
+        <input type="password" name="confirmPassword" className="alerith-input" autoComplete="new-password" minLength={6} required disabled={pending} />
+      </label>
+      {state.error && <p role="alert" className="alerith-error">{state.error}</p>}
+      <button type="submit" className="alerith-primary" disabled={pending}>{pending ? 'Saving…' : 'Reset password'}</button>
+      <Link href="/login" className="alerith-secondary">Back to log in</Link>
     </form>
   );
 }

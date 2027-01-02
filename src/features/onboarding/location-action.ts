@@ -30,15 +30,7 @@ export async function resolveCityClimate(input: string): Promise<ClimateResult> 
  if(!place)return fallback;
  city={name:place.label.replace(/ \(ZIP \d{5}\)$/,''),latitude:place.latitude,longitude:place.longitude};
  }else{
- const key=process.env.OPEN_METEO_API_KEY;if(!key)return fallback;
- const geo=new URL('https://customer-geocoding-api.open-meteo.com/v1/search');
- geo.searchParams.set('name',input.trim());geo.searchParams.set('count','5');geo.searchParams.set('language','en');geo.searchParams.set('apikey',key);
- const response=await fetch(geo,{signal:AbortSignal.timeout(6000),next:{revalidate:86400*30}});
- if(!response.ok)return fallback;
- const data=await response.json() as {results?:Array<{name:string;country?:string;latitude:number;longitude:number;feature_code?:string}>};
- const matches=(data.results??[]).filter(p=>p.feature_code?.startsWith('P')&&Number.isFinite(p.latitude)&&Number.isFinite(p.longitude));
- if(matches.length!==1)return {message:'Location is ambiguous or unavailable. Choose your local conditions manually.'};
- city=matches[0];
+ return fallback; // Paid geocoding is offline-only; manual input remains available.
  }
   const url=new URL('https://power.larc.nasa.gov/api/temporal/climatology/point');
   for(const [k,v] of Object.entries({parameters:'T2M,RH2M,WS10M',community:'SB',latitude:String(city.latitude),longitude:String(city.longitude),format:'JSON'}))url.searchParams.set(k,v);

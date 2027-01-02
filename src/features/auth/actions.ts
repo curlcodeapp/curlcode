@@ -1,6 +1,6 @@
 'use server';
 
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
@@ -9,6 +9,8 @@ export interface AuthActionState {
   message?: string;
   email?: string;
   confirm?: boolean;
+  recoveryRequested?: boolean;
+  passwordUpdated?: boolean;
 }
 
 function readEmail(formData: FormData) {
@@ -50,6 +52,7 @@ export async function signUp(_: AuthActionState, formData: FormData): Promise<Au
   const password = formData.get('password');
   if (!email || typeof password !== 'string' || password.length < 6)
     return { error: 'Enter an email and a password of at least six characters.' };
+  if (password !== formData.get('confirmPassword')) return { error: 'Passwords do not match.' };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -110,6 +113,8 @@ export async function requestPasswordReset(
   return {
     error: null,
     message: 'If an account exists for that address, check your inbox for a reset link.',
+    email,
+    recoveryRequested: true,
   };
 }
 
@@ -120,15 +125,19 @@ export async function setPassword(
   const password = formData.get('password');
   if (typeof password !== 'string' || password.length < 6)
     return { error: 'Choose a password with at least six characters.' };
+  if (password !== formData.get('confirmPassword')) return { error: 'Passwords do not match.' };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user)
-    return { error: 'This reset link has expired. Request a new one from the login screen.' };
+  const jar = await cookies();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: claims } = await supabase.auth.getClaims();
+  const sessionId = claims?.claims.session_id;
+  if (!user || typeof sessionId !== 'string' || jar.get('alerith-recovery')?.value !== sessionId)
+    return { error: 'This reset link has expired or has already been used. Request a new one.' };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: 'Choose a different password and try again.' };
-  return { error: null, message: 'Password updated. You can continue to your profile.' };
+  jar.delete('alerith-recovery');
+  await supabase.auth.signOut({ scope: 'local' });
+  return { error: null, passwordUpdated: true, message: 'Your password has been updated. Sign in with your new password to continue.' };
 }
 
 export async function signOut() {
