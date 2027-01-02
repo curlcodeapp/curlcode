@@ -1,0 +1,57 @@
+{
+  "date": "2027-01-02",
+  "status": "research_reference_not_runtime_integrated",
+  "principles": [
+    "FR product tags require mechanism-relevant evidence; evidence scope is not a quantitative effectiveness score.",
+    "Technique coverage is separate from product coverage.",
+    "Staged records are not eligible recommendations."
+  ],
+  "entries": [
+    {
+      "fr": "FR03",
+      "status": "unresolved_product_evidence",
+      "scope": "Water penetration is not equivalent to moisture retention, polymer penetration, or increased measured water content. No supported product identified.",
+      "guidance": "Thoroughly wet hair and follow conditioning directions; do not claim increased fiber permeability.",
+      "technique_status": "general_care_not_verified_FR03"
+    },
+    {
+      "fr": "FR20",
+      "status": "technique_reference",
+      "source": "https://doi.org/10.5107/sccj.48.97",
+      "scope": "Scalp massage may transiently increase local blood flow. This does not establish hair growth or treatment of shedding.",
+      "guidance": "Optional gentle massage on a comfortable scalp; stop if irritation occurs."
+    },
+    {
+      "fr": "FR21",
+      "status": "technique_reference",
+      "source": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+      "scope": "Reduce sustained traction; cosmetic products cannot cancel tension.",
+      "guidance": "Choose loose styles; avoid painful or persistent pulling, particularly at the hairline."
+    },
+    {
+      "fr": "FR06",
+      "source": "https://www.mdpi.com/2079-9284/11/5/150",
+      "scope": "Study of Olaplex No.0 and K18; do not extrapolate to No.3 or all bond products. No.0 staged due to regimen dependency."
+    }
+  ],
+  "snapshot": {
+    "catalog_records": 1510,
+    "beta_eligible": 215,
+    "tagged_records": 736,
+    "product_fr_count": 26,
+    "beta_fr_count": 23,
+    "missing_product_frs": [
+      "FR03",
+      "FR20",
+      "FR21"
+    ],
+    "missing_beta_frs": [
+      "FR03",
+      "FR05",
+      "FR06",
+      "FR18",
+      "FR20",
+      "FR21"
+    ]
+  }
+}
