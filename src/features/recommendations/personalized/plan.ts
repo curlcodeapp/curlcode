@@ -523,6 +523,38 @@ function optimizeWholeRoutine(groups:CandidateGroup[],targets:string[]):Selectio
  }
  return states[0]?.picks??[];
 }
+/** Diagnostic for the existing optimizer. Does not alter ranking or recommend products. */
+export function explainRoutineScore(groups: CandidateGroup[], targets: string[], selections: Selection[]) {
+  const weights = new Map(targets.map((fr, i) => [fr, (Math.max(1, targets.length-i)/targets.length+1)*10]));
+  const covered = new Set<string>();
+  const used = new Set<string>();
+  const brandUse = new Map<string, number>();
+  let total = 0;
+  const steps = selections.map(selection => {
+    const candidate = groups.find(group => group.stage === selection.stage)?.candidates.find(c => c.product.id === selection.productId);
+    if (!candidate || used.has(selection.productId)) throw new Error('Invalid diagnostic selection');
+    used.add(selection.productId);
+    const newlyCovered = [...new Set(candidate.product.frCoverage.map(f => f.frId))].filter(fr => weights.has(fr) && !covered.has(fr));
+    newlyCovered.forEach(fr => covered.add(fr));
+    const repeatedBrand = brandUse.get(candidate.product.brand) ?? 0;
+    brandUse.set(candidate.product.brand, repeatedBrand+1);
+    const components = {
+      productCount: 1000,
+      newCoverage: newlyCovered.reduce((sum,fr)=>sum+(weights.get(fr)??0),0),
+      formulation: -(candidate.formulationFit??0)*35,
+      priority: -(candidate.rank??0)*.35,
+      audience: -Math.max(0,candidate.audience??0)*2,
+      brandRepeat: -repeatedBrand*.2,
+      texture: (candidate.textureSupport??0)*.15,
+    };
+    const delta = Object.values(components).reduce((a,b)=>a+b,0);
+    total += delta;
+    return { ...selection, brand: candidate.product.brand, name: candidate.product.name, newlyCovered, components, delta, runningTotal: total };
+  });
+  return { total, steps, covered: [...covered], missing: targets.filter(fr=>!covered.has(fr)),
+    shortlisted: groups.map(group=>({stage:group.stage,candidates:group.candidates.map(c=>({id:c.product.id,brand:c.product.brand,name:c.product.name,frIds:c.product.frCoverage.map(f=>f.frId),formulationFit:c.formulationFit??0,rank:c.rank??0,relevantCount:c.relevantCount??0,audience:c.audience??0,textureSupport:c.textureSupport??0}))})) };
+}
+
 export function selectByCatalog(groups: CandidateGroup[], targets?: string[]): Selection[] {
   if(targets?.length)return optimizeWholeRoutine(groups,targets);
   const covered = new Set<string>();
